@@ -39,6 +39,41 @@ window.SHOP = {
   // Buying several digital designs together: this % off when at least `from` designs are chosen.
   digitalSet: { from: 3, percentOff: 20 },
 
+  // Shipping for printed orders: one price per order, added at checkout.
+  shipping: {
+    price: 10,
+    deliveryDays: '3 to 7',
+    countries: [
+      'Kosovo',
+      'Albania',
+      'North Macedonia',
+      'Montenegro',
+      'Germany',
+      'Austria',
+      'Belgium',
+      'France',
+      'Switzerland',
+      'Sweden',
+      'Norway',
+      'Denmark',
+      'Croatia',
+      'Poland',
+      'Hungary',
+      'Italy',
+      'United States',
+      'Canada',
+      'Turkey',
+      'Saudi Arabia',
+      'United Arab Emirates',
+      'Brazil',
+      'Argentina',
+      'Qatar',
+      'India',
+      'Japan',
+      'Egypt'
+    ]
+  },
+
   // The more invitations, the cheaper each suite becomes.
   volumeDiscounts: [
     { from: 50, percentOff: 5 },

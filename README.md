@@ -57,3 +57,20 @@ To make the files for an order by hand (for example to check them):
 ```bash
 npm run deliver -- LM-261130-AB12
 ```
+
+## Your admin page (orders)
+
+Open **http://localhost:4321/admin** (later: yoursite.com/admin). It's protected by the password in `.env`:
+
+```
+ADMIN_PASSWORD=choose-a-long-password
+```
+
+When the browser asks, type any username and that password. On the admin page you see every order, what
+the customer wrote for their invitation, where to ship it, how much they paid, and the files. You can set
+an order to "printing" or "shipped" (with a tracking number), and the customer is emailed automatically.
+
+## Shipping
+
+Printed orders cost €10 shipping per order, added at checkout. Delivery takes 3 to 7 working days.
+The countries are listed in `src/shop-config.js` under `shipping`. Add or remove countries there.

@@ -1,0 +1,210 @@
+// Your private admin page: /admin
+// Protected by the password in .env (ADMIN_PASSWORD). Shows every order, the customer's wording,
+// the shipping address, the files, and lets you mark orders as printing / shipped.
+import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
+import { join, basename } from 'node:path';
+import { timingSafeEqual } from 'node:crypto';
+import { deliverOrder } from './deliver.mjs';
+import { sendMail, mailConfigured } from './mailer.mjs';
+
+const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const safeId = (id) => String(id).replace(/[^\w-]/g, '');
+const money = (n, c = 'EUR') => (n == null ? '—' : (c === 'EUR' ? '€' : c + ' ') + Number(n).toFixed(2));
+const when = (iso) => (iso ? new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—');
+
+const STATUSES = ['awaiting payment', 'paid', 'ready to print', 'printing', 'shipped', 'delivered', 'completed', 'cancelled'];
+
+function authorised(req, env) {
+  const pass = env.ADMIN_PASSWORD || '';
+  if (!pass) return false;
+  const h = req.headers.authorization || '';
+  if (!h.startsWith('Basic ')) return false;
+  const given = Buffer.from(h.slice(6), 'base64').toString('utf8').split(':').slice(1).join(':');
+  const a = Buffer.from(given), b = Buffer.from(pass);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+function loadOrders(ordersDir) {
+  if (!existsSync(ordersDir)) return [];
+  return readdirSync(ordersDir).filter((f) => f.endsWith('.json'))
+    .map((f) => { try { return JSON.parse(readFileSync(join(ordersDir, f), 'utf8')); } catch { return null; } })
+    .filter(Boolean)
+    .sort((a, b) => String(b.submittedAt || '').localeCompare(String(a.submittedAt || '')));
+}
+
+const tone = (s = '') => (/cancel|check|fail/i.test(s) ? 'bad' : /awaiting|pending|received/i.test(s) ? 'wait' : /shipped|delivered|completed/i.test(s) ? 'done' : 'todo');
+
+function layout(title, body) {
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow"><title>${esc(title)} · Admin · Lettres de Manam</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap">
+<style>
+:root{--ivory:#F7F2EA;--linen:#EFE7DA;--ink:#2E2522;--soft:#4E443B;--taupe:#8C7356;--line:#DCCFBD;--bordeaux:#5A1E29}
+*{box-sizing:border-box}body{margin:0;background:var(--ivory);color:var(--ink);font-family:'EB Garamond',Georgia,serif;font-size:17px;line-height:1.5}
+a{color:var(--bordeaux)}header{background:var(--bordeaux);color:#F2E8DA;padding:16px max(16px,4vw);display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between}
+header b{font-family:'Cormorant Garamond',serif;font-size:24px;letter-spacing:.24em;font-weight:500}header a{color:#F2E8DA}
+main{max-width:1240px;margin:0 auto;padding:28px max(16px,4vw) 80px}
+h1{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:40px;margin:0 0 18px}
+h2{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:26px;margin:28px 0 10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:24px}
+.card{background:#FBF8F3;border:1px solid var(--line);padding:14px 16px}.card span{display:block;font-size:13px;letter-spacing:.14em;color:var(--taupe)}.card b{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:500}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}.filters a{text-decoration:none;border:1px solid var(--line);padding:5px 12px;font-size:14px;color:var(--soft)}.filters a.on{border-color:var(--bordeaux);color:var(--bordeaux);background:#FBF6F0}
+.table{overflow-x:auto;border:1px solid var(--line);background:#FBF8F3}table{border-collapse:collapse;width:100%;min-width:860px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;font-variant-numeric:tabular-nums}th{font-size:13px;letter-spacing:.12em;color:var(--taupe);font-weight:500}
+tr:hover td{background:#F8F1E8}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:14px;white-space:nowrap}
+.pill.todo{background:#5A1E29;color:#F7F2EA}.pill.wait{background:#EFE7DA;color:#6E6158}.pill.done{background:#DDE6D3;color:#3E4A2E}.pill.bad{background:#F6D9D9;color:#8B1E2B}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+dl{margin:0;display:grid;grid-template-columns:150px 1fr;gap:6px 14px;background:#FBF8F3;border:1px solid var(--line);padding:16px}dt{color:var(--taupe);font-size:15px}dd{margin:0;white-space:pre-wrap;word-break:break-word}
+form.inline{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;background:#FBF8F3;border:1px solid var(--line);padding:16px}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--soft)}input,select{font:inherit;padding:8px 10px;border:1px solid var(--line);background:#fff;min-width:180px}
+button{font:inherit;font-size:15px;letter-spacing:.12em;background:var(--bordeaux);color:#F7F2EA;border:0;padding:10px 18px;cursor:pointer}button.line{background:none;color:var(--bordeaux);border:1px solid var(--bordeaux)}
+ul.files{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}.note{color:var(--soft);font-style:italic}
+.empty{padding:40px;text-align:center;color:var(--soft);background:#FBF8F3;border:1px solid var(--line)}
+</style></head><body><header><b>LETTRES DE MANAM</b><nav><a href="/admin">All orders</a> · <a href="/" target="_blank" rel="noopener">View shop</a></nav></header><main>${body}</main></body></html>`;
+}
+
+function listPage(orders, filter) {
+  const paid = orders.filter((o) => /^paid|ready|printing|shipped|delivered|completed/.test(o.status || ''));
+  const month = new Date().toISOString().slice(0, 7);
+  const thisMonth = paid.filter((o) => String(o.paidAt || o.submittedAt || '').startsWith(month));
+  const todo = orders.filter((o) => /^paid|ready to print|printing/.test(o.status || ''));
+  const sum = (list) => list.reduce((s, o) => s + (Number(o.amountToPay) || 0), 0);
+  const shown = filter === 'todo' ? todo : filter === 'paid' ? paid : filter === 'unpaid' ? orders.filter((o) => tone(o.status) === 'wait') : orders;
+  const f = (key, label) => `<a href="/admin${key ? '?show=' + key : ''}" class="${(filter || '') === key ? 'on' : ''}">${label}</a>`;
+  const rows = shown.map((o) => `<tr>
+    <td><a href="/admin/order/${esc(o.id)}"><b>${esc(o.id)}</b></a><br><span class="note">${when(o.submittedAt)}</span></td>
+    <td><span class="pill ${tone(o.status)}">${esc(o.status)}</span></td>
+    <td>${esc(o.fullName)}<br><span class="note">${esc(o.email)}</span></td>
+    <td>${esc(o.suite)}<br><span class="note">${esc(o.colourway)}</span></td>
+    <td>${o.format === 'digital' ? 'Digital' : 'Printed × ' + esc(o.quantity)}</td>
+    <td>${esc(o.country || '—')}</td>
+    <td>${money(o.amountToPay, o.currency)}</td></tr>`).join('');
+  return layout('Orders', `<h1>Orders</h1>
+  <div class="cards">
+    <div class="card"><span>TO DO NOW</span><b>${todo.length}</b></div>
+    <div class="card"><span>PAID ORDERS</span><b>${paid.length}</b></div>
+    <div class="card"><span>EARNED THIS MONTH</span><b>${money(sum(thisMonth))}</b></div>
+    <div class="card"><span>EARNED IN TOTAL</span><b>${money(sum(paid))}</b></div>
+  </div>
+  <div class="filters">${f('', 'All')}${f('todo', 'To do')}${f('paid', 'Paid')}${f('unpaid', 'Not paid yet')}</div>
+  ${shown.length ? `<div class="table"><table><thead><tr><th>ORDER</th><th>STATUS</th><th>CUSTOMER</th><th>SUITE</th><th>FORMAT</th><th>COUNTRY</th><th>TOTAL</th></tr></thead><tbody>${rows}</tbody></table></div>`
+    : '<div class="empty">No orders here yet. New orders appear here as soon as a customer orders.</div>'}`);
+}
+
+function detailPage(o, files, mailOn, message) {
+  const row = (label, value) => (value ? `<dt>${label}</dt><dd>${esc(value)}</dd>` : '');
+  const opts = STATUSES.map((s) => `<option ${o.status === s ? 'selected' : ''}>${s}</option>`).join('');
+  return layout(o.id, `<p><a href="/admin">← All orders</a></p>
+  <h1>${esc(o.id)} <span class="pill ${tone(o.status)}" style="font-size:18px;vertical-align:middle">${esc(o.status)}</span></h1>
+  ${message ? `<p class="note">${esc(message)}</p>` : ''}
+  <div class="grid2">
+    <div><h2>Order</h2><dl>
+      ${row('Suite', o.suite)}${row('Colourway', o.colourway)}${row('Format', o.format === 'digital' ? 'Digital files' : 'Printed & posted')}
+      ${row('Pieces', (o.pieces || []).join(', '))}${o.format !== 'digital' ? row('Quantity', String(o.quantity)) : ''}
+      ${row('Total paid', money(o.amountToPay, o.currency))}${o.shippingCost ? row('Of which shipping', money(o.shippingCost, o.currency)) : ''}
+      ${row('Ordered', when(o.submittedAt))}${row('Paid', o.paidAt ? when(o.paidAt) : '')}${row('Needed by', o.needBy)}
+      ${o.paysera ? row('Paysera', `status ${o.paysera.status}${o.paysera.test === '1' ? ' (TEST)' : ''}`) : ''}
+    </dl></div>
+    <div><h2>Customer</h2><dl>
+      ${row('Name', o.fullName)}${row('Email', o.email)}${row('Phone', o.phone)}
+      ${o.format !== 'digital' ? row('Ship to', [o.fullName, o.address, o.country].filter(Boolean).join('\n')) : row('Country', o.country)}
+      ${row('Tracking', o.tracking)}${row('Shipped', o.shippedAt ? when(o.shippedAt) : '')}
+    </dl></div>
+  </div>
+  <h2>Their wording</h2><dl>
+    ${row('Partner 1', o.name1)}${row('Partner 2', o.name2)}${row('Hosts / families', o.hosts)}
+    ${row('Date', o.weddingDate)}${row('Time', o.weddingTime)}${row('Ceremony', o.ceremony)}${row('Reception', o.reception)}
+    ${row('Initials', o.initials)}${row('R.S.V.P. by', o.rsvpBy)}${row('Language', o.language)}${row('Details card', o.details)}${row('Notes', o.notes)}
+  </dl>
+  <h2>Files</h2>
+  ${files.length ? `<ul class="files">${files.map((f) => `<li><a href="/admin/files/${esc(o.id)}/${encodeURIComponent(f)}" target="_blank" rel="noopener">${esc(f)}</a></li>`).join('')}</ul>` : '<p class="note">No files yet. They are made automatically when the order is paid.</p>'}
+  <form method="post" action="/admin/order/${esc(o.id)}/files" style="margin-top:12px"><button class="line" type="submit">${files.length ? 'Make the files again' : 'Make the files now'}${o.format === 'digital' && mailOn ? ' and email them' : ''}</button></form>
+  <h2>Update</h2>
+  <form class="inline" method="post" action="/admin/order/${esc(o.id)}/status">
+    <label>Status<select name="status">${opts}</select></label>
+    <label>Tracking number (when shipped)<input name="tracking" value="${esc(o.tracking || '')}" placeholder="e.g. 00340434…"></label>
+    <label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="notify" value="1" checked style="min-width:0"> Email the customer${mailOn ? '' : ' (email not set up yet)'}</label>
+    <button type="submit">SAVE</button>
+  </form>`);
+}
+
+// Returns true when it handled the request.
+export function handleAdmin(req, res, { env, root }) {
+  const url = new URL(req.url, 'http://x');
+  if (!url.pathname.startsWith('/admin')) return false;
+  const ordersDir = join(root, 'orders');
+  const send = (code, html, headers = {}) => { res.writeHead(code, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', ...headers }); res.end(html); };
+
+  if (!env.ADMIN_PASSWORD) {
+    send(503, layout('Locked', '<h1>Admin is locked</h1><p>Add a line <code>ADMIN_PASSWORD=your-own-password</code> to the <code>.env</code> file, then restart the site.</p>'));
+    return true;
+  }
+  if (!authorised(req, env)) {
+    send(401, layout('Sign in', '<h1>Sign in needed</h1><p>Use any username and your admin password.</p>'), { 'WWW-Authenticate': 'Basic realm="Lettres de Manam admin", charset="UTF-8"' });
+    return true;
+  }
+  // Forms must come from this site.
+  if (req.method === 'POST') {
+    const origin = req.headers.origin;
+    if (origin && new URL(origin).host !== req.headers.host) { send(403, layout('Refused', '<h1>Refused</h1>')); return true; }
+  }
+
+  const parts = url.pathname.split('/').filter(Boolean); // ['admin', 'order', id, action]
+  if (parts.length === 1) { send(200, listPage(loadOrders(ordersDir), url.searchParams.get('show') || '')); return true; }
+
+  if (parts[1] === 'files' && parts[2] && parts[3]) {
+    const file = join(ordersDir, 'files', safeId(parts[2]), basename(decodeURIComponent(parts[3])));
+    if (!existsSync(file)) { send(404, layout('Not found', '<h1>File not found</h1>')); return true; }
+    const type = file.endsWith('.pdf') ? 'application/pdf' : file.endsWith('.png') ? 'image/png' : 'application/octet-stream';
+    res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-store' });
+    res.end(readFileSync(file));
+    return true;
+  }
+
+  if (parts[1] === 'order' && parts[2]) {
+    const id = safeId(parts[2]);
+    const file = join(ordersDir, id + '.json');
+    if (!existsSync(file)) { send(404, layout('Not found', '<h1>Order not found</h1><p><a href="/admin">Back to all orders</a></p>')); return true; }
+    const order = JSON.parse(readFileSync(file, 'utf8'));
+    const filesDir = join(ordersDir, 'files', id);
+    const fileList = () => (existsSync(filesDir) ? readdirSync(filesDir).filter((f) => !f.endsWith('.json')) : []);
+    const back = (msg) => { res.writeHead(303, { Location: `/admin/order/${id}?msg=${encodeURIComponent(msg)}` }); res.end(); };
+
+    if (req.method === 'POST' && parts[3] === 'status') {
+      let body = '';
+      req.on('data', (c) => { body += c; if (body.length > 10000) req.destroy(); });
+      req.on('end', async () => {
+        const f = new URLSearchParams(body);
+        const status = STATUSES.includes(f.get('status')) ? f.get('status') : order.status;
+        const tracking = (f.get('tracking') || '').trim().slice(0, 80);
+        const changed = status !== order.status;
+        order.status = status;
+        if (tracking) order.tracking = tracking;
+        if (status === 'shipped' && !order.shippedAt) order.shippedAt = new Date().toISOString();
+        writeFileSync(file, JSON.stringify(order, null, 2));
+        let msg = 'Saved.';
+        if (changed && f.get('notify') && ['printing', 'shipped', 'cancelled'].includes(status)) {
+          const lines = {
+            printing: 'your invitations are now being printed and finished by hand.',
+            shipped: `your invitations are on their way.${order.tracking ? ' Tracking number: ' + order.tracking : ''} Delivery usually takes 3 to 7 working days.`,
+            cancelled: 'your order has been cancelled. If you did not expect this, please reply to this email.'
+          };
+          const r = await sendMail(env, { to: order.email, subject: `Your Lettres de Manam order ${order.id}`, text: `Dear ${order.fullName || 'friend'},\n\nGood news: ${lines[status]}\n\nOrder number: ${order.id}\n\nWith love,\nLettres de Manam` })
+            .catch((e) => ({ sent: false, reason: e.message }));
+          msg += r.sent ? ' The customer was emailed.' : ' Customer not emailed: ' + r.reason + '.';
+        }
+        back(msg);
+      });
+      return true;
+    }
+    if (req.method === 'POST' && parts[3] === 'files') {
+      deliverOrder(root, env, id).then((r) => back('Files made. ' + r.status)).catch((e) => back('Could not make the files: ' + e.message));
+      return true;
+    }
+    send(200, detailPage(order, fileList(), mailConfigured(env), url.searchParams.get('msg')));
+    return true;
+  }
+  send(404, layout('Not found', '<h1>Page not found</h1>'));
+  return true;
+}

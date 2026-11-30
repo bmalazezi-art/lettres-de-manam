@@ -14,7 +14,7 @@ export function loadShop(srcDir) {
 }
 
 // Returns { amountCents, currency, total } or throws if the order doesn't make sense.
-export function priceOrder(srcDir, { suiteId, pieceIds, quantity, format }) {
+export function priceOrder(srcDir, { suiteId, pieceIds, quantity, format, country }) {
   const { shop, catalog, prices: P } = loadShop(srcDir);
   const suite = catalog[suiteId];
   if (!suite) throw new Error('Unknown suite');
@@ -33,8 +33,10 @@ export function priceOrder(srcDir, { suiteId, pieceIds, quantity, format }) {
   if (!regular) throw new Error('This suite has no prices yet');
   const tier = P.tierFor(qty);
   const each = P.afterSale(regular) * (1 - (tier ? tier.percentOff : 0) / 100);
-  const total = Math.round(each * qty * 100) / 100;
-  return { amountCents: Math.round(total * 100), currency: currencyCode(shop.currency), total, quantity: qty, pieces: [...pieces] };
+  if (!P.shipsTo(country)) throw new Error('We do not ship to ' + (country || 'that country') + ' yet');
+  const shippingCost = Number(P.shipping.price) || 0;
+  const total = Math.round((each * qty + shippingCost) * 100) / 100;
+  return { amountCents: Math.round(total * 100), currency: currencyCode(shop.currency), total, quantity: qty, pieces: [...pieces], shippingCost };
 }
 
 const currencyCode = (symbol) => ({ '€': 'EUR', '£': 'GBP', '$': 'USD', CHF: 'CHF' }[symbol] || 'EUR');

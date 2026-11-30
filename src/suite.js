@@ -126,7 +126,7 @@
     const total = each * qty;
     const saved = regular * qty - total;
     totalEl.innerHTML = saved > 0.005 ? `<s class="was">${P.money(regular * qty)}</s> ${P.money(total)}` : P.money(total);
-    const lines = [`<p class="per">${P.money(each)} per guest × ${qty}${saved > 0.005 ? ` · <b>you save ${P.money(saved)}</b>` : ''}</p>`];
+    const lines = [`<p class="per">Plus ${P.money(Number(P.shipping.price) || 0)} shipping per order, added at checkout.</p>`, `<p class="per">${P.money(each)} per guest × ${qty}${saved > 0.005 ? ` · <b>you save ${P.money(saved)}</b>` : ''}</p>`];
     const next = P.nextTier(qty);
     if (next) lines.push(`<p class="nudge">Add ${next.from - qty} more and each drops to ${P.money(P.afterSale(regular) * (1 - next.percentOff / 100))} (−${next.percentOff}%).</p>`);
     if (P.tiers.length) {

@@ -21,6 +21,8 @@
       return { regular: sum, setOff, total: this.afterSale(sum) * (1 - setOff / 100) };
     },
     digitalSet: shop.digitalSet || null,
+    shipping: shop.shipping || { price: 0, countries: [] },
+    shipsTo: (country) => ((shop.shipping && shop.shipping.countries) || []).includes(country),
     fullSuite(suite) {
       const p = Object.values(this.pieces(suite));
       return p.length && p.every((x) => x > 0) ? p.reduce((s, x) => s + x, 0) : 0;

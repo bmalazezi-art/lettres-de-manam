@@ -7,6 +7,7 @@ import { build } from './build.mjs';
 import { priceOrder } from './server/pricing.mjs';
 import { payseraConfigured, paymentUrl, readCallback } from './server/paysera.mjs';
 import { deliverOrder } from './server/deliver.mjs';
+import { handleAdmin } from './server/admin.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const distDir = join(root, 'dist');
@@ -53,6 +54,7 @@ for (const dir of ['src', 'designs']) {
 createServer((req, res) => {
   const url = decodeURIComponent(req.url.split('?')[0]);
   if (url.startsWith('/orders') || url.includes('.env')) { res.writeHead(404); res.end(); return; }
+  if (handleAdmin(req, res, { env, root })) return;
   if (url === '/__reload') {
     res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
     res.write('\n');
@@ -67,7 +69,7 @@ createServer((req, res) => {
         const order = JSON.parse(body);
         const price = priceOrder(join(root, 'src'), order);
         const id = 'LM-' + new Date().toISOString().slice(2, 10).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
-        const record = { id, status: payseraConfigured(env) ? 'awaiting payment' : 'received (payments not set up)', ...order, quantity: price.quantity, amountToPay: price.total, currency: price.currency };
+        const record = { id, status: payseraConfigured(env) ? 'awaiting payment' : 'received (payments not set up)', ...order, quantity: price.quantity, amountToPay: price.total, shippingCost: price.shippingCost || 0, currency: price.currency };
         saveOrder(record);
         console.log(`New order: ${id} · ${order.suite} · ${price.currency} ${price.total} · ${order.fullName} <${order.email}>`);
         const out = { ok: true, id };

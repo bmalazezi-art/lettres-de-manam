@@ -48,9 +48,23 @@
   qtyInput.min = minQty;
   qtyInput.value = Math.max(minQty, parseInt(q.get('qty'), 10) || minQty);
   document.querySelectorAll('[data-min-qty]').forEach((el) => { el.textContent = minQty; });
+  // Country list: where we ship, plus any country for digital files.
+  const countrySel = $('country');
+  function fillCountries() {
+    const keep = countrySel.value;
+    const digital = form.elements.format.value === 'digital';
+    countrySel.length = 1;
+    (P.shipping.countries || []).slice().sort((a, b) => a.localeCompare(b)).forEach((c) => countrySel.add(new Option(c, c, false, c === keep)));
+    if (digital) countrySel.add(new Option('Another country', 'Other', false, keep === 'Other'));
+    const hint = document.querySelector('[data-ship-hint]');
+    if (hint) hint.textContent = digital ? 'Digital files can be ordered from anywhere.' : `We ship printed orders to these countries. Delivery takes ${P.shipping.deliveryDays || '3 to 7'} working days.`;
+  }
+  fillCountries();
+  form.querySelectorAll('input[name="format"]').forEach((r) => r.addEventListener('change', fillCountries));
   const chosenPieces = () => [...piecesBox.querySelectorAll('input:checked:not(:disabled)')].map((i) => i.value);
   const isDigital = () => form.elements.format.value === 'digital';
   if (q.get('format') === 'digital') form.querySelector('input[name="format"][value="digital"]').checked = true;
+  fillCountries();
 
   // Live preview.
   function drawPreview() {
@@ -120,11 +134,13 @@
     lines.push([`${qty} suites × ${P.money(each)}`, '']);
     if (P.sale) lines.push([P.sale.label, `−${P.sale.percentOff}%`]);
     if (tier) lines.push([`Volume saving (${tier.from}+)`, `−${tier.percentOff}%`]);
-    const total = each * qty;
+    const ship = Number(P.shipping.price) || 0;
+    lines.push([`Shipping · ${P.shipping.deliveryDays || '3 to 7'} working days`, ship ? P.money(ship) : 'free']);
+    const total = each * qty + (regular ? ship : 0);
     const next = P.nextTier(qty);
     $('sumLines').innerHTML = lines.map(([a, b]) => `<li><span>${a}</span><span>${b}</span></li>`).join('');
     $('sumTotal').textContent = total ? P.money(total) : '[YOUR PRICE]';
-    $('sumNote').textContent = (next ? `Add ${next.from - qty} more invitations to save ${next.percentOff}%.` : 'You have the best volume price.') + ' Shipping is added at checkout.';
+    $('sumNote').textContent = (next ? `Add ${next.from - qty} more invitations to save ${next.percentOff}%.` : 'You have the best volume price.');
     return { qty, total };
   }
 
