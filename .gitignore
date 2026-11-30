@@ -3,3 +3,12 @@ orders/
 dist/
 node_modules/
 .DS_Store
+social-kit/tiktok/frames/
+
+# Never commit videos
+*.mp4
+*.mov
+*.m4v
+*.webm
+*.avi
+*.mkv
