@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Champagne arch invitation</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Monsieur+La+Doulaise&amp;family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 500px; height: 700px; position: relative; font-family: 'Libre Caslon Text', Georgia, serif; color: {{ink}}">
+<svg width="500" height="700" viewBox="0 0 500 700" aria-hidden="true" style="position: absolute; inset: 0">
+<defs>
+<filter id="dkCh" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="3" seed="21" result="n"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="10" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap></filter>
+<filter id="txCh" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="13"></feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 0.42 0 0 0 0 0.33 0 0 0 0 0.27 0.45 0 0 0 -0.16"></feColorMatrix></filter>
+</defs>
+<g filter="url(#dkCh)"><rect x="8" y="8" width="484" height="684" fill="{{paper}}"></rect><rect x="8" y="8" width="484" height="684" filter="url(#txCh)"></rect></g>
+<g transform="translate(20 20)" fill="none" stroke="{{paper}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(-0.8px -0.8px 0.3px rgba(255,255,255,0.9)) drop-shadow(1.1px 1.4px 0.9px rgba(100,64,50,0.42))">
+<path d="M70 610 L70 220 C70 120 140 70 230 70 C320 70 390 120 390 220 L390 610"></path>
+<path d="M82 600 L82 222 C82 132 148 84 230 84 C312 84 378 132 378 222 L378 600 Z"></path>
+<path d="M44 610 L416 610"></path>
+<path d="M70 610 C 50 610, 40 590, 52 578 C 62 568, 76 576, 70 588"></path>
+<path d="M390 610 C 410 610, 420 590, 408 578 C 398 568, 384 576, 390 588"></path>
+<path d="M70 232 C 50 228, 44 208, 58 200 C 68 196, 76 206, 68 212"></path>
+<path d="M390 232 C 410 228, 416 208, 402 200 C 392 196, 384 206, 392 212"></path>
+<path d="M230 70 L230 40 M230 70 L212 46 M230 70 L248 46 M230 70 L198 56 M230 70 L262 56"></path>
+<path d="M196 66 A 34 34 0 0 1 264 66"></path>
+<circle cx="230" cy="34" r="3.5"></circle>
+<path d="M150 600 C 170 570, 200 570, 230 586 C 260 570, 290 570, 310 600"></path>
+</g>
+</svg>
+<div style="position: relative; height: 100%; box-sizing: border-box; padding: 168px 106px 100px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center">
+<div style="display: flex; flex-direction: column; gap: 5px">
+<p style="margin: 0; font-size: 9.5px; font-weight: 700; letter-spacing: 0.3em">{{headTop}}</p>
+<p style="margin: 0; font-size: 11px; font-style: italic">{{headSub}}</p>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center">
+<p style="margin: 0; font-family: 'Monsieur La Doulaise', 'Pinyon Script', cursive; font-size: 80px; line-height: 0.95">{{name1}}</p>
+<p style="margin: -6px 0; font-family: 'Monsieur La Doulaise', 'Pinyon Script', cursive; font-size: 46px; line-height: 1">&amp;</p>
+<p style="margin: 0; font-family: 'Monsieur La Doulaise', 'Pinyon Script', cursive; font-size: 80px; line-height: 0.95">{{name2}}</p>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 4px">
+<p style="margin: 0; font-family: 'Monsieur La Doulaise', 'Pinyon Script', cursive; font-size: 30px; line-height: 1.15">{{dateLine}}</p>
+<p style="margin: 0; font-size: 9px; font-weight: 700; letter-spacing: 0.16em">{{yearTime}}</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<p style="margin: 0; font-size: 12.5px; font-style: italic">{{venue}}</p>
+<p style="margin: 0; font-size: 9px; font-weight: 700; letter-spacing: 0.26em">{{town}}</p>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"headTop":{"editor":"text","default":"NOUS NOUS MARIONS"},"headSub":{"editor":"text","default":"we are getting married"},"name1":{"editor":"text","default":"Inès"},"name2":{"editor":"text","default":"Gabriel"},"dateLine":{"editor":"text","default":"Samedi, le vingt-cinq septembre"},"yearTime":{"editor":"text","default":"DEUX MILLE VINGT-SEPT · DIX-SEPT HEURES"},"venue":{"editor":"text","default":"Maison Rivoli"},"town":{"editor":"text","default":"PARIS"},"paper":{"editor":"color","default":"#EEE2D3","options":["#EEE2D3","#F4EFE6","#E6DCCB"]},"ink":{"editor":"color","default":"#5A1E29","options":["#5A1E29","#1C1B1A","#3E4A2E"]},"$preview":{"width":500,"height":700}}'>
+class Component extends DCLogic {
+renderVals() {
+return { paper: this.props.paper ?? '#EEE2D3', ink: this.props.ink ?? '#5A1E29' };
+}
+}
+</script>
+</body>
+</html>

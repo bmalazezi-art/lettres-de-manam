@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Kensington invitation</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Monsieur+La+Doulaise&amp;family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 500px; height: 700px; position: relative; overflow: hidden; background: #F7F3EA; font-family: 'Libre Caslon Text', Georgia, serif; color: {{ink}}">
+<svg width="500" height="700" viewBox="0 0 500 700" aria-hidden="true" style="position: absolute; inset: 0">
+<defs>
+<filter id="txKn" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="6"></feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 0.4 0 0 0 0 0.36 0 0 0 0 0.28 0.45 0 0 0 -0.16"></feColorMatrix></filter>
+<linearGradient id="gdKn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9A7643"></stop><stop offset="0.38" stop-color="#E4CC94"></stop><stop offset="0.62" stop-color="#A9854C"></stop><stop offset="1" stop-color="#DCC088"></stop></linearGradient>
+</defs>
+<rect width="500" height="700" filter="url(#txKn)"></rect>
+<rect x="24" y="24" width="452" height="652" fill="none" stroke="url(#gdKn)" stroke-width="1.2"></rect>
+<g transform="translate(175 36) scale(0.75)" fill="none" stroke="url(#gdKn)" stroke-width="2" stroke-linecap="round">
+<g>
+<path d="M100 140 C 50 135, 25 100, 30 50"></path>
+<ellipse cx="34" cy="62" rx="10" ry="4.5" transform="rotate(-70 34 62)" fill="url(#gdKn)"></ellipse>
+<ellipse cx="34" cy="84" rx="10" ry="4.5" transform="rotate(-50 34 84)" fill="url(#gdKn)"></ellipse>
+<ellipse cx="42" cy="104" rx="10" ry="4.5" transform="rotate(-35 42 104)" fill="url(#gdKn)"></ellipse>
+<ellipse cx="56" cy="120" rx="10" ry="4.5" transform="rotate(-18 56 120)" fill="url(#gdKn)"></ellipse>
+<ellipse cx="74" cy="131" rx="10" ry="4.5" transform="rotate(-4 74 131)" fill="url(#gdKn)"></ellipse>
+<ellipse cx="22" cy="74" rx="9" ry="4" transform="rotate(-110 22 74)" fill="url(#gdKn)"></ellipse>
+<ellipse cx="26" cy="98" rx="9" ry="4" transform="rotate(-130 26 98)" fill="url(#gdKn)"></ellipse>
+<ellipse cx="40" cy="120" rx="9" ry="4" transform="rotate(-150 40 120)" fill="url(#gdKn)"></ellipse>
+</g>
+<g transform="translate(200 0) scale(-1 1)">
+<path d="M100 140 C 50 135, 25 100, 30 50"></path>
+<ellipse cx="34" cy="62" rx="10" ry="4.5" transform="rotate(-70 34 62)" fill="url(#gdKn)"></ellipse>
+<ellipse cx="34" cy="84" rx="10" ry="4.5" transform="rotate(-50 34 84)" fill="url(#gdKn)"></ellipse>
+<ellipse cx="42" cy="104" rx="10" ry="4.5" transform="rotate(-35 42 104)" fill="url(#gdKn)"></ellipse>
+<ellipse cx="56" cy="120" rx="10" ry="4.5" transform="rotate(-18 56 120)" fill="url(#gdKn)"></ellipse>
+<ellipse cx="74" cy="131" rx="10" ry="4.5" transform="rotate(-4 74 131)" fill="url(#gdKn)"></ellipse>
+<ellipse cx="22" cy="74" rx="9" ry="4" transform="rotate(-110 22 74)" fill="url(#gdKn)"></ellipse>
+<ellipse cx="26" cy="98" rx="9" ry="4" transform="rotate(-130 26 98)" fill="url(#gdKn)"></ellipse>
+<ellipse cx="40" cy="120" rx="9" ry="4" transform="rotate(-150 40 120)" fill="url(#gdKn)"></ellipse>
+</g>
+</g>
+<text x="250" y="114" text-anchor="middle" font-family="'Monsieur La Doulaise', 'Pinyon Script', cursive" font-size="54" fill="url(#gdKn)">{{initials}}</text>
+</svg>
+<div style="position: relative; height: 100%; box-sizing: border-box; padding: 160px 48px 50px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center">
+<p style="margin: 0; font-size: 10px; font-weight: 700; letter-spacing: 0.24em">{{hosts}}</p>
+<p style="margin: 0; font-size: 12px; font-style: italic; line-height: 1.6">request the pleasure of your company<br>at the marriage of their daughter</p>
+<div style="display: flex; flex-direction: column; align-items: center">
+<p style="margin: 0; font-family: 'Monsieur La Doulaise', 'Pinyon Script', cursive; font-size: 82px; line-height: 0.95">{{name1}}</p>
+<p style="margin: 0; font-size: 12px; font-style: italic">to</p>
+<p style="margin: 0; font-family: 'Monsieur La Doulaise', 'Pinyon Script', cursive; font-size: 58px; line-height: 1.05">{{name2}}</p>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 4px">
+<p style="margin: 0; font-family: 'Monsieur La Doulaise', 'Pinyon Script', cursive; font-size: 36px; line-height: 1.15; background: linear-gradient(100deg, #9A7643 0%, #E4CC94 38%, #A9854C 62%, #DCC088 100%); -webkit-background-clip: text; background-clip: text; color: transparent">{{dateLine}}</p>
+<p style="margin: 0; font-size: 9.5px; font-weight: 700; letter-spacing: 0.16em">{{yearTime}}</p>
+</div>
+<p style="margin: 0; font-size: 11.5px; font-style: italic; line-height: 1.65">{{venue}}<br>and afterwards at {{reception}}</p>
+<p style="margin: 0; font-size: 9px; font-weight: 700; letter-spacing: 0.3em">R.S.V.P.</p>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"hosts":{"editor":"text","default":"MR &amp; MRS EDWARD WHITMORE"},"name1":{"editor":"text","default":"Charlotte"},"name2":{"editor":"text","default":"Mr James Ashby"},"dateLine":{"editor":"text","default":"Saturday the twelfth of June"},"yearTime":{"editor":"text","default":"TWO THOUSAND AND TWENTY-SEVEN AT THREE O&#39;CLOCK"},"venue":{"editor":"text","default":"Holy Trinity Church, Kensington"},"reception":{"editor":"text","default":"The Orangery"},"initials":{"editor":"text","default":"C J"},"ink":{"editor":"color","default":"#1F2A44","options":["#1F2A44","#5A1E29","#1C1B1A"]},"$preview":{"width":500,"height":700}}'>
+class Component extends DCLogic {
+renderVals() {
+return { ink: this.props.ink ?? '#1F2A44' };
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Kensington navy details card</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Monsieur+La+Doulaise&amp;family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 420px; height: 560px; position: relative; font-family: 'Libre Caslon Text', Georgia, serif; color: #E7D9B5">
+<svg width="420" height="560" viewBox="0 0 420 560" aria-hidden="true" style="position: absolute; inset: 0">
+<defs>
+<filter id="dkKd" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="3" seed="27" result="n"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="10" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap></filter>
+<filter id="txKd" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="14"></feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 0.05 0 0 0 0 0.07 0 0 0 0 0.12 0.5 0 0 0 -0.15"></feColorMatrix></filter>
+<linearGradient id="gdKd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9A7643"></stop><stop offset="0.38" stop-color="#E4CC94"></stop><stop offset="0.62" stop-color="#A9854C"></stop><stop offset="1" stop-color="#DCC088"></stop></linearGradient>
+</defs>
+<g filter="url(#dkKd)"><rect x="12" y="12" width="396" height="536" fill="{{card}}"></rect><rect x="12" y="12" width="396" height="536" filter="url(#txKd)"></rect></g>
+<rect x="40" y="40" width="340" height="480" fill="none" stroke="url(#gdKd)" stroke-width="1"></rect>
+<rect x="46" y="46" width="328" height="468" fill="none" stroke="url(#gdKd)" stroke-width="0.5"></rect>
+</svg>
+<div style="position: relative; height: 100%; box-sizing: border-box; padding: 76px 66px 78px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center">
+<p style="margin: 0; font-family: 'Monsieur La Doulaise', 'Pinyon Script', cursive; font-size: 60px; line-height: 1; background: linear-gradient(100deg, #9A7643 0%, #E4CC94 38%, #A9854C 62%, #DCC088 100%); -webkit-background-clip: text; background-clip: text; color: transparent">Details</p>
+<div style="display: flex; flex-direction: column; gap: 3px">
+<p style="margin: 0; font-size: 8.5px; font-weight: 700; letter-spacing: 0.26em">{{d1l}}</p>
+<p style="margin: 0; font-size: 11.5px; font-style: italic">{{d1t}}</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 3px">
+<p style="margin: 0; font-size: 8.5px; font-weight: 700; letter-spacing: 0.26em">{{d2l}}</p>
+<p style="margin: 0; font-size: 11.5px; font-style: italic; line-height: 1.55">{{d2t}}</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 3px">
+<p style="margin: 0; font-size: 8.5px; font-weight: 700; letter-spacing: 0.26em">{{d3l}}</p>
+<p style="margin: 0; font-size: 11.5px; font-style: italic">{{d3t}}</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 3px">
+<p style="margin: 0; font-size: 8.5px; font-weight: 700; letter-spacing: 0.26em">{{d4l}}</p>
+<p style="margin: 0; font-size: 11.5px; font-style: italic">{{d4t}}</p>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"d1l":{"editor":"text","default":"THE DAY"},"d1t":{"editor":"text","default":"Ceremony at three · Reception at six"},"d2l":{"editor":"text","default":"DRESS"},"d2t":{"editor":"text","default":"Morning dress and hats for the ceremony, black tie for the evening"},"d3l":{"editor":"text","default":"STAY"},"d3t":{"editor":"text","default":"Rooms are reserved at The Kensington Arms"},"d4l":{"editor":"text","default":"R.S.V.P."},"d4t":{"editor":"text","default":"Kindly reply by the first of May"},"card":{"editor":"color","default":"#1F2A44","options":["#1F2A44","#5A1E29","#3E4A2E"]},"$preview":{"width":420,"height":560}}'>
+class Component extends DCLogic {
+renderVals() {
+return { card: this.props.card ?? '#1F2A44' };
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+# Lettres de Manam website
+
+## See the website on your computer
+
+Open Terminal and run these two commands:
+
+```bash
+cd ~/"Learn A New Language/maison-vellum-website"
+```
+
+```bash
+npm run dev
+```
+
+Then open **http://localhost:4321** in Safari or Chrome.
+Leave the Terminal window open. The browser refreshes by itself whenever a page or design changes.
+Press `Ctrl + C` in Terminal to stop it.
+
+## Where things are
+
+- `src/index.html`: the home page
+- `src/suite-champagne.html`: the Champagne & Bordeaux suite page
+- `src/shop-config.js`: **your prices and minimum order**. Change the numbers and save.
+- `src/styles.css`: colours and fonts used on every page
+- `designs/`: the invitation designs, copied from the design canvas
+
+## Orders
+
+The order page is `src/order.html`. While you test on your computer, every order and sample
+request is saved as a file in the `orders/` folder, and Terminal prints a line when one arrives.
+Before the site goes live, orders need to go to a real service instead (set `orderEndpoint` in
+`src/shop-config.js`).
+
+## Payments with Paysera
+
+1. Open a Paysera account (paysera-ks.com) and create a **Checkout project** for your website.
+2. Copy `.env.example` to a new file called `.env` and paste in your **Project ID** and **Project password**.
+3. Restart the site (`Ctrl + C`, then `npm run dev`). "Approve & Order" now sends customers to Paysera to pay.
+4. Keep `PAYSERA_TEST=1` while you try it. Change it to `0` only when you are ready for real money.
+
+How it works: the order is saved in `orders/` as "awaiting payment". Paysera then confirms the payment to
+`/api/paysera-callback`, and only then does the order change to "paid". That confirmation can only reach a
+website that is online, so on your own computer orders stay "awaiting payment" even after a test payment.
+The price is always recalculated on the server from `shop-config.js`, so customers cannot change what they pay.
+
+## Digital files, sent automatically
+
+When a **digital** order is paid, the site makes a print-ready PDF and a phone image (PNG) of every
+piece the customer chose, using exactly the words they approved in the preview, and emails them.
+For **printed** orders it emails *you* the print-ready PDFs, ready for your printer.
+
+To switch on email, fill in the `SMTP_…`, `MAIL_FROM` and `SHOP_EMAIL` lines in `.env`
+(see `.env.example`). Until then the files are saved in `orders/files/<order number>/`.
+
+To make the files for an order by hand (for example to check them):
+
+```bash
+npm run deliver -- LM-261130-AB12
+```

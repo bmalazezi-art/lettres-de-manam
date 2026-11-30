@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Olive and Bordeaux invitation</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Monsieur+La+Doulaise&amp;family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 500px; height: 700px; position: relative; overflow: hidden; background: {{paper}}; font-family: 'Libre Caslon Text', Georgia, serif; color: {{ink}}">
+<svg width="500" height="700" viewBox="0 0 500 700" aria-hidden="true" style="position: absolute; inset: 0">
+<defs>
+<filter id="txI" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4"></feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 0.4 0 0 0 0 0.34 0 0 0 0 0.26 0.5 0 0 0 -0.18"></feColorMatrix></filter>
+</defs>
+<rect width="500" height="700" filter="url(#txI)"></rect>
+<rect x="22" y="22" width="456" height="656" fill="none" stroke="{{ink}}" stroke-opacity="0.55" stroke-width="0.8"></rect>
+<rect x="27" y="27" width="446" height="646" fill="none" stroke="{{ink}}" stroke-opacity="0.35" stroke-width="0.5"></rect>
+</svg>
+<div style="position: relative; height: 100%; box-sizing: border-box; padding: 58px 46px 52px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center">
+<p style="margin: 0; font-size: 10px; font-weight: 700; letter-spacing: 0.06em">With joy and the blessing of their families</p>
+<div style="width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; font-size: 9.5px; font-weight: 700; line-height: 1.6">
+<span>{{hostsA}}</span>
+<span>{{hostsB}}</span>
+</div>
+<div style="width: 100%; display: flex; flex-direction: column; margin: 4px 0">
+<p style="margin: 0; font-family: 'Monsieur La Doulaise', 'Pinyon Script', cursive; font-size: 84px; line-height: 0.95; text-align: left; padding-left: 18px">{{name1}} <span style="font-size: 70px">&amp;</span></p>
+<p style="margin: 0; font-family: 'Monsieur La Doulaise', 'Pinyon Script', cursive; font-size: 84px; line-height: 0.95; text-align: right; padding-right: 22px">{{name2}}</p>
+</div>
+<p style="margin: 0; font-size: 10px; font-weight: 700; line-height: 1.75">request the honour of your presence at their marriage<br>at {{venue}}<br>{{timeLine}}</p>
+<p style="margin: 0; font-family: 'Monsieur La Doulaise', 'Pinyon Script', cursive; font-size: 40px; line-height: 1.1">{{dateLine}}</p>
+<p style="margin: 0; font-size: 10px; font-weight: 700; letter-spacing: 0.12em">{{yearLine}}</p>
+<p style="margin: 0; font-size: 10px; font-weight: 700; line-height: 1.75">and afterwards for dinner and dancing<br>at {{reception}}</p>
+<p style="margin: 0; font-size: 9.5px; font-weight: 700; letter-spacing: 0.22em">{{town}}</p>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"hostsA":{"editor":"text","default":"Mr &amp; Mrs Robert Ashworth"},"hostsB":{"editor":"text","default":"Mr &amp; Mrs Richard Bellamy"},"name1":{"editor":"text","default":"Eleanor"},"name2":{"editor":"text","default":"Sebastian"},"venue":{"editor":"text","default":"the Church of St Michael, Coln St Aldwyns"},"timeLine":{"editor":"text","default":"at two o&#39;clock in the afternoon"},"dateLine":{"editor":"text","default":"Saturday the twelfth of June"},"yearLine":{"editor":"text","default":"TWO THOUSAND AND TWENTY-SEVEN"},"reception":{"editor":"text","default":"Ashcombe Park"},"town":{"editor":"text","default":"GLOUCESTERSHIRE"},"paper":{"editor":"color","default":"#EFE9DC","options":["#EFE9DC","#F6F2EA","#E9E1CF"]},"ink":{"editor":"color","default":"#3C1F24","options":["#3C1F24","#2B2B26","#3E4A2E"]},"$preview":{"width":500,"height":700}}'>
+class Component extends DCLogic {
+renderVals() {
+return { paper: this.props.paper ?? '#EFE9DC', ink: this.props.ink ?? '#3C1F24' };
+}
+}
+</script>
+</body>
+</html>

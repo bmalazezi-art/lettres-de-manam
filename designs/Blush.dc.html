@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Blush Romance invitation</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pinyon+Script&amp;family=Lora:ital,wght@0,400;1,400&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#9C5B63}a:hover{color:#6E3A41}
+</style>
+</helmet>
+<div style="width: 500px; height: 700px; box-sizing: border-box; position: relative; overflow: hidden; background: #FBF4F2; color: #5A3A3E; font-family: 'Lora', Georgia, serif">
+<svg width="500" height="700" viewBox="0 0 500 700" aria-hidden="true" style="position: absolute; inset: 0">
+<g opacity="0.55">
+<circle cx="40" cy="40" r="95" fill="{{blush}}"></circle>
+<circle cx="120" cy="-10" r="60" fill="{{blush}}" opacity="0.6"></circle>
+<circle cx="470" cy="670" r="110" fill="{{blush}}"></circle>
+<circle cx="380" cy="720" r="70" fill="{{blush}}" opacity="0.6"></circle>
+</g>
+<g fill="none" stroke="#B57C83" stroke-width="1.1" stroke-linecap="round">
+<path d="M28 130 C 60 110, 90 80, 110 40"></path>
+<path d="M58 106 C 66 92, 80 88, 88 92 C 82 102, 70 108, 58 106 Z"></path>
+<path d="M84 76 C 82 62, 92 54, 100 54 C 100 64, 94 72, 84 76 Z"></path>
+<path d="M472 570 C 440 590, 410 620, 390 660"></path>
+<path d="M442 594 C 434 608, 420 612, 412 608 C 418 598, 430 592, 442 594 Z"></path>
+<path d="M416 624 C 418 638, 408 646, 400 646 C 400 636, 406 628, 416 624 Z"></path>
+</g>
+</svg>
+<div style="position: relative; height: 100%; box-sizing: border-box; padding: 90px 54px 80px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center">
+<p style="margin: 0; font-size: 13px; letter-spacing: 0.3em; text-transform: uppercase; color: #9C5B63">You are warmly invited</p>
+<div style="display: flex; flex-direction: column; align-items: center">
+<p style="margin: 0; font-family: 'Pinyon Script', 'Brush Script MT', cursive; font-size: 74px; line-height: 1.05">Noemi</p>
+<p style="margin: 0; font-family: 'Pinyon Script', 'Brush Script MT', cursive; font-size: 38px; color: #9C5B63">&amp;</p>
+<p style="margin: 0; font-family: 'Pinyon Script', 'Brush Script MT', cursive; font-size: 74px; line-height: 1.05">Kristian</p>
+</div>
+<p style="margin: 0; font-size: 17px; font-style: italic; line-height: 1.6">to share in their joy as they<br>become husband and wife</p>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<p style="margin: 0; font-size: 18px">Sunday, the twentieth of May</p>
+<p style="margin: 0; font-size: 18px">two thousand twenty-seven · four o'clock</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<p style="margin: 0; font-size: 18px; font-style: italic">St. Anthony's Church, Shkodër</p>
+<p style="margin: 0; font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: #9C5B63">Reception at Rozafa Gardens</p>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"blush":{"editor":"color","default":"#F0CFCB","options":["#F0CFCB","#E6D3E8","#D7E3DA"]},"$preview":{"width":500,"height":700}}'>
+class Component extends DCLogic {
+renderVals() {
+return { blush: this.props.blush ?? '#F0CFCB' };
+}
+}
+</script>
+</body>
+</html>

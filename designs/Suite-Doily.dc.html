@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Doily locations card</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Monsieur+La+Doulaise&amp;family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 380px; height: 380px; position: relative; font-family: 'Libre Caslon Text', Georgia, serif; color: {{ink}}">
+<svg width="380" height="380" viewBox="0 0 380 380" aria-hidden="true" style="position: absolute; inset: 0">
+<defs>
+<mask id="mkY" maskUnits="userSpaceOnUse" x="0" y="0" width="380" height="380">
+<rect width="380" height="380" fill="#000000"></rect>
+<circle cx="190" cy="190" r="168" fill="#FFFFFF"></circle>
+<circle cx="190" cy="190" r="168" fill="none" stroke="#FFFFFF" stroke-width="20" stroke-dasharray="0 13.195" stroke-linecap="round"></circle>
+<circle cx="190" cy="190" r="160" fill="none" stroke="#000000" stroke-width="4.5" stroke-dasharray="0 10.05" stroke-linecap="round"></circle>
+<circle cx="190" cy="190" r="147" fill="none" stroke="#000000" stroke-width="7" stroke-dasharray="1.5 10.82" stroke-linecap="round"></circle>
+<circle cx="190" cy="190" r="134" fill="none" stroke="#000000" stroke-width="3" stroke-dasharray="0 8.42" stroke-linecap="round"></circle>
+<circle cx="190" cy="190" r="124" fill="none" stroke="#000000" stroke-width="1.2" stroke-dasharray="22 4"></circle>
+<circle cx="190" cy="190" r="114" fill="none" stroke="#000000" stroke-width="10" stroke-dasharray="0 23.876" stroke-linecap="round"></circle>
+<circle cx="190" cy="190" r="104" fill="none" stroke="#000000" stroke-width="2.4" stroke-dasharray="0 6.53" stroke-linecap="round"></circle>
+</mask>
+<filter id="txY" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="15"></feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 0.4 0 0 0 0 0.34 0 0 0 0 0.26 0.45 0 0 0 -0.16"></feColorMatrix></filter>
+</defs>
+<g mask="url(#mkY)">
+<rect width="380" height="380" fill="{{paper}}"></rect>
+<rect width="380" height="380" filter="url(#txY)"></rect>
+</g>
+</svg>
+<div style="position: absolute; left: 90px; top: 90px; width: 200px; height: 200px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; text-align: center">
+<p style="margin: 0 0 2px; font-family: 'Monsieur La Doulaise', 'Pinyon Script', cursive; font-size: 40px; line-height: 1">Locations</p>
+<p style="margin: 0; font-size: 8px; font-weight: 700; letter-spacing: 0.26em">CEREMONY</p>
+<p style="margin: 0; font-size: 10px; font-style: italic; line-height: 1.4">{{ceremony}}<br>{{ceremonyTime}}</p>
+<p style="margin: 2px 0 0; font-size: 8px; font-weight: 700; letter-spacing: 0.26em">RECEPTION</p>
+<p style="margin: 0; font-size: 10px; font-style: italic; line-height: 1.4">{{reception}}<br>{{receptionTime}}</p>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"ceremonyTime":{"editor":"text","default":"two o&#39;clock"},"receptionTime":{"editor":"text","default":"five o&#39;clock"},"ceremony":{"editor":"text","default":"St Michael&#39;s Church"},"reception":{"editor":"text","default":"Ashcombe Park"},"paper":{"editor":"color","default":"#F6F1E6","options":["#F6F1E6","#FFFFFF","#EFE9DC"]},"ink":{"editor":"color","default":"#3C1F24","options":["#3C1F24","#2B2B26","#3E4A2E"]},"$preview":{"width":380,"height":380}}'>
+class Component extends DCLogic {
+renderVals() {
+return { paper: this.props.paper ?? '#F6F1E6', ink: this.props.ink ?? '#3C1F24' };
+}
+}
+</script>
+</body>
+</html>

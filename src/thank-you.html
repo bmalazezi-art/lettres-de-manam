@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thank you · Lettres de Manam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&amp;family=EB+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Monsieur+La+Doulaise&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="announce">WEDDING STATIONERY INSPIRED BY PARIS &amp; LONDON</div>
+<header class="wrap site-header">
+<a href="index.html" class="logo"><b>LETTRES DE MANAM</b><small>PARIS · LONDON</small></a>
+<nav class="nav" aria-label="Main"><a href="index.html#collections">COLLECTIONS</a></nav>
+</header>
+<main class="wrap">
+<section class="thanks" style="margin-block:60px 100px">
+<p class="script" style="margin:0;font-size:64px;color:var(--bordeaux)">Merci</p>
+<h1 style="margin:0;font-family:var(--display);font-weight:400;font-size:44px">Thank you for your order</h1>
+<p class="muted">Order number <b id="orderId">—</b>. Paysera will email you a payment receipt. We now prepare exactly the design you approved: printed suites ship to you, digital files arrive by email.</p>
+<p class="muted" style="font-size:16px">A question about your order? Write to [your email] and mention your order number.</p>
+<a href="index.html" class="btn btn-line">BACK TO THE COLLECTIONS</a>
+</section>
+</main>
+<script>
+(function () {
+  var id = new URLSearchParams(location.search).get('order');
+  if (id && /^[\w-]{1,40}$/.test(id)) document.getElementById('orderId').textContent = id;
+  try { sessionStorage.removeItem('mv-order-draft'); } catch (e) {}
+})();
+</script>
+<script src="shop-config.js"></script>
+<script src="social.js"></script>
+</body>
+</html>

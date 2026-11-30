@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Maison Ivoire lace details card</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Monsieur+La+Doulaise&amp;family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 400px; height: 540px; position: relative; font-family: 'Libre Caslon Text', Georgia, serif; color: {{ink}}">
+<svg width="400" height="540" viewBox="0 0 400 540" aria-hidden="true" style="position: absolute; inset: 0">
+<defs>
+<mask id="mkIv" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="540">
+<rect width="400" height="540" fill="#000000"></rect>
+<rect x="32" y="38" width="336" height="464" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="22" stroke-dasharray="0 16" stroke-linecap="round"></rect>
+<rect x="40" y="46" width="320" height="448" fill="none" stroke="#000000" stroke-width="4" stroke-dasharray="0 12" stroke-linecap="round"></rect>
+<rect x="52" y="58" width="296" height="424" fill="none" stroke="#000000" stroke-width="6" stroke-dasharray="1.5 10.5" stroke-linecap="round"></rect>
+<rect x="62" y="68" width="276" height="404" fill="none" stroke="#000000" stroke-width="2.4" stroke-dasharray="0 8" stroke-linecap="round"></rect>
+</mask>
+<filter id="txIvD" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="8"></feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 0.4 0 0 0 0 0.38 0 0 0 0 0.34 0.4 0 0 0 -0.15"></feColorMatrix></filter>
+</defs>
+<g mask="url(#mkIv)">
+<rect width="400" height="540" fill="#FBFAF6"></rect>
+<rect width="400" height="540" filter="url(#txIvD)"></rect>
+</g>
+</svg>
+<div style="position: relative; height: 100%; box-sizing: border-box; padding: 92px 78px 92px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center">
+<p style="margin: 0; font-family: 'Monsieur La Doulaise', 'Pinyon Script', cursive; font-size: 52px; line-height: 1">The Details</p>
+<div style="display: flex; flex-direction: column; gap: 3px">
+<p style="margin: 0; font-size: 8.5px; font-weight: 700; letter-spacing: 0.24em">{{d1l}}</p>
+<p style="margin: 0; font-size: 11px; font-style: italic">{{d1t}}</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 3px">
+<p style="margin: 0; font-size: 8.5px; font-weight: 700; letter-spacing: 0.24em">{{d2l}}</p>
+<p style="margin: 0; font-size: 11px; font-style: italic; line-height: 1.5">{{d2t}}</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 3px">
+<p style="margin: 0; font-size: 8.5px; font-weight: 700; letter-spacing: 0.24em">{{d3l}}</p>
+<p style="margin: 0; font-size: 11px; font-style: italic">{{d3t}}</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 3px">
+<p style="margin: 0; font-size: 8.5px; font-weight: 700; letter-spacing: 0.24em">{{d4l}}</p>
+<p style="margin: 0; font-size: 11px; font-style: italic">{{d4t}}</p>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"d1l":{"editor":"text","default":"DRESS CODE"},"d1t":{"editor":"text","default":"Black tie, in ivory, blush or champagne"},"d2l":{"editor":"text","default":"THE EVENING"},"d2t":{"editor":"text","default":"Champagne at five, dinner at seven, dancing until late"},"d3l":{"editor":"text","default":"STAY"},"d3t":{"editor":"text","default":"Rooms are held at Hôtel Belcour"},"d4l":{"editor":"text","default":"R.S.V.P."},"d4t":{"editor":"text","default":"Kindly reply by the first of August"},"ink":{"editor":"color","default":"#4E443B","options":["#4E443B","#8C7356","#5A1E29"]},"$preview":{"width":400,"height":540}}'>
+class Component extends DCLogic {
+renderVals() {
+return { ink: this.props.ink ?? '#4E443B' };
+}
+}
+</script>
+</body>
+</html>

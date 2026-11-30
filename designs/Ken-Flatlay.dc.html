@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Kensington suite flat-lay</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Monsieur+La+Doulaise&amp;family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1000px; height: 1500px; position: relative; overflow: hidden; background: #DCD5C7">
+<svg width="1000" height="1500" viewBox="0 0 1000 1500" aria-hidden="true" style="position: absolute; inset: 0">
+<defs>
+<filter id="lnKh" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9 0.025" numOctaves="2" seed="3"></feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 0.35 0 0 0 0 0.31 0 0 0 0 0.24 0.6 0 0 0 -0.2"></feColorMatrix></filter>
+<filter id="lnKv" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.025 0.9" numOctaves="2" seed="9"></feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 0.35 0 0 0 0 0.31 0 0 0 0 0.24 0.6 0 0 0 -0.2"></feColorMatrix></filter>
+<radialGradient id="lgK" cx="35%" cy="25%" r="85%"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.22"></stop><stop offset="1" stop-color="#3A3226" stop-opacity="0.18"></stop></radialGradient>
+</defs>
+<rect width="1000" height="1500" filter="url(#lnKh)"></rect>
+<rect width="1000" height="1500" filter="url(#lnKv)"></rect>
+<rect width="1000" height="1500" fill="url(#lgK)"></rect>
+</svg>
+<div style="position: absolute; left: 600px; top: 70px; width: 380px; height: 380px; transform: rotate(-8deg); filter: drop-shadow(0 8px 10px rgba(50,44,30,0.28))">
+<dc-import name="Suite-Doily" paper="#F7F3EA" ink="{{ink}}" hint-size="380px,380px"></dc-import>
+</div>
+<div style="position: absolute; left: 550px; top: 740px; width: 420px; height: 560px; transform: rotate(6deg); filter: drop-shadow(0 12px 16px rgba(30,30,45,0.35))">
+<dc-import name="Ken-Details" card="{{card}}" hint-size="420px,560px"></dc-import>
+</div>
+<svg width="1000" height="1500" viewBox="0 0 1000 1500" aria-hidden="true" style="position: absolute; inset: 0">
+<g style="filter: drop-shadow(0 8px 9px rgba(30,30,45,0.35))">
+<path d="M-30 1490 C 80 1390, 230 1330, 215 1190 C 205 1080, 110 1030, 150 900" fill="none" stroke="{{ribbon}}" stroke-width="46"></path>
+<path d="M-30 1490 C 80 1390, 230 1330, 215 1190 C 205 1080, 110 1030, 150 900" fill="none" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="14"></path>
+<path d="M-30 1490 C 80 1390, 230 1330, 215 1190 C 205 1080, 110 1030, 150 900" fill="none" stroke="#000000" stroke-opacity="0.18" stroke-width="46" stroke-dasharray="1 2.5"></path>
+</g>
+</svg>
+<div style="position: absolute; left: 110px; top: 190px; width: 500px; height: 700px; transform: rotate(-2deg); filter: drop-shadow(0 14px 18px rgba(50,44,30,0.32))">
+<dc-import name="Ken-Invitation" ink="{{ink}}" hint-size="500px,700px"></dc-import>
+</div>
+<svg width="120" height="120" viewBox="0 0 96 96" aria-hidden="true" style="position: absolute; left: 548px; top: 680px; filter: drop-shadow(0 4px 5px rgba(50,40,20,0.4))">
+<defs>
+<filter id="wsKn" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="11" result="n"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="11" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap></filter>
+<radialGradient id="wgKn" cx="36%" cy="30%" r="80%"><stop offset="0" stop-color="#FFF4D6" stop-opacity="0.7"></stop><stop offset="0.45" stop-color="#FFFFFF" stop-opacity="0"></stop><stop offset="1" stop-color="#3A2A10" stop-opacity="0.45"></stop></radialGradient>
+</defs>
+<g filter="url(#wsKn)"><circle cx="48" cy="48" r="42" fill="{{seal}}"></circle><circle cx="48" cy="48" r="42" fill="url(#wgKn)"></circle></g>
+<circle cx="48" cy="48" r="28" fill="none" stroke="#3A2A10" stroke-opacity="0.3" stroke-width="2.5"></circle>
+<circle cx="47.2" cy="47.2" r="28" fill="none" stroke="#FFF4D6" stroke-opacity="0.45" stroke-width="1"></circle>
+<text x="48" y="60" text-anchor="middle" font-family="'Monsieur La Doulaise', 'Pinyon Script', cursive" font-size="34" fill="#3A2A10" fill-opacity="0.45">C J</text>
+</svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"ink":{"editor":"color","default":"#1F2A44"},"card":{"editor":"color","default":"#1F2A44"},"ribbon":{"editor":"color","default":"#1F2A44","options":["#1F2A44","#5A1E29","#EAE3D6"]},"seal":{"editor":"color","default":"#C49A52","options":["#C49A52","#1F2A44","#ECE6DA"]},"$preview":{"width":1000,"height":1500}}'>
+class Component extends DCLogic {
+renderVals() {
+return { ink: this.props.ink ?? '#1F2A44', card: this.props.card ?? '#1F2A44', ribbon: this.props.ribbon ?? '#1F2A44', seal: this.props.seal ?? '#C49A52' };
+}
+}
+</script>
+</body>
+</html>

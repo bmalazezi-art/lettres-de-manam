@@ -1,0 +1,96 @@
+// Turns an approved order into files: a print-ready PDF and a phone image (PNG) for each piece.
+// It draws the design with the same preview code the customer saw, so the files match what they approved.
+import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import puppeteer from 'puppeteer';
+import { liveTemplate, loadCatalog } from '../build.mjs';
+
+// Where the card sits inside designs that are photographed scenes (x, y, width, height).
+// Everything else is printed edge to edge.
+const CARD_AREA = {
+  'Paris-Nouveau': [40, 50, 460, 660],
+  'Pin-BelleRose': [78, 88, 444, 664],
+  'C3-Opera': [70, 110, 400, 600],
+  'C3-Signature': [100, 90, 400, 600],
+  'C3-RoseAntique': [110, 90, 400, 580],
+  'C3-Sage': [124, 128, 352, 600]
+};
+// Printed width of each piece, in inches. Height follows the design's proportions.
+const PRINT_WIDTH_IN = { invitation: 5, details: 4.25, rsvp: 4.25, doily: 3.75, vellum: 5 };
+const PHONE_WIDTH_PX = 1080;
+
+const FONTS = 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Italiana&family=Monsieur+La+Doulaise&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Parisienne&family=Pinyon+Script&family=Bodoni+Moda:ital,wght@0,400;0,500;1,400&display=swap';
+
+function pageHtml(root, design, props) {
+  const t = liveTemplate(design, props);
+  const previewJs = readFileSync(join(root, 'src', 'preview.js'), 'utf8');
+  return {
+    width: t.width,
+    height: t.height,
+    html: `<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="${FONTS}">
+<style>html,body{margin:0;padding:0;background:transparent}body.print .decor{display:none!important}#frame{position:relative;overflow:hidden}#mover{transform-origin:0 0}</style>
+</head><body><div id="frame"><div id="mover"><div class="art live" data-live="${design}"><div class="art-inner" style="width:${t.width}px;height:${t.height}px"></div>
+<template>${t.template}</template><script type="application/json">${JSON.stringify(t.defaults).replace(/</g, '\\u003c')}</script></div></div></div>
+<script>${previewJs}</script></body></html>`
+  };
+}
+
+const slug = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '');
+
+// Renders the chosen pieces of an order. `formats` can include 'pdf' and 'png'.
+export async function renderOrder(root, order, outDir, formats = ['pdf', 'png']) {
+  const W = loadCatalog();
+  const suite = W.DESIGNS[order.suiteId];
+  if (!suite) throw new Error('Unknown suite ' + order.suiteId);
+  mkdirSync(outDir, { recursive: true });
+  const pieces = (order.pieceIds || []).filter((p) => suite.pieces[p]);
+  const files = [];
+  const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox'] });
+  try {
+    const page = await browser.newPage();
+    for (const piece of pieces) {
+      const design = suite.pieces[piece];
+      const props = W.designProps(order.suiteId, order.colourId, piece);
+      const { width, height, html } = pageHtml(root, design, props);
+      await page.setViewport({ width, height, deviceScaleFactor: 1 });
+      await page.setContent(html, { waitUntil: 'networkidle0', timeout: 60000 });
+      await page.evaluate(async (form, colours) => {
+        window.Preview.draw(document.querySelector('.live'), form, colours);
+        await document.fonts.ready;
+      }, order, props);
+      const [x, y, w, h] = CARD_AREA[design] || [0, 0, width, height];
+      const label = (W.CATALOG[order.suiteId].pieces[piece] || piece).replace(/&/g, 'and');
+      const base = `${slug(W.CATALOG[order.suiteId].name)}-${slug(label)}`;
+
+      if (formats.includes('pdf')) {
+        const inches = PRINT_WIDTH_IN[piece] || 5;
+        const s = (inches * 96) / w;
+        await page.evaluate((x, y, w, h, s) => {
+          document.body.classList.add('print');
+          const f = document.getElementById('frame'); f.style.width = w * s + 'px'; f.style.height = h * s + 'px';
+          document.getElementById('mover').style.transform = `translate(${-x * s}px, ${-y * s}px) scale(${s})`;
+        }, x, y, w, h, s);
+        const file = join(outDir, `${base}-print.pdf`);
+        await page.pdf({ path: file, width: `${inches}in`, height: `${((inches * h) / w).toFixed(3)}in`, printBackground: true, pageRanges: '1', margin: { top: 0, right: 0, bottom: 0, left: 0 } });
+        files.push({ piece, kind: 'print', path: file });
+      }
+      if (formats.includes('png')) {
+        // Phone version: photographed scenes are shown whole, plain cards on their own.
+        const area = CARD_AREA[design] ? [0, 0, width, height] : [x, y, w, h];
+        await page.evaluate((a) => {
+          document.body.classList.remove('print');
+          const f = document.getElementById('frame'); f.style.width = a[2] + 'px'; f.style.height = a[3] + 'px';
+          document.getElementById('mover').style.transform = `translate(${-a[0]}px, ${-a[1]}px)`;
+        }, area);
+        await page.setViewport({ width: area[2], height: area[3], deviceScaleFactor: PHONE_WIDTH_PX / area[2] });
+        const file = join(outDir, `${base}-phone.png`);
+        await page.screenshot({ path: file, clip: { x: 0, y: 0, width: area[2], height: area[3] }, omitBackground: piece === 'doily' });
+        files.push({ piece, kind: 'phone', path: file });
+      }
+    }
+  } finally {
+    await browser.close();
+  }
+  writeFileSync(join(outDir, 'files.json'), JSON.stringify(files, null, 2));
+  return files;
+}

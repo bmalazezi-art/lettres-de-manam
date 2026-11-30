@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your order · Lettres de Manam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&amp;family=EB+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Italiana&amp;family=Monsieur+La+Doulaise&amp;family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="announce">WEDDING STATIONERY INSPIRED BY PARIS &amp; LONDON</div>
+<header class="wrap site-header">
+<a href="index.html" class="logo"><b>LETTRES DE MANAM</b><small>PARIS · LONDON</small></a>
+<nav class="nav" aria-label="Main">
+<a href="index.html#collections">COLLECTIONS</a>
+<a href="index.html#how">HOW IT WORKS</a>
+<a href="index.html#bespoke">BESPOKE</a>
+<a href="index.html#about">ABOUT</a>
+</nav>
+</header>
+
+<main class="wrap order-page">
+<div class="order-head">
+<p class="script" style="margin:0;font-size:52px;color:var(--bordeaux)">Votre commande</p>
+<h1>Your order</h1>
+<p class="muted" style="margin:8px 0 0;max-width:36em">Fill in your details and watch your invitation update as you type. What you approve here is exactly what we print.</p>
+</div>
+</div>
+
+<div class="order-layout">
+<form id="orderForm" class="order-form" novalidate>
+
+<fieldset class="step">
+<legend><span class="step-num">I.</span> Your suite</legend>
+<div class="format-options" role="radiogroup" aria-label="Format">
+<label><input type="radio" name="format" value="print" checked><span><b>Printed &amp; posted</b><i>On heavy paper, finished by hand, sent to your door</i></span></label>
+<label><input type="radio" name="format" value="digital"><span><b>Digital files</b><i>Print-ready PDF and a phone version for WhatsApp &amp; email</i></span></label>
+</div>
+<div class="row2">
+<div class="field"><label for="suite">Suite</label><select id="suite" name="suite"></select></div>
+<div class="field"><label for="colour">Colourway</label><select id="colour" name="colour"></select></div>
+</div>
+<div class="field">
+<span class="field-label">Pieces</span>
+<div id="pieces" class="checks"></div>
+</div>
+<div class="field only-print">
+<label for="qty">Number of invitations</label>
+<input id="qty" name="qty" type="number" step="5" inputmode="numeric">
+<span class="hint">Minimum <span data-min-qty>25</span>. Order a few spare for keepsakes and late additions.</span>
+</div>
+</fieldset>
+
+<fieldset class="step only-order">
+<legend><span class="step-num">II.</span> Your wording</legend>
+<div class="row2">
+<div class="field"><label for="name1">First partner's name <b aria-hidden="true">*</b></label><input id="name1" name="name1" autocomplete="off" required placeholder="e.g. Inès Laurent"></div>
+<div class="field"><label for="name2">Second partner's name <b aria-hidden="true">*</b></label><input id="name2" name="name2" autocomplete="off" required placeholder="e.g. Gabriel Moreau"></div>
+</div>
+<div class="field"><label for="hosts">Hosts or families (optional)</label><input id="hosts" name="hosts" autocomplete="off" placeholder="e.g. Mr &amp; Mrs Laurent and Mr &amp; Mrs Moreau"></div>
+<div class="row2">
+<div class="field"><label for="weddingDate">Wedding date <b aria-hidden="true">*</b></label><input id="weddingDate" name="weddingDate" type="date" required></div>
+<div class="field"><label for="weddingTime">Time</label><input id="weddingTime" name="weddingTime" type="time"></div>
+</div>
+<div class="row2">
+<div class="field"><label for="ceremony">Ceremony venue <b aria-hidden="true">*</b></label><input id="ceremony" name="ceremony" required placeholder="Name and town"></div>
+<div class="field"><label for="reception">Reception venue</label><input id="reception" name="reception" placeholder="Name and town"></div>
+</div>
+<div class="row3">
+<div class="field"><label for="initials">Initials for the seal</label><input id="initials" name="initials" maxlength="5" placeholder="e.g. I &amp; G"></div>
+<div class="field"><label for="rsvpBy">R.S.V.P. by</label><input id="rsvpBy" name="rsvpBy" type="date"></div>
+<div class="field"><label for="language">Language</label><select id="language" name="language"><option>English</option><option>French</option><option>French &amp; English</option><option>Another language</option></select></div>
+</div>
+<div class="field"><label for="details">Details for guests</label><textarea id="details" name="details" rows="3" placeholder="One topic per line, e.g.&#10;Dress code: Black tie&#10;Stay: Rooms are held at Hotel Emerald&#10;Children: An adults-only evening"></textarea><span class="hint">Up to three lines. They appear on your details card.</span></div>
+<div class="field"><label for="notes">Anything else we should know</label><textarea id="notes" name="notes" rows="3" placeholder="Wording you have in mind, a colour to match, a second language…"></textarea></div>
+</fieldset>
+
+<fieldset class="step">
+<legend><span class="step-num" data-step-n>III.</span> Your details</legend>
+<div class="row2">
+<div class="field"><label for="fullName">Your name <b aria-hidden="true">*</b></label><input id="fullName" name="fullName" autocomplete="name" required></div>
+<div class="field"><label for="email">Email <b aria-hidden="true">*</b></label><input id="email" name="email" type="email" autocomplete="email" required></div>
+</div>
+<div class="field"><label for="phone">Phone (optional)</label><input id="phone" name="phone" type="tel" autocomplete="tel"></div>
+<div class="field only-print"><label for="address">Delivery address <b aria-hidden="true">*</b></label><textarea id="address" name="address" rows="3" autocomplete="street-address" required></textarea></div>
+<div class="row2">
+<div class="field"><label for="country">Country <b aria-hidden="true">*</b></label><input id="country" name="country" autocomplete="country-name" required></div>
+<div class="field only-print"><label for="needBy">Needed by</label><input id="needBy" name="needBy" type="date"><span class="hint">When you plan to post them</span></div>
+</div>
+</fieldset>
+
+<div class="submit-row">
+<label class="consent" for="consent"><input id="consent" name="consent" type="checkbox" required> I have checked my preview, including the spelling of every name, date and place, and I approve it for printing.</label>
+<p class="form-error" id="formError" role="alert" hidden></p>
+<button type="submit" class="btn btn-dark" id="submitBtn">APPROVE &amp; ORDER</button>
+</div>
+</form>
+
+<aside class="summary" aria-label="Order summary">
+<div class="preview">
+<div class="preview-stage" id="previewStage">
+<live-previews></live-previews>
+</div>
+<div class="preview-bar">
+<div class="tabs" role="tablist" aria-label="Preview">
+<button type="button" role="tab" data-preview-tab="invitation" aria-selected="true">INVITATION</button>
+<button type="button" role="tab" data-preview-tab="details" aria-selected="false">DETAILS</button>
+<button type="button" role="tab" data-preview-tab="rsvp" aria-selected="false">R.S.V.P.</button>
+<button type="button" role="tab" data-preview-tab="doily" aria-selected="false">LOCATIONS</button>
+<button type="button" role="tab" data-preview-tab="vellum" aria-selected="false">VELLUM</button>
+</div>
+<button type="button" class="zoom-btn" id="zoomBtn">VIEW LARGER</button>
+</div>
+</div>
+<div class="summary-body">
+<p class="eyebrow" id="sumType">YOUR SUITE</p>
+<p class="sum-name" id="sumName"></p>
+<p class="sum-colour" id="sumColour"></p>
+<ul class="sum-lines" id="sumLines"></ul>
+<div class="sum-total"><span>Estimated total</span><strong id="sumTotal"></strong></div>
+<p class="hint" id="sumNote"></p>
+</div>
+</aside>
+</div>
+
+<section class="thanks" id="thanks" hidden tabindex="-1">
+<p class="script" style="margin:0;font-size:60px;color:var(--bordeaux)">Merci</p>
+<h2>Your order has been received</h2>
+<p class="muted">Order number <b id="orderId"></b>. A confirmation is on its way to <b id="thanksEmail"></b>. We prepare exactly the design you approved: printed suites ship to you, digital files arrive by email.</p>
+<a href="index.html" class="btn btn-line">BACK TO THE COLLECTIONS</a>
+</section>
+<dialog class="big-preview" id="bigPreview" aria-label="Your invitation, larger">
+<div class="big-preview-inner" id="bigPreviewInner"></div>
+<button type="button" class="btn btn-dark" id="closeBig">CLOSE</button>
+</dialog>
+</main>
+
+<footer style="border-top:1px solid #DCCFBD">
+<div class="wrap site-footer" id="contact">
+<div class="col"><span style="font-family:var(--display);font-size:24px;letter-spacing:0.3em">LETTRES DE MANAM</span><span class="muted">Wedding stationery inspired by Paris &amp; London</span></div>
+<div class="col"><span class="label">CONTACT</span><span>[your email]</span><span data-social></span></div>
+</div>
+</footer>
+<script src="shop-config.js"></script>
+<script src="social.js"></script>
+<script src="catalog.js"></script>
+<script src="prices.js"></script>
+<script src="preview.js"></script>
+<script src="order.js"></script>
+</body>
+</html>

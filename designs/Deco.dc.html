@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Midnight and Gold invitation</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&amp;family=EB+Garamond:ital@0;1&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#D4B26A}a:hover{color:#F0D79A}
+</style>
+</helmet>
+<div style="width: 500px; height: 700px; box-sizing: border-box; padding: 18px; background: #14213A">
+<div style="width: 100%; height: 100%; box-sizing: border-box; border: 1px solid {{gold}}; padding: 6px">
+<div style="width: 100%; height: 100%; box-sizing: border-box; border: 1px solid {{gold}}; padding: 36px 34px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; color: #F3EEE2; font-family: 'EB Garamond', Georgia, serif">
+<svg width="120" height="60" viewBox="0 0 120 60" aria-hidden="true" fill="none" stroke="#D4B26A" stroke-width="1.2">
+<path d="M60 4 L 60 56"></path>
+<path d="M60 56 L 20 16 M60 56 L 100 16 M60 56 L 38 6 M60 56 L 82 6"></path>
+<path d="M30 56 A 30 30 0 0 1 90 56"></path>
+<path d="M44 56 A 16 16 0 0 1 76 56"></path>
+<path d="M4 56 L 116 56"></path>
+</svg>
+<p style="margin: 0; font-family: 'Cinzel', 'Times New Roman', serif; font-size: 11px; letter-spacing: 0.4em; color: #D4B26A">The honour of your presence is requested</p>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 10px">
+<h1 style="margin: 0; font-family: 'Cinzel', 'Times New Roman', serif; font-size: 48px; font-weight: 400; letter-spacing: 0.12em; line-height: 1.1">Mira</h1>
+<div style="display: flex; align-items: center; gap: 14px; color: #D4B26A">
+<span style="width: 50px; height: 1px; background: #D4B26A"></span>
+<span style="font-size: 22px; font-style: italic">and</span>
+<span style="width: 50px; height: 1px; background: #D4B26A"></span>
+</div>
+<h1 style="margin: 0; font-family: 'Cinzel', 'Times New Roman', serif; font-size: 48px; font-weight: 400; letter-spacing: 0.12em; line-height: 1.1">Alexander</h1>
+</div>
+<p style="margin: 0; font-size: 19px; font-style: italic; line-height: 1.5">at the celebration of their marriage</p>
+<div style="display: flex; flex-direction: column; gap: 6px; font-family: 'Cinzel', 'Times New Roman', serif; letter-spacing: 0.2em">
+<span style="font-size: 15px">Saturday · 31 December 2027</span>
+<span style="font-size: 12px; color: #D4B26A">Seven o'clock in the evening</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 20px">The Grand Ballroom, Hotel Belvedere</span>
+<span style="font-size: 16px; font-style: italic; color: #C9C2B0">Black tie · New Year's Eve gala to follow</span>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"gold":{"editor":"color","default":"#D4B26A","options":["#D4B26A","#C0C0C8","#D9A38F"]},"$preview":{"width":500,"height":700}}'>
+class Component extends DCLogic {
+renderVals() {
+return { gold: this.props.gold ?? '#D4B26A' };
+}
+}
+</script>
+</body>
+</html>

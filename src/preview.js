@@ -1,0 +1,201 @@
+// Live preview: redraws the invitation with the customer's own names, date and venues as they type.
+(function () {
+  const EN_ORD = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth', 'thirteenth', 'fourteenth', 'fifteenth', 'sixteenth', 'seventeenth', 'eighteenth', 'nineteenth', 'twentieth', 'twenty-first', 'twenty-second', 'twenty-third', 'twenty-fourth', 'twenty-fifth', 'twenty-sixth', 'twenty-seventh', 'twenty-eighth', 'twenty-ninth', 'thirtieth', 'thirty-first'];
+  const EN_NUM = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+  const EN_TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+  const EN_MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const EN_DAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const FR_NUM = ['zéro', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix', 'onze', 'douze', 'treize', 'quatorze', 'quinze', 'seize', 'dix-sept', 'dix-huit', 'dix-neuf', 'vingt', 'vingt et un', 'vingt-deux', 'vingt-trois', 'vingt-quatre', 'vingt-cinq', 'vingt-six', 'vingt-sept', 'vingt-huit', 'vingt-neuf', 'trente', 'trente et un'];
+  const FR_TENS = { 4: 'quarante', 5: 'cinquante', 6: 'soixante', 7: 'soixante-dix', 8: 'quatre-vingt', 9: 'quatre-vingt-dix' };
+  const FR_MONTH = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+  const FR_DAY = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+  const ROMAN = [[1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
+
+  const en2 = (n) => (n < 20 ? EN_NUM[n] : EN_TENS[Math.floor(n / 10)] + (n % 10 ? '-' + EN_NUM[n % 10] : ''));
+  const fr2 = (n) => {
+    if (n <= 31) return FR_NUM[n];
+    const t = Math.floor(n / 10), u = n % 10;
+    if (t === 7 || t === 9) return (t === 7 ? 'soixante' : 'quatre-vingt') + (n % 20 === 11 && t === 7 ? ' et onze' : '-' + FR_NUM[10 + u]);
+    return FR_TENS[t] + (u === 1 && t < 8 ? ' et un' : u ? '-' + FR_NUM[u] : t === 8 ? 's' : '');
+  };
+  const enYear = (y) => (y >= 2000 && y < 2100 ? 'two thousand' + (y % 100 ? ' and ' + en2(y % 100) : '') : String(y));
+  const frYear = (y) => (y >= 2000 && y < 2100 ? 'deux mille' + (y % 100 ? ' ' + fr2(y % 100) : '') : String(y));
+  const roman = (n) => ROMAN.reduce((s, [v, r]) => { while (n >= v) { s += r; n -= v; } return s; }, '');
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+  function enTime(h, m) {
+    const h12 = h % 12 || 12, next = (h + 1) % 12 || 12;
+    if (m === 0) return EN_NUM[h12] + " o'clock";
+    if (m === 30) return 'half past ' + EN_NUM[h12];
+    if (m === 15) return 'quarter past ' + EN_NUM[h12];
+    if (m === 45) return 'quarter to ' + EN_NUM[next];
+    return EN_NUM[h12] + ' ' + (m < 10 ? "o'" + en2(m) : en2(m));
+  }
+  const enPart = (h) => (h < 12 ? 'in the morning' : h < 17 ? 'in the afternoon' : 'in the evening');
+  function frTime(h, m) {
+    const hh = h === 1 ? 'une heure' : (h === 21 ? 'vingt et une' : fr2(h)) + ' heures';
+    if (!m) return hh;
+    if (m === 30) return hh + ' trente';
+    return hh + ' ' + fr2(m);
+  }
+
+  // The customer's answers, turned into the words each invitation needs.
+  function words(f) {
+    const fr = f.language === 'French' || f.language === 'French & English';
+    const both = f.language === 'French & English';
+    const first = (s) => (s || '').trim().split(/\s+/)[0] || '';
+    const n1 = (f.name1 || '').trim(), n2 = (f.name2 || '').trim();
+    const [venue, ...townParts] = (f.ceremony || '').split(',').map((x) => x.trim());
+    const town = townParts.join(', ');
+    const reception = (f.reception || '').split(',')[0].trim();
+    const out = {};
+    if (n1) out.name1 = first(n1);
+    if (n2) out.name2 = first(n2);
+    out.fullName2 = n2;
+    if (venue) out.venue = venue;
+    if (town) out.town = town.toUpperCase();
+    if (reception) out.reception = reception;
+    if (n1 && n2) out.initialsAmp = (f.initials || '').trim() || `${n1[0].toUpperCase()} & ${n2[0].toUpperCase()}`;
+    if (f.initials || (n1 && n2)) out.initialsSpace = (f.initials || '').trim() || `${n1[0].toUpperCase()} ${n2[0].toUpperCase()}`;
+
+    if (f.weddingDate) {
+      const d = new Date(f.weddingDate + 'T12:00:00');
+      const day = d.getDate(), mon = d.getMonth(), y = d.getFullYear(), wd = d.getDay();
+      out.year = y;
+      out.dateNum = `${String(day).padStart(2, '0')} · ${String(mon + 1).padStart(2, '0')} · ${y}`;
+      if (fr) {
+        out.dateLine = `${cap(FR_DAY[wd])}, le ${day === 1 ? 'premier' : FR_NUM[day]} ${FR_MONTH[mon]}`;
+        out.yearWords = frYear(y).toUpperCase();
+        out.dateCaps = `${FR_DAY[wd]} ${day} ${FR_MONTH[mon]} ${y}`.toUpperCase();
+        out.dateLower = `le ${FR_DAY[wd]} ${day === 1 ? 'premier' : FR_NUM[day]} ${FR_MONTH[mon]}`;
+      } else {
+        out.dateLine = `${EN_DAY[wd]}, the ${EN_ORD[day]} of ${EN_MONTH[mon]}`;
+        out.dateLineNoComma = `${EN_DAY[wd]} the ${EN_ORD[day]} of ${EN_MONTH[mon]}`;
+        out.yearWords = enYear(y).toUpperCase();
+        out.dateCaps = `${EN_DAY[wd]} ${day} ${EN_MONTH[mon]} ${y}`.toUpperCase();
+        out.dateLower = `${EN_DAY[wd]} the ${EN_ORD[day]} of ${EN_MONTH[mon]}`;
+      }
+    }
+    if (f.weddingTime) {
+      const [h, m] = f.weddingTime.split(':').map(Number);
+      out.timeWords = fr ? frTime(h, m) : enTime(h, m);
+      out.timePhrase = fr ? 'à ' + frTime(h, m) : 'at ' + enTime(h, m) + ' ' + enPart(h);
+    }
+    if (f.rsvpBy) {
+      const r = new Date(f.rsvpBy + 'T12:00:00');
+      out.rsvpLine = fr ? `Merci de répondre avant le ${r.getDate() === 1 ? 'premier' : FR_NUM[r.getDate()]} ${FR_MONTH[r.getMonth()]}` : `Kindly reply by the ${EN_ORD[r.getDate()]} of ${EN_MONTH[r.getMonth()]}`;
+    }
+    // Details card: one line per topic, written "Dress code: Black tie".
+    const lines = (f.details || '').split(/\n+/).map((x) => x.trim()).filter(Boolean).slice(0, 3);
+    if (lines.length || out.rsvpLine) {
+      const sec = lines.map((l) => { const m = l.match(/^([^:]{2,24}):\s*(.+)$/); return m ? [m[1].toUpperCase(), m[2]] : ['', l]; });
+      while (sec.length < 3) sec.push(['', '']);
+      sec.push(out.rsvpLine ? ['R.S.V.P.', out.rsvpLine] : ['', '']);
+      out.details = {};
+      sec.forEach(([l, t], i) => { out.details['d' + (i + 1) + 'l'] = l || '\u00a0'; out.details['d' + (i + 1) + 't'] = t || '\u00a0'; });
+    }
+    out.fr = fr;
+    out.both = both;
+    return out;
+  }
+
+  // Which words go where, for each design.
+  const MAP = {
+    'Champ-Invitation': (w) => ({
+      headTop: w.fr ? 'NOUS NOUS MARIONS' : 'WE ARE GETTING MARRIED',
+      headSub: w.both ? 'we are getting married' : w.fr ? 'avec nos familles' : 'together with our families',
+      name1: w.name1, name2: w.name2, dateLine: w.dateLine, venue: w.venue, town: w.town,
+      yearTime: w.yearWords && (w.timeWords ? `${w.yearWords} · ${w.timeWords.toUpperCase()}` : w.yearWords)
+    }),
+    'Ivoire-Invitation': (w) => ({
+      headTop: w.fr ? 'Avec leurs familles' : 'Together with their families',
+      headSub: w.fr ? 'VOUS INVITENT À CÉLÉBRER LEUR MARIAGE' : 'INVITE YOU TO CELEBRATE THEIR MARRIAGE',
+      name1: w.name1, name2: w.name2, dateLine: w.dateLine, venue: w.venue, town: w.town,
+      yearTime: w.yearWords && (w.timeWords ? `${w.yearWords} · ${w.timeWords.toUpperCase()}` : w.yearWords)
+    }),
+    'Ken-Invitation': (w, f) => ({
+      hosts: (f.hosts || '').trim() ? f.hosts.trim().toUpperCase() : undefined,
+      name1: w.name1, name2: w.fullName2 || undefined, dateLine: w.dateLineNoComma || w.dateLine,
+      yearTime: w.yearWords && (w.timeWords ? `${w.yearWords} ${w.fr ? 'À' : 'AT'} ${w.timeWords.toUpperCase()}` : w.yearWords),
+      venue: w.venue && (w.town ? `${w.venue}, ${w.town.charAt(0) + w.town.slice(1).toLowerCase()}` : w.venue),
+      reception: w.reception, initials: w.initialsSpace
+    }),
+    'Suite-Invitation': (w, f) => {
+      const hosts = (f.hosts || '').split(/\s+and\s+|\s+et\s+/i).map((x) => x.trim()).filter(Boolean);
+      return {
+        hostsA: hosts[0], hostsB: hosts[1] || (hosts[0] ? ' ' : undefined),
+        name1: w.name1, name2: w.name2, venue: w.venue, timeLine: w.timePhrase,
+        dateLine: w.dateLineNoComma || w.dateLine, yearLine: w.yearWords, reception: w.reception, town: w.town
+      };
+    },
+    'Paris-Nouveau': (w) => ({
+      headTop: w.fr ? 'NOUS NOUS MARIONS' : 'WE ARE GETTING MARRIED',
+      headSub: w.both ? 'We are getting married' : w.fr ? 'Avec nos familles' : 'Together with our families',
+      name1: w.name1, name2: w.name2, dateCaps: w.dateCaps, timeLine: w.timePhrase,
+      venueLine: w.venue && (w.town ? `${w.venue} · ${w.town.charAt(0) + w.town.slice(1).toLowerCase()}` : w.venue),
+      evening: w.fr ? 'Dîner & soirée dansante' : 'Dinner & dancing to follow'
+    }),
+    'Pin-BelleRose': (w) => ({
+      headTop: w.fr ? 'NOUS NOUS MARIONS' : 'WE ARE GETTING MARRIED',
+      headSub: w.both ? 'we are getting married' : w.fr ? 'avec nos familles' : 'together with our families',
+      name1: w.name1, name2: w.name2, dateCaps: w.dateCaps, timeLine: w.timePhrase,
+      venueLine: w.venue && (w.town ? `${w.venue} · ${w.town.charAt(0) + w.town.slice(1).toLowerCase()}` : w.venue),
+      evening: w.fr ? 'dîner, champagne & soirée dansante' : 'dinner, champagne & dancing'
+    }),
+    'C3-Opera': (w) => ({
+      andWord: w.fr ? 'et' : '&',
+      headA: w.fr ? "L'HONNEUR DE VOTRE PRÉSENCE" : 'THE HONOUR OF YOUR PRESENCE',
+      headB: w.fr ? 'EST PRIÉ AU MARIAGE DE' : 'IS REQUESTED AT THE MARRIAGE OF',
+      name1: w.name1, name2: w.name2, dateLower: w.dateLower,
+      yearTime: w.yearWords && (w.timeWords ? `${w.yearWords} · ${w.timeWords.toUpperCase()}` : w.yearWords),
+      venueCaps: w.venue && w.venue.toUpperCase(), town: w.town, initialsSpace: w.initialsSpace
+    }),
+    'C3-Signature': (w) => ({
+      headTop: w.fr ? 'avec leurs familles' : 'together with their families',
+      headSub: w.fr ? 'vous invitent à célébrer leur mariage' : 'invite you to celebrate their marriage',
+      name1Caps: w.name1 && w.name1.toUpperCase(), name2Caps: w.name2 && w.name2.toUpperCase(), dateNum: w.dateNum,
+      venueCaps: w.venue && (w.town ? `${w.venue} · ${w.town}` : w.venue).toUpperCase(), initialsSpace: w.initialsSpace
+    }),
+    'C3-RoseAntique': (w) => ({
+      headTop: w.fr ? 'AVEC JOIE, NOUS VOUS INVITONS' : 'WITH JOY WE INVITE YOU',
+      name1: w.name1, name2: w.name2, dateLine: w.dateLine,
+      yearTime: w.yearWords && (w.timeWords ? `${w.yearWords} · ${w.timeWords.toUpperCase()}` : w.yearWords),
+      venueLine: w.venue && (w.town ? `${w.venue} · ${w.town.charAt(0) + w.town.slice(1).toLowerCase()}` : w.venue), initialsSpace: w.initialsSpace,
+      ceremony: w.venue, ceremonyTime: w.timeWords,
+      reception: w.reception, receptionTime: w.reception ? (w.fr ? 'à suivre' : 'to follow') : undefined
+    }),
+    'C3-Sage': (w) => ({
+      andWord: w.fr ? 'et' : '&',
+      headTop: w.fr ? 'NOUS NOUS MARIONS' : 'WE ARE GETTING MARRIED',
+      name1: w.name1, name2: w.name2, dateLine: w.dateLine,
+      yearTime: w.yearWords && (w.timeWords ? `${w.yearWords} · ${w.timeWords.toUpperCase()}` : w.yearWords),
+      venue: w.venue, town: w.town
+    }),
+    'Suite-Details': (w) => ({ ...(w.details || {}) }),
+    'Ivoire-Details': (w) => ({ ...(w.details || {}) }),
+    'Ken-Details': (w) => ({ ...(w.details || {}) }),
+    'Champ-RSVP': (w) => ({ rsvpLine: w.rsvpLine }),
+    'Suite-Doily': (w) => ({
+      ceremony: w.venue, ceremonyTime: w.timeWords,
+      reception: w.reception, receptionTime: w.reception ? (w.fr ? 'à suivre' : 'to follow') : undefined
+    }),
+    'Champ-Vellum': (w) => ({
+      initials: w.initialsAmp,
+      place: w.year ? `${w.town || 'PARIS'} · ${roman(w.year)}` : undefined
+    })
+  };
+
+  const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  window.Preview = {
+    draw(liveEl, form, colours) {
+      const name = liveEl.dataset.live;
+      const tpl = liveEl.querySelector('template');
+      const defaults = JSON.parse(liveEl.querySelector('script[type="application/json"]').textContent);
+      const custom = MAP[name] ? MAP[name](words(form), form) : {};
+      const vals = { ...defaults, ...(colours || {}) };
+      for (const [k, v] of Object.entries(custom)) if (v !== undefined && v !== null && v !== '') vals[k] = v;
+      liveEl.querySelector('.art-inner').innerHTML = tpl.innerHTML.replace(/\{\{\s*([\w.]+)\s*\}\}/g, (_, k) => esc(vals[k] ?? ''));
+    }
+  };
+})();

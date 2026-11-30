@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Windsor Lace invitation</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&amp;family=Cormorant+Garamond:ital,wght@0,500;1,400&amp;family=Pinyon+Script&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#26324F}a:hover{color:#151C2E}
+</style>
+</helmet>
+<div style="width: 540px; height: 760px; position: relative; overflow: hidden; background: radial-gradient(ellipse 70% 50% at 15% 10%, #E2E2E0 0%, rgba(226,226,224,0) 70%), radial-gradient(ellipse 60% 45% at 90% 95%, #D9D9D6 0%, rgba(217,217,214,0) 70%), linear-gradient(160deg, #C9C8C3, #B5B4AF); font-family: 'Cormorant Garamond', Georgia, serif; color: {{ink}}">
+<svg width="460" height="660" viewBox="0 0 460 660" aria-hidden="true" style="position: absolute; left: 40px; top: 50px; filter: drop-shadow(0 14px 22px rgba(40,45,60,0.28))">
+<defs>
+<filter id="dkW" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="3" seed="41" result="n"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="10" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap></filter>
+<filter id="txW" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="23"></feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 0.38 0 0 0 0 0.36 0 0 0 0 0.32 0.45 0 0 0 -0.16"></feColorMatrix></filter>
+</defs>
+<g filter="url(#dkW)"><rect x="8" y="8" width="444" height="644" fill="#F4F0E7"></rect><rect x="8" y="8" width="444" height="644" filter="url(#txW)"></rect></g>
+</svg>
+<svg width="300" height="300" viewBox="0 0 300 300" aria-hidden="true" style="position: absolute; left: 120px; top: 168px; filter: drop-shadow(0 1.5px 2px rgba(60,60,70,0.3))">
+<defs>
+<pattern id="ntW" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 0 L8 8 M8 0 L0 8" stroke="#FFFFFF" stroke-width="0.7"></path></pattern>
+</defs>
+<circle cx="150" cy="150" r="128" fill="none" stroke="#FFFFFF" stroke-width="16" stroke-dasharray="0 12.57" stroke-linecap="round"></circle>
+<circle cx="150" cy="150" r="121" fill="url(#ntW)"></circle>
+<circle cx="150" cy="150" r="121" fill="none" stroke="#FFFFFF" stroke-width="3"></circle>
+<circle cx="150" cy="150" r="110" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-dasharray="0 11.5" stroke-linecap="round"></circle>
+<circle cx="150" cy="150" r="99" fill="none" stroke="#FFFFFF" stroke-width="2.5"></circle>
+<circle cx="150" cy="150" r="96" fill="#F4F0E7"></circle>
+<circle cx="150" cy="150" r="90" fill="none" stroke="#FFFFFF" stroke-width="1.2" stroke-dasharray="2 4"></circle>
+</svg>
+<div style="position: absolute; left: 120px; top: 168px; width: 300px; height: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center">
+<svg width="40" height="26" viewBox="0 0 40 26" aria-hidden="true" fill="none" stroke="{{ink}}" stroke-width="1.3" stroke-linejoin="round"><path d="M6 20 L3 6 L12 13 L20 3 L28 13 L37 6 L34 20 Z"></path><path d="M6 23 H34"></path></svg>
+<p style="margin: 2px 0 0; font-family: 'Pinyon Script', 'Snell Roundhand', cursive; font-size: 42px; line-height: 1.05">Sophia</p>
+<p style="margin: 0; font-size: 18px; font-style: italic">&amp;</p>
+<p style="margin: 0; font-family: 'Pinyon Script', 'Snell Roundhand', cursive; font-size: 42px; line-height: 1.05">William</p>
+</div>
+<div style="position: absolute; left: 40px; top: 104px; width: 460px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center">
+<p style="margin: 0; font-family: 'Cinzel', 'Trajan Pro', Georgia, serif; font-size: 11px; letter-spacing: 0.34em">TOGETHER WITH THEIR FAMILIES</p>
+<p style="margin: 0; font-size: 14px; font-style: italic; opacity: 0.85">Miss Sophia Bennett and Mr William Hale</p>
+</div>
+<div style="position: absolute; left: 40px; top: 500px; width: 460px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center">
+<p style="margin: 0; font-size: 17px; font-style: italic; line-height: 1.45">request the pleasure of your company<br>at their marriage</p>
+<p style="margin: 0; font-family: 'Cinzel', 'Trajan Pro', Georgia, serif; font-size: 13px; letter-spacing: 0.24em">SATURDAY 7TH AUGUST 2027</p>
+<p style="margin: 0; font-size: 15px; font-style: italic">at half past two o'clock</p>
+<p style="margin: 0; font-size: 17px; font-weight: 500">The Orangery · Richmond, London</p>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"ink":{"editor":"color","default":"#26324F","options":["#26324F","#6E5A3C","#5B2333"]},"$preview":{"width":540,"height":760}}'>
+class Component extends DCLogic {
+renderVals() {
+return { ink: this.props.ink ?? '#26324F' };
+}
+}
+</script>
+</body>
+</html>

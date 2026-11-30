@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Champagne suite flat-lay</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Monsieur+La+Doulaise&amp;family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1000px; height: 1500px; position: relative; overflow: hidden; background: radial-gradient(ellipse 60% 40% at 80% 12%, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0) 70%), linear-gradient(116deg, #D9C7B0 0%, #EADCC9 14%, #CDB89E 27%, #E6D6C1 41%, #D2BEA4 55%, #EEE2D1 69%, #CBB59A 84%, #E2D1BB 100%)">
+<div style="position: absolute; left: 610px; top: 1060px; width: 380px; height: 380px; transform: rotate(-6deg); filter: drop-shadow(0 8px 10px rgba(70,50,35,0.3))">
+<dc-import name="Suite-Doily" paper="#F4EBDF" ink="{{ink}}" hint-size="380px,380px"></dc-import>
+</div>
+<div style="position: absolute; left: 600px; top: 600px; width: 360px; height: 480px; transform: rotate(7deg); filter: drop-shadow(0 12px 16px rgba(60,25,25,0.35))">
+<dc-import name="Champ-RSVP" card="{{card}}" hint-size="360px,480px"></dc-import>
+</div>
+<svg width="1000" height="1500" viewBox="0 0 1000 1500" aria-hidden="true" style="position: absolute; inset: 0">
+<g style="filter: drop-shadow(0 8px 9px rgba(60,25,25,0.35))">
+<path d="M1040 -20 C 900 80, 850 200, 890 330 C 920 430, 860 520, 800 600" fill="none" stroke="{{ribbon}}" stroke-width="44"></path>
+<path d="M1040 -20 C 900 80, 850 200, 890 330 C 920 430, 860 520, 800 600" fill="none" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="12"></path>
+<path d="M1040 -20 C 900 80, 850 200, 890 330 C 920 430, 860 520, 800 600" fill="none" stroke="#000000" stroke-opacity="0.18" stroke-width="44" stroke-dasharray="1 2.5"></path>
+</g>
+</svg>
+<div style="position: absolute; left: 120px; top: 140px; width: 500px; height: 700px; transform: rotate(-2deg); filter: drop-shadow(0 14px 18px rgba(70,50,35,0.32))">
+<dc-import name="Champ-Invitation" paper="{{paper}}" ink="{{ink}}" hint-size="500px,700px"></dc-import>
+</div>
+<div style="position: absolute; left: 150px; top: 760px; width: 460px; height: 320px; transform: rotate(3deg); filter: drop-shadow(0 6px 10px rgba(70,50,35,0.18))">
+<dc-import name="Champ-Vellum" ink="{{ink}}" hint-size="460px,320px"></dc-import>
+</div>
+<svg width="120" height="120" viewBox="0 0 96 96" aria-hidden="true" style="position: absolute; left: 100px; top: 980px; filter: drop-shadow(0 4px 5px rgba(50,20,20,0.45))">
+<defs>
+<filter id="wsCh" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="17" result="n"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="11" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap></filter>
+<radialGradient id="wgCh" cx="36%" cy="30%" r="80%"><stop offset="0" stop-color="#FFE6E6" stop-opacity="0.45"></stop><stop offset="0.45" stop-color="#FFFFFF" stop-opacity="0"></stop><stop offset="1" stop-color="#1A0508" stop-opacity="0.5"></stop></radialGradient>
+</defs>
+<g filter="url(#wsCh)"><circle cx="48" cy="48" r="42" fill="{{seal}}"></circle><circle cx="48" cy="48" r="42" fill="url(#wgCh)"></circle></g>
+<circle cx="48" cy="48" r="28" fill="none" stroke="#1A0508" stroke-opacity="0.35" stroke-width="2.5"></circle>
+<circle cx="47.2" cy="47.2" r="28" fill="none" stroke="#FFE6E6" stroke-opacity="0.3" stroke-width="1"></circle>
+<text x="48" y="60" text-anchor="middle" font-family="'Monsieur La Doulaise', 'Pinyon Script', cursive" font-size="34" fill="#1A0508" fill-opacity="0.45">I G</text>
+</svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"paper":{"editor":"color","default":"#EEE2D3"},"ink":{"editor":"color","default":"#5A1E29"},"card":{"editor":"color","default":"#5A1E29"},"ribbon":{"editor":"color","default":"#5A1E29","options":["#5A1E29","#EAE3D6","#3E4A2E"]},"seal":{"editor":"color","default":"#6A2633","options":["#6A2633","#C49A52","#ECE6DA"]},"$preview":{"width":1000,"height":1500}}'>
+class Component extends DCLogic {
+renderVals() {
+return { paper: this.props.paper ?? '#EEE2D3', ink: this.props.ink ?? '#5A1E29', card: this.props.card ?? '#5A1E29', ribbon: this.props.ribbon ?? '#5A1E29', seal: this.props.seal ?? '#6A2633' };
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "maison-vellum-website",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node dev.mjs",
+    "build": "node build.mjs",
+    "deliver": "node scripts/deliver.mjs",
+    "pins": "node scripts/make-pins.mjs",
+    "social": "node scripts/make-social.mjs"
+  },
+  "dependencies": {
+    "nodemailer": "^6.9.16",
+    "puppeteer": "^23.11.1"
+  }
+}

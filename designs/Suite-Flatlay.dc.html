@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Olive and Bordeaux suite flat-lay</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Monsieur+La+Doulaise&amp;family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1000px; height: 1500px; position: relative; overflow: hidden; background: {{linen}}">
+<svg width="1000" height="1500" viewBox="0 0 1000 1500" aria-hidden="true" style="position: absolute; inset: 0">
+<defs>
+<filter id="lnH" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9 0.025" numOctaves="2" seed="3"></feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 0.35 0 0 0 0 0.31 0 0 0 0 0.24 0.6 0 0 0 -0.2"></feColorMatrix></filter>
+<filter id="lnV" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.025 0.9" numOctaves="2" seed="9"></feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 0.35 0 0 0 0 0.31 0 0 0 0 0.24 0.6 0 0 0 -0.2"></feColorMatrix></filter>
+<radialGradient id="lgH" cx="35%" cy="25%" r="85%"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.22"></stop><stop offset="1" stop-color="#3A3226" stop-opacity="0.18"></stop></radialGradient>
+</defs>
+<rect width="1000" height="1500" filter="url(#lnH)"></rect>
+<rect width="1000" height="1500" filter="url(#lnV)"></rect>
+<rect width="1000" height="1500" fill="url(#lgH)"></rect>
+</svg>
+<div style="position: absolute; left: 590px; top: 60px; width: 380px; height: 380px; transform: rotate(9deg); filter: drop-shadow(0 8px 10px rgba(50,44,30,0.28))">
+<dc-import name="Suite-Doily" ink="{{ink}}" hint-size="380px,380px"></dc-import>
+</div>
+<div style="position: absolute; left: 540px; top: 780px; width: 420px; height: 540px; transform: rotate(6deg); filter: drop-shadow(0 10px 14px rgba(50,30,30,0.32))">
+<dc-import name="Suite-Details" card="{{card}}" hint-size="420px,540px"></dc-import>
+</div>
+<svg width="1000" height="1500" viewBox="0 0 1000 1500" aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none">
+<defs>
+<filter id="chF" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="n"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="12" xChannelSelector="R" yChannelSelector="G" result="d"></feDisplacementMap><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#2E2A1E" flood-opacity="0.25"></feDropShadow></filter>
+<linearGradient id="chG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{{ribbon}}" stop-opacity="0.9"></stop><stop offset="0.5" stop-color="{{ribbon}}" stop-opacity="0.72"></stop><stop offset="1" stop-color="{{ribbon}}" stop-opacity="0.9"></stop></linearGradient>
+</defs>
+<g filter="url(#chF)">
+<path d="M-40 1520 C 60 1400, 220 1360, 200 1220 C 186 1120, 90 1080, 120 960 L 168 970 C 142 1080, 236 1110, 250 1225 C 268 1380, 110 1420, 20 1530 Z" fill="url(#chG)"></path>
+<path d="M120 960 L 168 970 L 172 948 L 160 952 L 162 936 L 150 944 L 146 930 L 136 942 L 128 932 L 124 950 L 114 944 Z" fill="{{ribbon}}" fill-opacity="0.85"></path>
+<path d="M60 1400 C 130 1330, 200 1300, 210 1240 M150 1100 C 170 1150, 210 1180, 222 1220" fill="none" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="3"></path>
+</g>
+</svg>
+<div style="position: absolute; left: 110px; top: 200px; width: 500px; height: 700px; transform: rotate(-2deg); filter: drop-shadow(0 14px 18px rgba(50,44,30,0.32))">
+<dc-import name="Suite-Invitation" paper="{{paper}}" ink="{{ink}}" hint-size="500px,700px"></dc-import>
+</div>
+<svg width="120" height="120" viewBox="0 0 96 96" aria-hidden="true" style="position: absolute; left: 556px; top: 716px; filter: drop-shadow(0 4px 5px rgba(50,40,20,0.4))">
+<defs>
+<filter id="wsF" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="9" result="n"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="11" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap></filter>
+<radialGradient id="wgF" cx="36%" cy="30%" r="80%"><stop offset="0" stop-color="#FFF4D6" stop-opacity="0.7"></stop><stop offset="0.45" stop-color="#FFFFFF" stop-opacity="0"></stop><stop offset="1" stop-color="#3A2A10" stop-opacity="0.45"></stop></radialGradient>
+</defs>
+<g filter="url(#wsF)"><circle cx="48" cy="48" r="42" fill="{{seal}}"></circle><circle cx="48" cy="48" r="42" fill="url(#wgF)"></circle></g>
+<circle cx="48" cy="48" r="28" fill="none" stroke="#3A2A10" stroke-opacity="0.3" stroke-width="2.5"></circle>
+<circle cx="47.2" cy="47.2" r="28" fill="none" stroke="#FFF4D6" stroke-opacity="0.45" stroke-width="1"></circle>
+<text x="48" y="60" text-anchor="middle" font-family="'Monsieur La Doulaise', 'Pinyon Script', cursive" font-size="34" fill="#3A2A10" fill-opacity="0.45">E S</text>
+</svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"paper":{"editor":"color","default":"#EFE9DC"},"ink":{"editor":"color","default":"#3C1F24"},"card":{"editor":"color","default":"#5A1E29"},"linen":{"editor":"color","default":"#D8D0BF","options":["#D8D0BF","#C9C2B3","#E4DDCF"]},"ribbon":{"editor":"color","default":"#6E7A50","options":["#6E7A50","#6A2633","#D9CFBB"]},"seal":{"editor":"color","default":"#C49A52","options":["#C49A52","#6A2633","#E6DECD"]},"$preview":{"width":1000,"height":1500}}'>
+class Component extends DCLogic {
+renderVals() {
+return { paper: this.props.paper ?? '#EFE9DC', ink: this.props.ink ?? '#3C1F24', card: this.props.card ?? '#5A1E29', linen: this.props.linen ?? '#D8D0BF', ribbon: this.props.ribbon ?? '#6E7A50', seal: this.props.seal ?? '#C49A52' };
+}
+}
+</script>
+</body>
+</html>

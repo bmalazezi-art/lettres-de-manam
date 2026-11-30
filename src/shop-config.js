@@ -1,0 +1,58 @@
+// ✏️ Your shop settings. Change the numbers, save, and the website updates on its own.
+
+window.SHOP = {
+  // Your social accounts. Fill in your usernames (without @). Leave empty to hide a link.
+  social: {
+    instagram: '',
+    pinterest: '',
+    // Pinterest → Settings → Claim website gives you a code like "a1b2c3…". Paste it here.
+    pinterestVerify: ''
+  },
+
+  currency: '€',
+  minimumInvitations: 25,
+
+  // Where orders are sent. '/api/order' saves them on your computer while you test (in the orders/ folder).
+  // When the site goes live this becomes your order service (for example a Formspree or Shopify address).
+  orderEndpoint: '/api/order',
+
+
+  // Prices per piece, per guest. These are suggested starting prices: check them against
+  // what your printer charges you (aim for about 3× your cost per piece).
+  prices: {
+    opera: { invitation: 6.20, details: 2.40, doily: 2.40, seal: 1.90 },
+    signature: { invitation: 5.50, details: 2.20, doily: 2.40, seal: 1.90 },
+    roseantique: { invitation: 4.90, details: 2.20, doily: 2.40, pearls: 1.60, seal: 1.90 },
+    sage: { invitation: 5.40, details: 2.20, doily: 2.40, pearls: 1.60 },
+    champagne:  { invitation: 4.90, vellum: 1.60, rsvp: 1.90, doily: 2.40, seal: 1.90 },
+    ivoire:     { invitation: 4.90, details: 2.20, doily: 2.40, seal: 1.90 },
+    kensington: { invitation: 5.90, details: 2.90, doily: 2.40, seal: 1.90 },   // gold foil costs more
+    ashcombe:   { invitation: 4.50, details: 2.20, doily: 2.40, seal: 1.90 },
+    rose:       { invitation: 5.20, details: 2.20, doily: 2.40, pearls: 1.60 },
+    belle:      { invitation: 4.50, details: 2.20, doily: 2.40, seal: 1.90 }
+  },
+
+  // Digital files: the customer gets a print-ready PDF and a phone version (for WhatsApp, email,
+  // Instagram) and prints it themselves. One price per design, however many guests.
+  // Pieces not listed here (wax seals, ribbons, pearls) only exist in print.
+  digitalPrices: { invitation: 15, details: 7, rsvp: 7, doily: 7, vellum: 5 },
+  // Buying several digital designs together: this % off when at least `from` designs are chosen.
+  digitalSet: { from: 3, percentOff: 20 },
+
+  // The more invitations, the cheaper each suite becomes.
+  volumeDiscounts: [
+    { from: 50, percentOff: 5 },
+    { from: 100, percentOff: 10 },
+    { from: 150, percentOff: 15 }
+  ],
+
+  // A real sale on top of your normal prices. Switch on with active: true.
+  // Only use it when these normal prices have really been charged before:
+  // in Germany and the EU the crossed-out price must be your lowest price of the last 30 days.
+  sale: {
+    active: false,
+    percentOff: 15,
+    label: 'Winter offer',
+    endsOn: '2027-01-31'
+  }
+};

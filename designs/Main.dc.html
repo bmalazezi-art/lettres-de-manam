@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Modern Minimal invitation</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400&amp;family=Cormorant+Garamond:ital,wght@1,400&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#555}a:hover{color:#111}
+</style>
+</helmet>
+<div style="width: 500px; height: 700px; box-sizing: border-box; padding: 56px 48px; background: #FFFFFF; color: #1A1A1A; font-family: 'Jost', 'Helvetica Neue', Arial, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center">
+<p style="margin: 0; font-size: 11px; font-weight: 400; letter-spacing: 0.4em; text-transform: uppercase">Together with their families</p>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 18px">
+<h1 style="margin: 0; font-size: 64px; font-weight: 200; letter-spacing: 0.08em; line-height: 1; text-transform: uppercase">Elira</h1>
+<p style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 30px; color: {{accent}}">and</p>
+<h1 style="margin: 0; font-size: 64px; font-weight: 200; letter-spacing: 0.08em; line-height: 1; text-transform: uppercase">Dren</h1>
+</div>
+<p style="margin: 0; font-size: 13px; font-weight: 300; letter-spacing: 0.12em; line-height: 1.9; text-transform: uppercase">Request the pleasure of your company<br>at the celebration of their marriage</p>
+<div style="display: flex; align-items: center; gap: 22px; font-size: 13px; font-weight: 400; letter-spacing: 0.25em; text-transform: uppercase">
+<span style="padding: 10px 0; border-top: 1px solid #1A1A1A; border-bottom: 1px solid #1A1A1A; width: 110px">Saturday</span>
+<span style="font-size: 46px; font-weight: 200; letter-spacing: 0">12</span>
+<span style="padding: 10px 0; border-top: 1px solid #1A1A1A; border-bottom: 1px solid #1A1A1A; width: 110px">June 2027</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 300; letter-spacing: 0.2em; text-transform: uppercase">
+<span>Five o'clock in the evening</span>
+<span style="font-weight: 400">The Olive Grove Estate · Tirana</span>
+</div>
+<p style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 16px; color: #555555">Dinner and dancing to follow</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#8A8A8A","options":["#8A8A8A","#B08D57","#6B7F5E"]},"$preview":{"width":500,"height":700}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#8A8A8A' };
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,231 @@
+// The order page: fills in the chosen suite, redraws the live preview, keeps the summary up to date,
+// checks the form and sends it.
+(function () {
+  const shop = window.SHOP || {};
+  const C = window.CATALOG;
+  const P = window.PRICES;
+  const q = new URLSearchParams(location.search);
+  const $ = (id) => document.getElementById(id);
+
+
+  const form = $('orderForm');
+  const suiteSel = $('suite');
+  const colourSel = $('colour');
+  const piecesBox = $('pieces');
+  const qtyInput = $('qty');
+  const lives = document.querySelectorAll('[data-live]');
+  const previewTabs = document.querySelectorAll('[data-preview-tab]');
+  let previewPiece = 'invitation';
+
+  if (q.get('cancelled')) {
+    const note = document.createElement('p');
+    note.className = 'form-error';
+    note.setAttribute('role', 'status');
+    note.textContent = 'Your payment was cancelled, so the order was not placed. You can check your details and try again.';
+    document.querySelector('.order-head').appendChild(note);
+  }
+  const startSuite = C[q.get('suite')] ? q.get('suite') : 'champagne';
+  const startPieces = q.get('pieces') ? q.get('pieces').split(',') : null;
+  Object.entries(C).forEach(([id, s]) => suiteSel.add(new Option(s.name, id, false, id === startSuite)));
+
+  function fillSuite(keepColour, keepPieces) {
+    const s = C[suiteSel.value];
+    colourSel.innerHTML = '';
+    Object.entries(s.colours).forEach(([id, name]) => colourSel.add(new Option(name, id, false, id === keepColour)));
+    piecesBox.innerHTML = '';
+    Object.entries(s.pieces).forEach(([id, name]) => {
+      const locked = false;
+      const on = !keepPieces || keepPieces.includes(id);
+      const label = document.createElement('label');
+      label.className = 'check';
+      label.innerHTML = `<input type="checkbox" name="piece" value="${id}" ${on ? 'checked' : ''} ${locked ? 'disabled' : ''}> <span>${name}</span><span class="check-price"></span>`;
+      piecesBox.appendChild(label);
+    });
+  }
+  fillSuite(q.get('colour'), startPieces);
+
+  const minQty = P.minQty;
+  qtyInput.min = minQty;
+  qtyInput.value = Math.max(minQty, parseInt(q.get('qty'), 10) || minQty);
+  document.querySelectorAll('[data-min-qty]').forEach((el) => { el.textContent = minQty; });
+  const chosenPieces = () => [...piecesBox.querySelectorAll('input:checked:not(:disabled)')].map((i) => i.value);
+  const isDigital = () => form.elements.format.value === 'digital';
+  if (q.get('format') === 'digital') form.querySelector('input[name="format"][value="digital"]').checked = true;
+
+  // Live preview.
+  function drawPreview() {
+    const suite = suiteSel.value;
+    const answers = Object.fromEntries(new FormData(form).entries());
+    const available = new Set([...lives].filter((l) => l.dataset.suite === suite).map((l) => l.dataset.piece));
+    if (!available.has(previewPiece)) previewPiece = 'invitation';
+    previewTabs.forEach((t) => {
+      t.hidden = !available.has(t.dataset.previewTab);
+      t.setAttribute('aria-selected', String(t.dataset.previewTab === previewPiece));
+    });
+    lives.forEach((l) => {
+      const show = l.dataset.suite === suite && l.dataset.piece === previewPiece;
+      l.hidden = !show;
+      if (show) window.Preview.draw(l, answers, window.designProps(suite, colourSel.value, l.dataset.piece));
+    });
+  }
+  previewTabs.forEach((t) => t.addEventListener('click', () => { previewPiece = t.dataset.previewTab; drawPreview(); }));
+
+  // Larger view.
+  const big = $('bigPreview');
+  $('zoomBtn').addEventListener('click', () => {
+    const shown = [...lives].find((l) => !l.hidden);
+    if (!shown) return;
+    const scale = parseFloat(shown.dataset.scale);
+    const inner = shown.querySelector('.art-inner');
+    const w = parseFloat(inner.style.width), h = parseFloat(inner.style.height);
+    const fit = Math.min((window.innerWidth - 48) / w, (window.innerHeight - 140) / h, 1.4);
+    $('bigPreviewInner').innerHTML = `<div class="art" style="width:${w * fit}px;height:${h * fit}px"><div class="art-inner" style="width:${w}px;height:${h}px;transform:scale(${fit})">${inner.innerHTML}</div></div>`;
+    big.showModal();
+  });
+  $('closeBig').addEventListener('click', () => big.close());
+  big.addEventListener('click', (e) => { if (e.target === big) big.close(); });
+
+  function summary() {
+    const s = C[suiteSel.value];
+    const digital = isDigital();
+    const prices = P.pieces(suiteSel.value);
+    const qty = Math.max(minQty, parseInt(qtyInput.value, 10) || minQty);
+    document.querySelectorAll('.only-print').forEach((el) => { el.hidden = digital; });
+    piecesBox.querySelectorAll('.check').forEach((l) => {
+      const input = l.querySelector('input');
+      const printOnly = !P.hasDigital(input.value);
+      if (digital && printOnly) { if (!input.disabled) input.dataset.was = input.checked ? '1' : ''; input.checked = false; input.disabled = true; l.classList.add('unavailable'); }
+      else if (input.disabled) { input.disabled = false; input.checked = input.dataset.was === '1'; l.classList.remove('unavailable'); }
+      const p = digital ? P.digital(input.value) : prices[input.value] || 0;
+      l.querySelector('.check-price').textContent = digital && printOnly ? 'print only' : p ? P.money(p) : '';
+    });
+    $('sumName').textContent = s.name;
+    $('sumColour').textContent = s.colours[colourSel.value] + (digital ? ' · digital files' : '');
+    const picked = chosenPieces();
+    if (digital) {
+      const dt = P.digitalTotal(picked);
+      const lines = picked.map((id) => [s.pieces[id], P.money(P.digital(id))]);
+      if (P.sale) lines.push([P.sale.label, `−${P.sale.percentOff}%`]);
+      if (dt.setOff) lines.push([`Set of ${picked.length} designs`, `−${dt.setOff}%`]);
+      const total = dt.total;
+      $('sumLines').innerHTML = lines.map(([a, b]) => `<li><span>${a}</span><span>${b}</span></li>`).join('');
+      $('sumTotal').textContent = picked.length ? P.money(total) : '—';
+      $('sumNote').textContent = 'You receive a print-ready PDF and a phone version of each design by email. Print as many as you like.';
+      return { qty: 1, total };
+    }
+    const regular = picked.reduce((sum, id) => sum + (prices[id] || 0), 0);
+    const tier = P.tierFor(qty);
+    const each = P.afterSale(regular) * (1 - (tier ? tier.percentOff : 0) / 100);
+    const lines = picked.map((id) => [s.pieces[id], P.money(prices[id] || 0)]);
+    lines.push([`${qty} suites × ${P.money(each)}`, '']);
+    if (P.sale) lines.push([P.sale.label, `−${P.sale.percentOff}%`]);
+    if (tier) lines.push([`Volume saving (${tier.from}+)`, `−${tier.percentOff}%`]);
+    const total = each * qty;
+    const next = P.nextTier(qty);
+    $('sumLines').innerHTML = lines.map(([a, b]) => `<li><span>${a}</span><span>${b}</span></li>`).join('');
+    $('sumTotal').textContent = total ? P.money(total) : '[YOUR PRICE]';
+    $('sumNote').textContent = (next ? `Add ${next.from - qty} more invitations to save ${next.percentOff}%.` : 'You have the best volume price.') + ' Shipping is added at checkout.';
+    return { qty, total };
+  }
+
+  const refresh = () => { summary(); drawPreview(); };
+  suiteSel.addEventListener('change', () => { fillSuite(null, null); refresh(); });
+  colourSel.addEventListener('change', refresh);
+  piecesBox.addEventListener('change', (e) => {
+    // Keep at least one piece chosen.
+    if (!chosenPieces().length && e.target.type === 'checkbox') e.target.checked = true;
+    summary();
+  });
+  form.querySelectorAll('input[name="format"]').forEach((r) => r.addEventListener('change', summary));
+  qtyInput.addEventListener('change', () => { qtyInput.value = Math.max(minQty, parseInt(qtyInput.value, 10) || minQty); summary(); });
+  let t;
+  form.addEventListener('input', () => { clearTimeout(t); t = setTimeout(drawPreview, 120); });
+  refresh();
+
+  // Bring back what the customer typed if they return from a cancelled payment.
+  const DRAFT = 'mv-order-draft';
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(DRAFT) || 'null');
+    if (saved && q.get('cancelled')) {
+      for (const [k, v] of Object.entries(saved)) { const el = form.elements[k]; if (el && el.type !== 'checkbox' && el.tagName !== 'SELECT') el.value = v; }
+      drawPreview();
+    }
+  } catch (e) { /* storage not available */ }
+
+  // Checking and sending.
+  function check() {
+    let first = null;
+    form.querySelectorAll('[required]').forEach((el) => {
+      if (el.closest('[hidden]')) { el.closest('.field, .consent').classList.remove('invalid'); return; }
+      const bad = el.type === 'checkbox' ? !el.checked : !el.value.trim() || !el.checkValidity();
+      el.closest('.field, .consent').classList.toggle('invalid', bad);
+      el.setAttribute('aria-invalid', String(bad));
+      if (bad && !first) first = el;
+    });
+    return first;
+  }
+  form.addEventListener('input', (e) => {
+    const f = e.target.closest('.invalid');
+    if (f && e.target.checkValidity() && (e.target.type !== 'checkbox' || e.target.checked)) { f.classList.remove('invalid'); e.target.setAttribute('aria-invalid', 'false'); }
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const err = $('formError');
+    const first = check();
+    if (first) {
+      err.textContent = 'Please fill in the highlighted fields.';
+      err.hidden = false;
+      first.focus();
+      return;
+    }
+    err.hidden = true;
+    const { qty, total } = summary();
+    const data = Object.fromEntries(new FormData(form).entries());
+    delete data.suite; delete data.colour; delete data.qty; delete data.piece;
+    const order = {
+      ...data,
+      format: isDigital() ? 'digital' : 'print',
+      suiteId: suiteSel.value,
+      colourId: colourSel.value,
+      pieceIds: chosenPieces(),
+      suite: C[suiteSel.value].name,
+      colourway: C[suiteSel.value].colours[colourSel.value],
+      pieces: chosenPieces().map((id) => C[suiteSel.value].pieces[id]),
+      quantity: qty,
+      estimatedTotal: total ? P.money(total) : null,
+      approvedPreview: true,
+      submittedAt: new Date().toISOString()
+    };
+    try { sessionStorage.setItem(DRAFT, JSON.stringify(data)); } catch (e2) { /* storage not available */ }
+    const btn = $('submitBtn');
+    btn.disabled = true;
+    btn.textContent = 'SENDING…';
+    try {
+      const res = await fetch(shop.orderEndpoint || '/api/order', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(order) });
+      if (res.status === 400) {
+        const bad = await res.json().catch(() => ({}));
+        throw new Error(bad.error || 'refused');
+      }
+      if (!res.ok) throw new Error('Status ' + res.status);
+      const out = await res.json().catch(() => ({}));
+      if (out.payUrl) {
+        btn.textContent = 'OPENING SECURE PAYMENT…';
+        location.href = out.payUrl;
+        return;
+      }
+      $('orderId').textContent = out.id || '—';
+      $('thanksEmail').textContent = order.email;
+      document.querySelector('.order-layout').hidden = true;
+      const th = $('thanks');
+      th.hidden = false;
+      th.focus();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (ex) {
+      err.textContent = 'Your order could not be sent. Please check your connection and try again, or email us directly.';
+      err.hidden = false;
+      btn.disabled = false;
+      btn.innerHTML = 'APPROVE &amp; ORDER';
+    }
+  });
+})();

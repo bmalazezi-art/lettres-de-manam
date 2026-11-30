@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Bordeaux RSVP card</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Monsieur+La+Doulaise&amp;family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 360px; height: 480px; position: relative; font-family: 'Libre Caslon Text', Georgia, serif; color: #EADFC8">
+<svg width="360" height="480" viewBox="0 0 360 480" aria-hidden="true" style="position: absolute; inset: 0">
+<defs>
+<filter id="dkCr" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="3" seed="33" result="n"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="10" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap></filter>
+<filter id="txCr" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="12"></feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 0.1 0 0 0 0 0.02 0 0 0 0 0.04 0.5 0 0 0 -0.15"></feColorMatrix></filter>
+</defs>
+<g filter="url(#dkCr)"><rect x="10" y="10" width="340" height="460" fill="{{card}}"></rect><rect x="10" y="10" width="340" height="460" filter="url(#txCr)"></rect></g>
+</svg>
+<div style="position: relative; height: 100%; box-sizing: border-box; padding: 54px 46px 56px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center">
+<p style="margin: 0; font-family: 'Monsieur La Doulaise', 'Pinyon Script', cursive; font-size: 42px; line-height: 1.05">Répondez s'il vous plaît</p>
+<p style="margin: 0; font-size: 11px; font-style: italic">{{rsvpLine}}</p>
+<div style="width: 100%; display: flex; align-items: flex-end; gap: 8px; font-size: 11px; font-style: italic"><span>M</span><span style="flex: 1; border-bottom: 1px solid #EADFC8; opacity: 0.7"></span></div>
+<div style="width: 100%; display: flex; flex-direction: column; gap: 12px; font-size: 11px; font-style: italic; text-align: left">
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 11px; height: 11px; border: 1px solid #EADFC8"></span><span>joyfully accepts</span></div>
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 11px; height: 11px; border: 1px solid #EADFC8"></span><span>regretfully declines</span></div>
+</div>
+<div style="width: 100%; display: flex; align-items: flex-end; gap: 8px; font-size: 9px; font-weight: 700; letter-spacing: 0.2em"><span>GUESTS</span><span style="flex: 1; border-bottom: 1px solid #EADFC8; opacity: 0.7"></span></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"rsvpLine":{"editor":"text","default":"Kindly reply by the first of August"},"card":{"editor":"color","default":"#5A1E29","options":["#5A1E29","#1F2A44","#4A5236"]},"$preview":{"width":360,"height":480}}'>
+class Component extends DCLogic {
+renderVals() {
+return { card: this.props.card ?? '#5A1E29' };
+}
+}
+</script>
+</body>
+</html>

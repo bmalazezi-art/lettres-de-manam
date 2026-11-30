@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Bordeaux details card</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Monsieur+La+Doulaise&amp;family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 420px; height: 540px; position: relative; font-family: 'Libre Caslon Text', Georgia, serif; color: #EADFC8">
+<svg width="420" height="540" viewBox="0 0 420 540" aria-hidden="true" style="position: absolute; inset: 0">
+<defs>
+<filter id="orD" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="6" result="n"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap></filter>
+<filter id="txD" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="12"></feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 0.1 0 0 0 0 0.02 0 0 0 0 0.04 0.5 0 0 0 -0.15"></feColorMatrix></filter>
+<clipPath id="cpD"><rect x="10" y="10" width="400" height="520"></rect></clipPath>
+</defs>
+<g filter="url(#orD)">
+<rect x="30" y="30" width="360" height="480" fill="{{card}}" stroke="{{card}}" stroke-width="34" stroke-dasharray="0 40" stroke-linecap="round"></rect>
+</g>
+<rect x="30" y="30" width="360" height="480" filter="url(#txD)"></rect>
+<g fill="none" stroke="{{card}}" stroke-width="1.6" style="filter: drop-shadow(-0.7px -0.7px 0.3px rgba(255,220,220,0.22)) drop-shadow(1px 1.2px 0.8px rgba(0,0,0,0.45))">
+<rect x="52" y="52" width="316" height="436" rx="4"></rect>
+<rect x="60" y="60" width="300" height="420" rx="2"></rect>
+</g>
+</svg>
+<div style="position: relative; height: 100%; box-sizing: border-box; padding: 70px 70px 74px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center">
+<p style="margin: 0; font-family: 'Monsieur La Doulaise', 'Pinyon Script', cursive; font-size: 62px; line-height: 1">Details</p>
+<div style="display: flex; flex-direction: column; gap: 3px">
+<p style="margin: 0; font-size: 9px; font-weight: 700; letter-spacing: 0.24em">{{d1l}}</p>
+<p style="margin: 0; font-size: 11.5px; font-style: italic">{{d1t}}</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 3px">
+<p style="margin: 0; font-size: 9px; font-weight: 700; letter-spacing: 0.24em">{{d2l}}</p>
+<p style="margin: 0; font-size: 11.5px; font-style: italic; line-height: 1.55">{{d2t}}</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 3px">
+<p style="margin: 0; font-size: 9px; font-weight: 700; letter-spacing: 0.24em">{{d3l}}</p>
+<p style="margin: 0; font-size: 11.5px; font-style: italic">{{d3t}}</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 3px">
+<p style="margin: 0; font-size: 9px; font-weight: 700; letter-spacing: 0.24em">{{d4l}}</p>
+<p style="margin: 0; font-size: 11.5px; font-style: italic">{{d4t}}</p>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"d1l":{"editor":"text","default":"DRESS CODE"},"d1t":{"editor":"text","default":"Black tie, in garden colours"},"d2l":{"editor":"text","default":"CELEBRATION"},"d2t":{"editor":"text","default":"We adore your little ones, but this will be an adults-only evening"},"d3l":{"editor":"text","default":"ACCOMMODATION"},"d3t":{"editor":"text","default":"Rooms are held at The Ashcombe Arms"},"d4l":{"editor":"text","default":"R.S.V.P."},"d4t":{"editor":"text","default":"Kindly reply by the first of May"},"card":{"editor":"color","default":"#5A1E29","options":["#5A1E29","#4A5236","#2E2A26"]},"$preview":{"width":420,"height":540}}'>
+class Component extends DCLogic {
+renderVals() {
+return { card: this.props.card ?? '#5A1E29' };
+}
+}
+</script>
+</body>
+</html>

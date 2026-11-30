@@ -1,0 +1,140 @@
+// Local preview server. Rebuilds and refreshes the browser whenever a page or design changes.
+import { createServer } from 'node:http';
+import { readFileSync, existsSync, statSync, watch, mkdirSync, writeFileSync } from 'node:fs';
+import { join, extname, dirname, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { build } from './build.mjs';
+import { priceOrder } from './server/pricing.mjs';
+import { payseraConfigured, paymentUrl, readCallback } from './server/paysera.mjs';
+import { deliverOrder } from './server/deliver.mjs';
+
+const root = dirname(fileURLToPath(import.meta.url));
+const distDir = join(root, 'dist');
+const ordersDir = join(root, 'orders');
+
+// Private settings (Paysera password etc.) live in .env, which never goes on the website itself.
+const env = { ...process.env };
+if (existsSync(join(root, '.env'))) {
+  for (const line of readFileSync(join(root, '.env'), 'utf8').split('\n')) {
+    const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*?)\s*$/);
+    if (m) env[m[1]] = m[2].replace(/^["']|["']$/g, '');
+  }
+}
+function readBody(req, done) {
+  let body = '';
+  req.on('data', (c) => { body += c; if (body.length > 200000) req.destroy(); });
+  req.on('end', () => done(body));
+}
+function saveOrder(record) {
+  mkdirSync(ordersDir, { recursive: true });
+  writeFileSync(join(ordersDir, record.id + '.json'), JSON.stringify(record, null, 2));
+}
+const port = Number(process.env.PORT) || 4321;
+const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
+const clients = new Set();
+const reloadScript = `<script>new EventSource('/__reload').onmessage = () => location.reload();</script>`;
+
+function rebuild() {
+  try {
+    build();
+    for (const res of clients) res.write('data: reload\n\n');
+    console.log(new Date().toLocaleTimeString(), 'updated');
+  } catch (err) {
+    console.error('Build failed:', err.message);
+  }
+}
+rebuild();
+
+let timer;
+for (const dir of ['src', 'designs']) {
+  watch(join(root, dir), { recursive: true }, () => { clearTimeout(timer); timer = setTimeout(rebuild, 120); });
+}
+
+createServer((req, res) => {
+  const url = decodeURIComponent(req.url.split('?')[0]);
+  if (url.startsWith('/orders') || url.includes('.env')) { res.writeHead(404); res.end(); return; }
+  if (url === '/__reload') {
+    res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
+    res.write('\n');
+    clients.add(res);
+    req.on('close', () => clients.delete(res));
+    return;
+  }
+  if (url === '/api/order' && req.method === 'POST') {
+    // Orders are saved as files in orders/. With Paysera set up, the customer is then sent to pay.
+    readBody(req, (body) => {
+      try {
+        const order = JSON.parse(body);
+        const price = priceOrder(join(root, 'src'), order);
+        const id = 'LM-' + new Date().toISOString().slice(2, 10).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+        const record = { id, status: payseraConfigured(env) ? 'awaiting payment' : 'received (payments not set up)', ...order, quantity: price.quantity, amountToPay: price.total, currency: price.currency };
+        saveOrder(record);
+        console.log(`New order: ${id} · ${order.suite} · ${price.currency} ${price.total} · ${order.fullName} <${order.email}>`);
+        const out = { ok: true, id };
+        if (payseraConfigured(env)) {
+          const site = env.SITE_URL || `http://localhost:${port}`;
+          out.payUrl = paymentUrl(env, {
+            orderId: id, amountCents: price.amountCents, currency: price.currency, email: order.email, fullName: order.fullName,
+            acceptUrl: `${site}/thank-you.html?order=${id}`,
+            cancelUrl: `${site}/order.html?cancelled=${id}&suite=${encodeURIComponent(order.suiteId || '')}`,
+            callbackUrl: `${site}/api/paysera-callback`
+          });
+        }
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify(out));
+      } catch (err) {
+        console.error('Order refused:', err.message);
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: false, error: err.message }));
+      }
+    });
+    return;
+  }
+  if (url === '/api/paysera-callback') {
+    // Paysera calls this when a payment goes through. Only this marks an order as paid.
+    const handle = (params) => {
+      const info = payseraConfigured(env) ? readCallback(env, params) : null;
+      if (!info) { res.writeHead(400); res.end('Bad signature'); return; }
+      const file = join(ordersDir, String(info.orderid).replace(/[^\w-]/g, '') + '.json');
+      if (existsSync(file)) {
+        const record = JSON.parse(readFileSync(file, 'utf8'));
+        const paidCents = Number(info.payamount || info.amount);
+        const dueCents = Math.round(record.amountToPay * 100);
+        if (info.status === '1' && paidCents >= dueCents && (info.paycurrency || info.currency) === record.currency) {
+          record.status = info.test === '1' ? 'paid (TEST payment)' : 'paid';
+          record.paidAt = new Date().toISOString();
+          console.log(`Payment received for ${record.id}${info.test === '1' ? ' (test)' : ''}`);
+        } else if (info.status !== '1') {
+          record.status = 'payment pending (Paysera status ' + info.status + ')';
+        } else {
+          record.status = 'CHECK: amount or currency does not match';
+          console.error(`Payment for ${record.id} does not match the order. Check it in Paysera.`);
+        }
+        record.paysera = { status: info.status, amount: info.payamount || info.amount, currency: info.paycurrency || info.currency, test: info.test, requestid: info.requestid };
+        writeFileSync(file, JSON.stringify(record, null, 2));
+        if (record.status.startsWith('paid') && !record.deliveredAt) {
+          // Make the files and email them, without making Paysera wait.
+          deliverOrder(root, env, record.id)
+            .then((r) => console.log(`${record.id}: ${r.status}`))
+            .catch((e) => console.error(`${record.id}: delivery failed: ${e.message}`));
+        }
+      }
+      res.writeHead(200, { 'Content-Type': 'text/plain' });
+      res.end('OK');
+    };
+    if (req.method === 'POST') readBody(req, (b) => handle(Object.fromEntries(new URLSearchParams(b))));
+    else handle(Object.fromEntries(new URL(req.url, 'http://x').searchParams));
+    return;
+  }
+  let file = normalize(join(distDir, url === '/' ? 'index.html' : url));
+  if (!file.startsWith(distDir)) { res.writeHead(403); res.end(); return; }
+  if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
+  if (!existsSync(file)) { res.writeHead(404, { 'Content-Type': 'text/plain' }); res.end('Page not found'); return; }
+  const type = types[extname(file)] || 'application/octet-stream';
+  let body = readFileSync(file);
+  if (type.startsWith('text/html')) body = body.toString().replace('</body>', reloadScript + '</body>');
+  res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-store' });
+  res.end(body);
+}).listen(port, () => {
+  console.log(`\n  Lettres de Manam is running at  http://localhost:${port}\n  Leave this window open. Press Ctrl+C to stop.\n`);
+});

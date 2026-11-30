@@ -1,0 +1,73 @@
+// After payment: makes the files for an order and emails them.
+// Digital orders: the customer receives their PDFs and phone images.
+// Printed orders: you receive the print-ready PDFs, ready to send to your printer.
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { join, basename } from 'node:path';
+import { renderOrder } from './render.mjs';
+import { sendMail, mailConfigured } from './mailer.mjs';
+
+export async function deliverOrder(root, env, orderId) {
+  const file = join(root, 'orders', String(orderId).replace(/[^\w-]/g, '') + '.json');
+  if (!existsSync(file)) throw new Error('Order not found: ' + orderId);
+  const order = JSON.parse(readFileSync(file, 'utf8'));
+  const save = () => writeFileSync(file, JSON.stringify(order, null, 2));
+  const outDir = join(root, 'orders', 'files', order.id);
+  const digital = order.format === 'digital';
+
+  const files = await renderOrder(root, order, outDir, digital ? ['pdf', 'png'] : ['pdf']);
+  order.files = files.map((f) => ({ piece: f.piece, kind: f.kind, file: basename(f.path) }));
+  const attachments = files.map((f) => ({ filename: basename(f.path), path: f.path }));
+  const names = [order.name1, order.name2].filter(Boolean).join(' & ');
+
+  if (digital) {
+    const result = await sendMail(env, {
+      to: order.email,
+      bcc: env.SHOP_EMAIL || undefined,
+      subject: `Your Lettres de Manam files · ${names || order.suite} · ${order.id}`,
+      text: [
+        `Dear ${order.fullName || 'friend'},`,
+        '',
+        `Thank you for your order. Here are your ${order.suite} files (${order.colourway}).`,
+        '',
+        'For each piece you have:',
+        ' • a print-ready PDF, to print at home or at any print shop, and',
+        ' • a phone version (PNG) to send on WhatsApp, by email or to share on Instagram.',
+        '',
+        'Printing tips: ask for heavy cotton or textured card (300–600 gsm) and choose "actual size" when printing.',
+        'For the round locations card, cut along the edge, or ask the print shop to cut it round.',
+        '',
+        `Your order number is ${order.id}. If anything needs changing, reply to this email.`,
+        '',
+        'With love,',
+        'Lettres de Manam'
+      ].join('\n'),
+      attachments
+    });
+    order.status = result.sent ? 'delivered' : 'files ready, email not sent (' + result.reason + ')';
+  } else {
+    const result = env.SHOP_EMAIL ? await sendMail(env, {
+      to: env.SHOP_EMAIL,
+      subject: `New paid order to print · ${order.id} · ${order.suite}`,
+      text: [
+        `Order ${order.id} is paid. Print-ready files are attached and saved in orders/files/${order.id}/.`,
+        '',
+        `Suite: ${order.suite} · ${order.colourway}`,
+        `Pieces: ${(order.pieces || []).join(', ')}`,
+        `Quantity: ${order.quantity}`,
+        `Needed by: ${order.needBy || 'not given'}`,
+        '',
+        `Ship to: ${order.fullName}`,
+        `${order.address || ''}`,
+        `${order.country || ''}`,
+        `Email: ${order.email} · Phone: ${order.phone || '—'}`,
+        '',
+        `Notes: ${order.notes || '—'}`
+      ].join('\n'),
+      attachments
+    }) : { sent: false, reason: 'SHOP_EMAIL not set' };
+    order.status = 'ready to print' + (result.sent ? '' : ' (files saved, email not sent: ' + result.reason + ')');
+  }
+  order.deliveredAt = new Date().toISOString();
+  save();
+  return { status: order.status, files: order.files, mail: mailConfigured(env) };
+}
