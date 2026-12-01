@@ -22,9 +22,9 @@ const FONTS = 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,
 
 // ---------- typing on the real website (shown on the phone) ----------
 const TYPING = [
-  ['name1', 'Arta', 12.5, 0.17], ['name2', 'Leon', 13.45, 0.17],
+  ['name1', 'Élise', 12.5, 0.17], ['name2', 'Henri', 13.45, 0.17],
   ['weddingDate', '2027-08-14', 14.35, 0], ['weddingTime', '17:30', 14.55, 0],
-  ['ceremony', 'Villa Gërmia, Prishtinë', 14.95, 0.06]
+  ['ceremony', 'Château de Valmont, Paris', 14.95, 0.06]
 ];
 const valuesAt = (t) => Object.fromEntries(TYPING.map(([id, text, start, step]) => {
   if (t < start) return [id, ''];

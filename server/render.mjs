@@ -3,7 +3,7 @@
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import puppeteer from 'puppeteer';
-import { liveTemplate, loadCatalog } from '../build.mjs';
+import { liveTemplate, loadCatalog, renderDesign } from '../build.mjs';
 
 // Where the card sits inside designs that are photographed scenes (x, y, width, height).
 // Everything else is printed edge to edge.
@@ -34,6 +34,41 @@ function pageHtml(root, design, props) {
 <template>${t.template}</template><script type="application/json">${JSON.stringify(t.defaults).replace(/</g, '\\u003c')}</script></div></div></div>
 <script>${previewJs}</script></body></html>`
   };
+}
+
+// The couple's first names, like "Élise & Henri".
+export function coupleNames(order) {
+  const first = (n) => String(n || '').trim().split(/\s+/)[0];
+  return [first(order.name1), first(order.name2)].filter(Boolean).join(' & ');
+}
+
+// The "Merci" thank-you card for the box: front and back, 6 x 4 inches, with the couple's names on the back.
+export async function renderThankYou(root, order, outDir) {
+  const card = loadCatalog().SHOP.thankYouCard || {};
+  const back = { message: card.message, signature: card.signature, footer: card.footer };
+  for (const k of Object.keys(back)) if (!back[k]) delete back[k];
+  const couple = coupleNames(order);
+  back.couple = couple || 'Bride & Groom';
+  mkdirSync(outDir, { recursive: true });
+  const files = [];
+  const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox'] });
+  try {
+    const page = await browser.newPage();
+    await page.setViewport({ width: 600, height: 400, deviceScaleFactor: 1 });
+    for (const [side, design, props] of [['front', 'Merci-Front', {}], ['back', 'Merci-Back', back]]) {
+      // 6 x 4 inches is 576 x 384 at 96 px per inch.
+      await page.setContent(`<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="${FONTS}">
+<style>html,body{margin:0;padding:0;width:576px;height:384px;overflow:hidden;background:#5A1E29}#m{zoom:0.96;width:600px;height:400px}</style></head>
+<body><div id="m">${renderDesign(design, props)}</div></body></html>`, { waitUntil: 'networkidle0', timeout: 60000 });
+      await page.evaluate(() => document.fonts.ready);
+      const file = join(outDir, `Merci-card-${side}.pdf`);
+      await page.pdf({ path: file, width: '6in', height: '4in', printBackground: true, pageRanges: '1', margin: { top: 0, right: 0, bottom: 0, left: 0 } });
+      files.push({ piece: 'merci', kind: 'print', path: file });
+    }
+  } finally {
+    await browser.close();
+  }
+  return files;
 }
 
 const slug = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '');

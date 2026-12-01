@@ -7,7 +7,7 @@
 1. **0–3 s:** a gold wax seal with "LM" stamps down on bordeaux. *Sound: a deep wax-seal thud.*
 2. **3–8 s:** the cream invitation turns slowly in the light, as if she's holding it, with a gold shimmer across it. *"made to be held"*, paper rustle.
 3. **8–11.5 s:** close-up across the vellum, the wax seal and the calligraphy. *"every detail, finished by hand"*
-4. **11.5–17.5 s:** a phone with your real website: "Arta & Leon" appear on the invitation as they're typed. *"her names"* then *"her invitation, in seconds"*, soft keystrokes.
+4. **11.5–17.5 s:** a phone with your real website: "Élise & Henri" appear on the invitation as they're typed. *"her names"* then *"her invitation, in seconds"*, soft keystrokes.
 5. **17.5–21 s:** Maison Ivoire, Kensington, Rose Antique and Château Sage, one after another.
 6. **21–24 s:** the seal and **Lettres de Manam · Paris · London · link in bio**.
 
@@ -25,13 +25,13 @@ which detail would you choose: the seal, the gold or the pearls? 👇
 ```
 #weddinginvitations #weddingtok #bridetok #luxurywedding #oldmoneyaesthetic #waxseal #weddingplanning #engaged
 ```
-**Albanian diaspora:**
+**Parisian:**
 ```
-#dasma #dasmashqiptare #ftesadasme #nusja #weddingtok #luxurywedding #waxseal #bridetok
+#parisianwedding #frenchwedding #weddingtok #bridetok #oldmoneywedding #waxseal #calligraphy #weddinginvitations
 ```
-**Germany:**
+**English country:**
 ```
-#hochzeitseinladung #hochzeit2027 #braut #weddingtok #bridetok #luxurywedding #waxseal #verlobt
+#englishwedding #countryhousewedding #weddingtok #bridetok #luxurywedding #weddingstationery #waxseal #engaged
 ```
 
 ## Sound

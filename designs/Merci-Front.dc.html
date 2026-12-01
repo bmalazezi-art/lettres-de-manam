@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Merci card · front</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Monsieur+La+Doulaise&amp;family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&amp;family=Cormorant+Garamond:ital,wght@0,500;1,400&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 600px; height: 400px; position: relative; overflow: hidden; background: {{card}}; font-family: 'Libre Caslon Text', Georgia, serif; color: #F2E8DA">
+<svg width="600" height="400" viewBox="0 0 600 400" aria-hidden="true" style="position: absolute; inset: 0">
+<defs>
+<filter id="txMf" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="12"></feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 0.1 0 0 0 0 0.02 0 0 0 0 0.04 0.5 0 0 0 -0.15"></feColorMatrix></filter>
+<radialGradient id="glMf" cx="50%" cy="45%" r="65%"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.08"></stop><stop offset="1" stop-color="#000000" stop-opacity="0.18"></stop></radialGradient>
+<g id="cnMf" fill="none" stroke="#E9D9BF" stroke-width="1.2" stroke-linecap="round">
+<path d="M18 74 L18 18 L74 18"></path>
+<path d="M26 60 L26 26 L60 26" stroke-width="0.8"></path>
+<path d="M82 18 L176 18 M18 82 L18 150" stroke-width="0.8"></path>
+<path d="M26 26 C 40 40, 56 36, 52 52 C 49 62, 36 58, 40 50"></path>
+<path d="M44 44 C 56 34, 72 38, 76 52 C 62 56, 50 54, 44 44 Z" fill="#E9D9BF" fill-opacity="0.18"></path>
+<path d="M60 26 C 70 22, 82 26, 86 34 M26 60 C 22 70, 26 82, 34 86"></path>
+<circle cx="88" cy="36" r="2" fill="#E9D9BF"></circle><circle cx="36" cy="88" r="2" fill="#E9D9BF"></circle>
+</g>
+</defs>
+<rect width="600" height="400" filter="url(#txMf)"></rect>
+<rect width="600" height="400" fill="url(#glMf)"></rect>
+<use href="#cnMf"></use>
+<use href="#cnMf" transform="translate(600 0) scale(-1 1)"></use>
+<use href="#cnMf" transform="translate(0 400) scale(1 -1)"></use>
+<use href="#cnMf" transform="translate(600 400) scale(-1 -1)"></use>
+</svg>
+<div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 4px">
+<p style="margin: 0 0 18px; font-size: 9.5px; font-weight: 700; letter-spacing: 0.3em">THANK YOU FOR LETTING US BE PART OF YOUR STORY</p>
+<p style="margin: 6px 0 0; font-family: 'Monsieur La Doulaise', 'Pinyon Script', cursive; font-size: 150px; line-height: 1.05; color: #E2C68C">Merci</p>
+<p style="margin: -6px 0 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500; font-size: 19px; letter-spacing: 0.42em">LETTRES DE MANAM</p>
+<p style="margin: 22px 0 0; font-size: 8px; letter-spacing: 0.24em; opacity: 0.8">LETTRESDEMANAM@GMAIL.COM · @LETTRESDEMANAM</p>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"card":{"editor":"color","default":"#5A1E29","options":["#5A1E29","#1F2A44","#3E4A2E"]},"$preview":{"width":600,"height":400}}'>
+class Component extends DCLogic {
+renderVals() {
+return { card: this.props.card ?? '#5A1E29' };
+}
+}
+</script>
+</body>
+</html>

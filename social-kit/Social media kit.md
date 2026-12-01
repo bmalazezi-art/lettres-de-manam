@@ -163,14 +163,14 @@ Paste one set as the **first comment** (keeps captions clean). Rotate the sets.
 #weddinginvitations #weddingstationery #invitationsuite #luxurywedding #weddinginspo #waxseal #calligraphy #deckleedge #oldmoneywedding #parisianwedding #frenchwedding #elegantwedding #bridetobe #engaged #weddingplanning
 ```
 
-**Set B (Albanian diaspora):**
+**Set B (Parisian):**
 ```
-#dasma #dasmashqiptare #ftesadasme #ftesa #nusja #fejesa #dasmë2027 #kosovo #prishtina #tirana #albanianwedding #weddinginvitations #luxurywedding #waxseal #bridetobe
+#parisianwedding #frenchwedding #parisbride #weddinginparis #frenchchateauwedding #oldmoneywedding #weddinginvitations #invitationsuite #waxseal #calligraphy #vellum #luxurywedding #bridetobe #weddingdetails #elegantwedding
 ```
 
-**Set C (Germany):**
+**Set C (English country):**
 ```
-#hochzeitseinladung #hochzeitspapeterie #einladungskarten #hochzeit2027 #heiraten #braut #verlobt #hochzeitsplanung #weddinginvitations #waxseal #luxuswedding #calligraphy #weddingstationery #elegantehochzeit #bridetobe
+#englishwedding #countryhousewedding #londonwedding #britishwedding #classicwedding #timelesswedding #weddingstationery #weddinginvitations #waxseal #letterpress #luxurywedding #bridetobe #engaged #weddinginspo #weddingplanning
 ```
 
 ---

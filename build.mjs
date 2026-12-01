@@ -46,6 +46,7 @@ export function renderDesign(name, props, counter = { next: 1 }) {
   const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
   html = html.replace(/\bid="([^"]+)"/g, (_, id) => `id="${id}-${n}"`);
   html = html.replace(/url\(#([^)]+)\)/g, (m, id) => (ids.has(id) ? `url(#${id}-${n})` : m));
+  html = html.replace(/href="#([^"]+)"/g, (m, id) => (ids.has(id) ? `href="#${id}-${n}"` : m));
   // Draw nested designs.
   html = html.replace(/<dc-import\s+([^>]*)><\/dc-import>/g, (_, attrStr) => {
     const attrs = parseAttrs(attrStr);
@@ -82,7 +83,8 @@ function liveTemplate_(name, props, counter) {
   const ids = new Set([...d.body.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
   const template = d.body
     .replace(/\bid="([^"]+)"/g, (_, id) => `id="${id}-${n}"`)
-    .replace(/url\(#([^)]+)\)/g, (m, id) => (ids.has(id) ? `url(#${id}-${n})` : m));
+    .replace(/url\(#([^)]+)\)/g, (m, id) => (ids.has(id) ? `url(#${id}-${n})` : m))
+    .replace(/href="#([^"]+)"/g, (m, id) => (ids.has(id) ? `href="#${id}-${n}"` : m));
   // Nested designs (like a doily under the invitation) become part of the template. Their own text
   // fields stay open, so the live preview fills them with the customer's words too.
   const vals = { ...d.defaults, ...props };
@@ -98,7 +100,8 @@ function liveTemplate_(name, props, counter) {
     return child.body
       .replace(/\{\{\s*([\w.]+)\s*\}\}/g, (hole, k) => (k in given ? given[k] : hole))
       .replace(/\bid="([^"]+)"/g, (_, id) => `id="${id}-${m}"`)
-      .replace(/url\(#([^)]+)\)/g, (u, id) => (childIds.has(id) ? `url(#${id}-${m})` : u));
+      .replace(/url\(#([^)]+)\)/g, (u, id) => (childIds.has(id) ? `url(#${id}-${m})` : u))
+      .replace(/href="#([^"]+)"/g, (u, id) => (childIds.has(id) ? `href="#${id}-${m}"` : u));
   });
   return { template: liveTemplate, defaults: liveDefaults, width: d.width, height: d.height };
 }

@@ -3,7 +3,8 @@
 // Printed orders: you receive the print-ready PDFs, ready to send to your printer.
 import { openDb, getOrder, saveOrder } from './db.mjs';
 import { join, basename } from 'node:path';
-import { renderOrder } from './render.mjs';
+import { renderOrder, renderThankYou } from './render.mjs';
+import { loadCatalog } from '../build.mjs';
 import { sendMail, mailConfigured } from './mailer.mjs';
 
 export async function deliverOrder(root, env, orderId) {
@@ -15,6 +16,9 @@ export async function deliverOrder(root, env, orderId) {
   const digital = order.format === 'digital';
 
   const files = await renderOrder(root, order, outDir, digital ? ['pdf', 'png'] : ['pdf']);
+  // Every printed box gets a "Merci" card with the couple's names.
+  if (!digital) files.push(...(await renderThankYou(root, order, outDir)));
+  const wish = (loadCatalog().SHOP.thankYouCard || {}).message;
   order.files = files.map((f) => ({ piece: f.piece, kind: f.kind, file: basename(f.path) }));
   const attachments = files.map((f) => ({ filename: basename(f.path), path: f.path }));
   const names = [order.name1, order.name2].filter(Boolean).join(' & ');
@@ -38,6 +42,7 @@ export async function deliverOrder(root, env, orderId) {
         '',
         `Your order number is ${order.id}. If anything needs changing, reply to this email.`,
         '',
+        ...(wish ? [`And from all of us: ${wish}`, ''] : []),
         'With love,',
         'Lettres de Manam'
       ].join('\n'),
@@ -61,7 +66,9 @@ export async function deliverOrder(root, env, orderId) {
         `${order.country || ''}`,
         `Email: ${order.email} · Phone: ${order.phone || '—'}`,
         '',
-        `Notes: ${order.notes || '—'}`
+        `Notes: ${order.notes || '—'}`,
+        '',
+        'The Merci thank-you card (front and back, 6 x 4 in) with their names is attached too. Put one in the box.'
       ].join('\n'),
       attachments
     }) : { sent: false, reason: 'SHOP_EMAIL not set' };

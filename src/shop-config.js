@@ -97,5 +97,13 @@ window.SHOP = {
     percentOff: 15,
     label: 'Winter offer',
     endsOn: '2027-01-31'
+  },
+
+  // The little "Merci" card that goes in every printed box (front and back PDFs are made automatically).
+  // The back starts with "Dear <their first names>," then this wish. Digital customers get the wish in their email.
+  thankYouCard: {
+    message: 'May your marriage be written as beautifully as your invitations: with patience in every line, laughter in every margin, and love on every page.',
+    signature: 'With love, Manam',
+    footer: 'SHARE YOUR DAY WITH US · @LETTRESDEMANAM'
   }
 };
