@@ -1,27 +1,23 @@
-# TikTok: "him vs. me" wedding invitations
+# TikTok / Reels film: "made to be held"
 
-**Video:** `lettres-de-manam-tiktok.mp4` (18 seconds, 9:16)
-**Cover:** `cover.jpg` (the bordeaux and gold-foil card)
+**Video:** `lettres-de-manam-film.mp4` (24 seconds, 9:16, with sound effects, no music). It stays on your computer and is never uploaded to GitHub.
+**Cover:** `cover.jpg` (the gold wax seal on bordeaux)
 
-## The story (already written into the video)
-1. *him: "babe… can't we just send the invitation on WhatsApp?"* 🙂
-2. *me, planning a wedding fit for a duchess:*
-3. wax seal with our initials ✔︎
-4. names in real gold foil ✔︎
-5. pearls. obviously. ✔︎
-6. calligraphy like a royal decree ✔︎
-7. lace, silk & satin ✔︎
-8. guests keeping it on the fridge for 10 years ✔︎
-9. *him: "…ok fine. this is better."* 😌
-10. **Lettres de Manam**: type your names, see your invitation live · link in bio
+## The film, scene by scene
+1. **0–3 s:** a gold wax seal with "LM" stamps down on bordeaux. *Sound: a deep wax-seal thud.*
+2. **3–8 s:** the cream invitation turns slowly in the light, as if she's holding it, with a gold shimmer across it. *"made to be held"*, paper rustle.
+3. **8–11.5 s:** close-up across the vellum, the wax seal and the calligraphy. *"every detail, finished by hand"*
+4. **11.5–17.5 s:** a phone with your real website: "Arta & Leon" appear on the invitation as they're typed. *"her names"* then *"her invitation, in seconds"*, soft keystrokes.
+5. **17.5–21 s:** Maison Ivoire, Kensington, Rose Antique and Château Sage, one after another.
+6. **21–24 s:** the seal and **Lettres de Manam · Paris · London · link in bio**.
 
 ## Caption (copy and paste)
 ```
-he said WhatsApp. I said wax seal, gold foil and pearls 💌👑
+some invitations are read once. ours are kept forever 💌
 
-the first thing your guests touch should feel like a royal invitation.
-type your names and see yours live (link in bio) ✉︎
-which one is YOUR wedding? 1, 2, 3 or 4? 👇
+wax seal, gold, silk, pearls. and your names on it in seconds.
+type yours and see it live (link in bio) ✉︎
+which detail would you choose: the seal, the gold or the pearls? 👇
 ```
 
 ## Hashtags (TikTok allows about 5 to 8, so pick one set)
@@ -38,20 +34,16 @@ which one is YOUR wedding? 1, 2, 3 or 4? 👇
 #hochzeitseinladung #hochzeit2027 #braut #weddingtok #bridetok #luxurywedding #waxseal #verlobt
 ```
 
-## Sound (add it inside TikTok)
-The video is silent on purpose: songs added inside TikTok are licensed and get more reach.
-Open **Sounds**, search one of these moods and pick a currently trending version:
-- a **classical string cover of a pop song** (the "Bridgerton-style" violin covers)
-- **"royal"** or **"princess"** trending sounds
-- a dramatic **orchestral reveal** that drops at second 2, when the duchess part starts
-
-Turn the original video sound off and set the music around 60–70%.
+## Sound
+The film already has its own sound design: seal thud, paper, keystrokes, air. **No music**, so it's ASMR-style.
+Keep the original sound on. If you want, you can still add a quiet trending sound in TikTok under it (around 15–20%).
 
 ## Why it can go viral
-- **A hook in the first second** that every engaged girl knows: the fiancé who wants to keep it simple.
-- **The "✔︎" checklist** makes people watch to the end to see every luxury detail.
-- **The question in the caption** ("which one is YOUR wedding?") gets comments, and comments push the video to more people.
-- **Rewatch value:** 18 seconds with quick cuts, so people replay it.
+- **A hook in the first second:** the heavy gold seal stamping down is satisfying to watch and hear (ASMR).
+- **She imagines holding it:** the card turning in the light makes the viewer feel it in her hands.
+- **The magic moment:** her own names appearing on the phone shows it can be hers, today.
+- **The question in the caption** ("the seal, the gold or the pearls?") gets comments, and comments push the video to more people.
+- **Rewatch value:** 24 seconds of calm, beautiful shots, so people replay it.
 
 ## Posting tips
 - Post between **19:00 and 21:00** (your audience's evening), Thursday to Sunday.
