@@ -1,5 +1,12 @@
 // The suites, their colourways and pieces. Used by the order page.
 window.CATALOG = {
+  manam: {
+    name: 'MANAM',
+    page: 'suite-manam.html',
+    photo: true,
+    colours: { bordeaux: 'Champagne & Bordeaux', espresso: 'Champagne & Espresso', navy: 'Champagne & Navy' },
+    pieces: { invitation: 'Invitation with your photo', vellum: 'Vellum veil, silk ribbon & pearls', details: 'Details card', doily: 'Locations doily', seal: 'Bordeaux wax seal' }
+  },
   opera: {
     name: 'Opéra',
     page: 'suite-opera.html',
@@ -65,6 +72,8 @@ window.CATALOG = {
 // Which design draws each piece, and the colours for each colourway.
 // Used by the live preview and by the PDF maker, so customers get exactly what they approved.
 window.DESIGNS = {
+  manam: { doilyPaper: '#FBF6EF', photo: true, pieces: { invitation: 'Manam-I-Arch', vellum: 'Champ-Vellum', details: 'Suite-Details', doily: 'Suite-Doily' },
+    colours: { bordeaux: { paper: '#F2E7DA', ink: '#5A1E29', card: '#5A1E29' }, espresso: { paper: '#F2E7DA', ink: '#3E2A22', card: '#3E2A22' }, navy: { paper: '#F2E7DA', ink: '#1F2A44', card: '#1F2A44' } } },
   champagne: { doilyPaper: '#F4EBDF', pieces: { invitation: 'Champ-Invitation', vellum: 'Champ-Vellum', rsvp: 'Champ-RSVP', doily: 'Suite-Doily' },
     colours: { bordeaux: { paper: '#EEE2D3', ink: '#5A1E29', card: '#5A1E29' }, taupe: { paper: '#F4EFE6', ink: '#4E443B', card: '#8C7356' }, olive: { paper: '#EEE2D3', ink: '#3E4A2E', card: '#4A5236' } } },
   ivoire: { doilyPaper: '#FBFAF6', pieces: { invitation: 'Ivoire-Invitation', details: 'Ivoire-Details', doily: 'Suite-Doily' },

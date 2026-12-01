@@ -192,3 +192,10 @@ legend { padding: 0 0 10px; font-size: 14px; letter-spacing: 0.2em; }
 .share-btn { text-decoration: none; border: 1px solid var(--line); color: var(--soft-ink) !important; padding: 9px 14px; font-size: 13px; letter-spacing: 0.14em; }
 .share-btn:hover { border-color: var(--bordeaux); color: var(--bordeaux) !important; }
 [data-social] a { color: inherit; }
+
+/* Photo upload (MANAM) */
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.photo-drop { display: flex !important; flex-direction: column; gap: 4px; padding: 18px; border: 1.5px dashed var(--bordeaux); background: #FBF6F0; cursor: pointer; text-transform: none !important; letter-spacing: 0 !important; font-size: 17px !important; color: var(--bordeaux) !important; }
+.photo-drop:hover, #photoInput:focus-visible + * { background: #F6EBE3; }
+.photo-field.invalid .photo-drop { border-color: #A3283A; background: #FBF1F0; }
+.photo-pos input { width: 100%; accent-color: var(--bordeaux); }

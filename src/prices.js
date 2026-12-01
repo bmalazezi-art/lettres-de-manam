@@ -11,11 +11,11 @@
     minQty: shop.minimumInvitations || 25,
     money: (n) => cur + n.toFixed(2).replace(/\.00$/, ''),
     pieces: (suite) => (shop.prices && shop.prices[suite]) || {},
-    digital: (piece) => (shop.digitalPrices || {})[piece] || 0,
+    digital: (piece, suite) => ((shop.digitalOverrides || {})[suite] || {})[piece] || (shop.digitalPrices || {})[piece] || 0,
     hasDigital: (piece) => Boolean((shop.digitalPrices || {})[piece]),
     // Digital total for a list of pieces, with the set discount when enough are chosen.
-    digitalTotal(ids) {
-      const sum = ids.reduce((s, id) => s + this.digital(id), 0);
+    digitalTotal(ids, suite) {
+      const sum = ids.reduce((s, id) => s + this.digital(id, suite), 0);
       const set = shop.digitalSet;
       const setOff = set && ids.length >= set.from ? set.percentOff : 0;
       return { regular: sum, setOff, total: this.afterSale(sum) * (1 - setOff / 100) };

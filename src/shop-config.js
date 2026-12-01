@@ -24,6 +24,7 @@ window.SHOP = {
   // Prices per piece, per guest. These are suggested starting prices: check them against
   // what your printer charges you (aim for about 3× your cost per piece).
   prices: {
+    manam:      { invitation: 8.90, vellum: 3.50, details: 2.40, doily: 2.40, seal: 1.90 },
     opera: { invitation: 6.20, details: 2.40, doily: 2.40, seal: 1.90 },
     signature: { invitation: 5.50, details: 2.20, doily: 2.40, seal: 1.90 },
     roseantique: { invitation: 4.90, details: 2.20, doily: 2.40, pearls: 1.60, seal: 1.90 },
@@ -41,6 +42,9 @@ window.SHOP = {
   // Pieces not listed here (wax seals, ribbons, pearls) only exist in print.
   digitalPrices: { invitation: 15, details: 7, rsvp: 7, doily: 7, vellum: 5 },
   // Buying several digital designs together: this % off when at least `from` designs are chosen.
+  // Suites whose digital files cost more than the standard prices above.
+  digitalOverrides: { manam: { invitation: 29, vellum: 9 } },
+
   digitalSet: { from: 3, percentOff: 20 },
 
   // Shipping for printed orders: one price per order, added at checkout.

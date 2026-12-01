@@ -23,7 +23,7 @@ export function priceOrder(srcDir, { suiteId, pieceIds, quantity, format, countr
   for (const id of pieces) if (!suite.pieces[id]) throw new Error('Unknown piece ' + id);
   if (format === 'digital') {
     for (const id of pieces) if (!P.hasDigital(id)) throw new Error(suite.pieces[id] + ' is only available printed');
-    const total = Math.round(P.digitalTotal([...pieces]).total * 100) / 100;
+    const total = Math.round(P.digitalTotal([...pieces], suiteId).total * 100) / 100;
     return { amountCents: Math.round(total * 100), currency: currencyCode(shop.currency), total, quantity: 1, pieces: [...pieces], format: 'digital' };
   }
   const qty = Math.max(P.minQty, Math.floor(Number(quantity) || 0));

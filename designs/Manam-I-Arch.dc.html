@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>MANAM I · the arch window</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Monsieur+La+Doulaise&amp;family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&amp;family=Cormorant+Garamond:ital,wght@0,500;1,400&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 600px; height: 900px; position: relative; overflow: hidden; background: radial-gradient(ellipse 80% 55% at 50% 42%, #7B2A37 0%, #4A1520 55%, #240910 100%); font-family: 'Libre Caslon Text', Georgia, serif; color: {{ink}}">
+<svg width="600" height="900" viewBox="0 0 600 900" aria-hidden="true" style="position: absolute; inset: 0">
+<defs>
+<filter id="dkM1" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="3" seed="21" result="n"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="10" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap><feDropShadow dx="0" dy="16" stdDeviation="16" flood-color="#12040A" flood-opacity="0.55"></feDropShadow></filter>
+<filter id="txM1" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="13"></feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 0.42 0 0 0 0 0.33 0 0 0 0 0.27 0.45 0 0 0 -0.16"></feColorMatrix></filter>
+</defs>
+<g filter="url(#dkM1)"><rect x="90" y="100" width="420" height="660" fill="{{paper}}"></rect><rect x="90" y="100" width="420" height="660" filter="url(#txM1)"></rect></g>
+</svg>
+<div style="position: absolute; left: 150px; top: 160px; width: 300px; height: 368px; clip-path: path('M0 368 L0 140 C0 55 65 0 150 0 C235 0 300 55 300 140 L300 368 Z'); overflow: hidden">
+<div style="position: absolute; inset: 0; background: linear-gradient(165deg, #4A2C24 0%, #7A4A35 38%, #3B221C 70%, #1E0F0D 100%)"></div>
+<div style="position: absolute; inset: -30px; filter: blur(8px); background: radial-gradient(circle at 20% 22%, rgba(255,214,160,.9) 0 3%, rgba(255,214,160,0) 4.5%), radial-gradient(circle at 36% 12%, rgba(255,196,140,.7) 0 2.2%, rgba(255,196,140,0) 3.4%), radial-gradient(circle at 64% 20%, rgba(255,226,180,.8) 0 3.6%, rgba(255,226,180,0) 5%), radial-gradient(circle at 82% 34%, rgba(255,186,120,.6) 0 2.8%, rgba(255,186,120,0) 4%), radial-gradient(circle at 52% 8%, rgba(255,236,200,.6) 0 1.8%, rgba(255,236,200,0) 2.8%), radial-gradient(circle at 12% 46%, rgba(255,204,150,.5) 0 2.6%, rgba(255,204,150,0) 3.8%)"></div>
+<div style="position: absolute; left: 30%; top: 38%; width: 13%; height: 11%; border-radius: 50%; background: #1A0C0A; box-shadow: 2px -2px 6px rgba(255,200,140,.35)"></div>
+<div style="position: absolute; left: 22%; top: 47%; width: 30%; height: 60%; border-radius: 45% 45% 8% 8%; background: #1A0C0A; box-shadow: 2px -2px 8px rgba(255,200,140,.3)"></div>
+<div style="position: absolute; left: 51%; top: 34%; width: 13%; height: 11%; border-radius: 50%; background: #170A08; box-shadow: -2px -2px 6px rgba(255,200,140,.35)"></div>
+<div style="position: absolute; left: 44%; top: 43%; width: 32%; height: 64%; border-radius: 45% 45% 8% 8%; background: #170A08; box-shadow: -2px -2px 8px rgba(255,200,140,.3)"></div>
+<img src="{{photo}}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: {{photoPos}}">
+<div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20,6,8,.35) 0%, rgba(20,6,8,0) 30%, rgba(20,6,8,0) 45%, rgba(20,6,8,.78) 100%)"></div>
+<div style="position: absolute; top: 112px; left: 0; right: 0; text-align: center; font-size: 8.5px; font-weight: 700; letter-spacing: 0.32em; color: #F4E6CC">{{headTop}}</div>
+<div style="position: absolute; bottom: 30px; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; color: #F6EAD2; text-shadow: 0 2px 14px rgba(0,0,0,.6)">
+<span style="font-family: 'Monsieur La Doulaise', 'Pinyon Script', cursive; font-size: 62px; line-height: 0.95">{{name1}}</span>
+<span style="font-family: 'Monsieur La Doulaise', 'Pinyon Script', cursive; font-size: 36px; line-height: 0.9; color: #E2C68C">&amp;</span>
+<span style="font-family: 'Monsieur La Doulaise', 'Pinyon Script', cursive; font-size: 62px; line-height: 0.95">{{name2}}</span>
+</div>
+<div style="display: {{labelDisplay}}; position: absolute; top: 150px; left: 12px; font-size: 7px; letter-spacing: .24em; color: rgba(255,240,220,.7); border: 1px solid rgba(255,240,220,.45); padding: 3px 6px">YOUR PHOTO</div>
+</div>
+<svg width="600" height="900" viewBox="0 0 600 900" aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none">
+<defs>
+<filter id="plM1" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="1.6" result="b"></feGaussianBlur><feSpecularLighting in="b" surfaceScale="3" specularConstant="1.1" specularExponent="18" lighting-color="#FFFFFF" result="s"><feDistantLight azimuth="225" elevation="50"></feDistantLight></feSpecularLighting><feComposite in="s" in2="SourceAlpha" operator="in" result="s2"></feComposite><feComposite in="SourceGraphic" in2="s2" operator="arithmetic" k1="0" k2="1" k3="0.9" k4="0"></feComposite><feDropShadow dx="0.8" dy="1.5" stdDeviation="1.1" flood-color="#3A1A16" flood-opacity="0.4"></feDropShadow></filter>
+<pattern id="lcM1" width="32" height="64" patternUnits="userSpaceOnUse">
+<path d="M0 0 L32 32 M32 0 L0 32 M16 0 L0 16 M16 0 L32 16 M0 16 L16 32 M32 16 L16 32" stroke="#FFFDF9" stroke-width="0.7" fill="none"></path>
+<path d="M0 2 H32 M0 31 H32" stroke="#FFFDF9" stroke-width="1.6"></path>
+<path d="M0 31 Q16 72 32 31 Z" fill="#FFFDF9" fill-opacity="0.94"></path>
+<circle cx="16" cy="42" r="4.5" fill="{{paper}}"></circle><circle cx="16" cy="42" r="1.8" fill="#FFFDF9"></circle>
+<circle cx="8" cy="37" r="2" fill="{{paper}}"></circle><circle cx="24" cy="37" r="2" fill="{{paper}}"></circle>
+<circle cx="16" cy="54.5" r="1.7" fill="#FFFDF9"></circle><circle cx="7" cy="47" r="1.4" fill="#FFFDF9"></circle><circle cx="25" cy="47" r="1.4" fill="#FFFDF9"></circle>
+</pattern>
+<filter id="wsM1" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="9" result="n"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="11" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap></filter>
+<radialGradient id="wgM1" cx="36%" cy="30%" r="80%"><stop offset="0" stop-color="#FFE6E6" stop-opacity="0.45"></stop><stop offset="0.45" stop-color="#FFFFFF" stop-opacity="0"></stop><stop offset="1" stop-color="#1A0508" stop-opacity="0.5"></stop></radialGradient>
+</defs>
+<g fill="none" stroke="{{paper}}" stroke-width="2" stroke-linecap="round" style="filter: drop-shadow(-0.8px -0.8px 0.3px rgba(255,255,255,0.9)) drop-shadow(1.1px 1.4px 0.9px rgba(100,64,50,0.45))">
+<path d="M142 534 L142 300 C142 208 212 152 300 152 C388 152 458 208 458 300 L458 534"></path>
+<path d="M124 534 L476 534"></path>
+<path d="M142 534 C 122 534, 112 514, 124 502 C 134 492, 148 500, 142 512"></path>
+<path d="M458 534 C 478 534, 488 514, 476 502 C 466 492, 452 500, 458 512"></path>
+<path d="M300 152 L300 126 M300 152 L284 132 M300 152 L316 132 M300 152 L272 142 M300 152 L328 142"></path>
+<path d="M268 148 A 32 32 0 0 1 332 148"></path>
+</g>
+<path d="M132 534 L132 300 C132 202 207 142 300 142 C393 142 468 202 468 300 L468 534" fill="none" stroke="#F1EAE0" stroke-width="6.5" stroke-dasharray="0 10.5" stroke-linecap="round" filter="url(#plM1)"></path>
+<rect class="decor" x="90" y="700" width="420" height="64" fill="url(#lcM1)" style="filter: drop-shadow(0 1.5px 1.5px rgba(60,20,20,0.3))"></rect>
+<g class="decor" transform="translate(470 742)"><g filter="url(#wsM1)"><circle r="40" fill="#6A2633"></circle><circle r="40" fill="url(#wgM1)"></circle></g><circle r="26" fill="none" stroke="#1A0508" stroke-opacity="0.35" stroke-width="2.5"></circle><text y="11" text-anchor="middle" font-family="'Monsieur La Doulaise', cursive" font-size="30" fill="#1A0508" fill-opacity="0.45">{{initialsSpace}}</text></g>
+</svg>
+<div style="position: absolute; left: 90px; top: 548px; width: 420px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center">
+<p style="margin: 0; font-family: 'Monsieur La Doulaise', 'Pinyon Script', cursive; font-size: 32px; line-height: 1.1">{{dateLine}}</p>
+<p style="margin: 0; font-size: 8.5px; font-weight: 700; letter-spacing: 0.18em">{{yearTime}}</p>
+<p style="margin: 6px 0 0; font-size: 12px; font-style: italic">{{venueLine}}</p>
+<p style="margin: 2px 0 0; font-size: 7.5px; font-weight: 700; letter-spacing: 0.4em; opacity: .7">MANAM</p>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"photo":{"editor":"text","default":"data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"},"photoPos":{"editor":"text","default":"center 35%"},"labelDisplay":{"editor":"text","default":"block"},"headTop":{"editor":"text","default":"NOUS NOUS MARIONS"},"name1":{"editor":"text","default":"Arta"},"name2":{"editor":"text","default":"Leon"},"dateLine":{"editor":"text","default":"Samedi, le quatorze août"},"yearTime":{"editor":"text","default":"DEUX MILLE VINGT-SEPT · DIX-SEPT HEURES"},"venueLine":{"editor":"text","default":"Villa Gërmia · Prishtinë"},"initialsSpace":{"editor":"text","default":"A L"},"paper":{"editor":"color","default":"#F2E7DA","options":["#F2E7DA","#F7F2EA","#EEE2D3"]},"ink":{"editor":"color","default":"#5A1E29","options":["#5A1E29","#3E2A22","#1F2A44"]},"$preview":{"width":600,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+return { paper: this.props.paper ?? '#F2E7DA', ink: this.props.ink ?? '#5A1E29' };
+}
+}
+</script>
+</body>
+</html>

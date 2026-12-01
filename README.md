@@ -84,3 +84,10 @@ for. It holds customer details, so it is never uploaded to GitHub (see `.gitigno
 - **Back up:** the "Back up now" button on the admin page, or `npm run backup`. Copies go to `data/backups/`.
   Keep a copy somewhere safe too (iCloud or a USB stick).
 - When the site goes online, it needs a host with a **permanent disk** for `data/`.
+
+## MANAM, the signature suite (customer photo)
+
+On the order page, MANAM customers upload a photo. It's resized in their browser, shown live in the
+arch with their names, and saved privately in `orders/photos/` (never on GitHub). You see it on the
+order's admin page, and it's used in the print-ready PDF and the digital files.
+Prices: `prices.manam` and `digitalOverrides.manam` in `src/shop-config.js`.

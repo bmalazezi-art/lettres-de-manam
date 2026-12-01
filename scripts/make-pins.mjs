@@ -14,6 +14,7 @@ mkdirSync(out, { recursive: true });
 
 // The photo-style picture for each suite, and its size.
 const PINS = {
+  manam: ['Manam-I-Arch', 600, 900],
   champagne: ['Champ-Flatlay', 1000, 1500], ivoire: ['Ivoire-Flatlay', 1000, 1500], kensington: ['Ken-Flatlay', 1000, 1500],
   ashcombe: ['Suite-Flatlay', 1000, 1500], belle: ['Paris-Nouveau', 540, 760], rose: ['Pin-BelleRose', 600, 900],
   opera: ['C3-Opera', 600, 900], signature: ['C3-Signature', 600, 900], roseantique: ['C3-RoseAntique', 600, 900], sage: ['C3-Sage', 600, 900]

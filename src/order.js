@@ -67,9 +67,53 @@
   fillCountries();
 
   // Live preview.
+  // Customer photo (MANAM): made smaller in the browser, then shown in the preview.
+  let photoData = '';
+  const photoField = document.querySelector('[data-photo-field]');
+  const photoInput = $('photoInput');
+  const photoPos = $('photoPos');
+  const hasPhoto = () => Boolean(C[suiteSel.value] && C[suiteSel.value].photo);
+  function shrink(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const max = 1800, k = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        resolve(c.toDataURL('image/jpeg', 0.86));
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('This photo could not be opened. Please try a JPG or PNG.')); };
+      img.src = url;
+    });
+  }
+  photoInput.addEventListener('change', async () => {
+    const file = photoInput.files && photoInput.files[0];
+    if (!file) return;
+    const label = document.querySelector('[data-photo-label]');
+    try {
+      label.textContent = 'Adding your photo…';
+      photoData = await shrink(file);
+      label.textContent = '✓ ' + file.name + ' · choose another';
+      document.querySelector('[data-photo-pos]').hidden = false;
+      photoField.classList.remove('invalid');
+      previewPiece = 'invitation';
+      drawPreview();
+    } catch (ex) {
+      photoData = '';
+      label.textContent = ex.message;
+    }
+  });
+  photoPos.addEventListener('input', () => drawPreview());
+
   function drawPreview() {
     const suite = suiteSel.value;
     const answers = Object.fromEntries(new FormData(form).entries());
+    if (photoField) photoField.hidden = !hasPhoto();
+    answers.photo = hasPhoto() ? photoData : '';
+    answers.photoPos = `center ${photoPos.value}%`;
     const available = new Set([...lives].filter((l) => l.dataset.suite === suite).map((l) => l.dataset.piece));
     if (!available.has(previewPiece)) previewPiece = 'invitation';
     previewTabs.forEach((t) => {
@@ -110,15 +154,15 @@
       const printOnly = !P.hasDigital(input.value);
       if (digital && printOnly) { if (!input.disabled) input.dataset.was = input.checked ? '1' : ''; input.checked = false; input.disabled = true; l.classList.add('unavailable'); }
       else if (input.disabled) { input.disabled = false; input.checked = input.dataset.was === '1'; l.classList.remove('unavailable'); }
-      const p = digital ? P.digital(input.value) : prices[input.value] || 0;
+      const p = digital ? P.digital(input.value, suiteSel.value) : prices[input.value] || 0;
       l.querySelector('.check-price').textContent = digital && printOnly ? 'print only' : p ? P.money(p) : '';
     });
     $('sumName').textContent = s.name;
     $('sumColour').textContent = s.colours[colourSel.value] + (digital ? ' · digital files' : '');
     const picked = chosenPieces();
     if (digital) {
-      const dt = P.digitalTotal(picked);
-      const lines = picked.map((id) => [s.pieces[id], P.money(P.digital(id))]);
+      const dt = P.digitalTotal(picked, suiteSel.value);
+      const lines = picked.map((id) => [s.pieces[id], P.money(P.digital(id, suiteSel.value))]);
       if (P.sale) lines.push([P.sale.label, `−${P.sale.percentOff}%`]);
       if (dt.setOff) lines.push([`Set of ${picked.length} designs`, `−${dt.setOff}%`]);
       const total = dt.total;
@@ -189,6 +233,13 @@
     e.preventDefault();
     const err = $('formError');
     const first = check();
+    if (!first && hasPhoto() && chosenPieces().includes('invitation') && !photoData) {
+      photoField.classList.add('invalid');
+      err.textContent = 'Please add your photo. It goes in the arch of your MANAM invitation.';
+      err.hidden = false;
+      photoField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
     if (first) {
       err.textContent = 'Please fill in the highlighted fields.';
       err.hidden = false;
@@ -198,10 +249,12 @@
     err.hidden = true;
     const { qty, total } = summary();
     const data = Object.fromEntries(new FormData(form).entries());
-    delete data.suite; delete data.colour; delete data.qty; delete data.piece;
+    delete data.suite; delete data.colour; delete data.qty; delete data.piece; delete data.photoPos;
     const order = {
       ...data,
       format: isDigital() ? 'digital' : 'print',
+      photo: hasPhoto() ? photoData : undefined,
+      photoPos: hasPhoto() ? `center ${photoPos.value}%` : undefined,
       suiteId: suiteSel.value,
       colourId: colourSel.value,
       pieceIds: chosenPieces(),

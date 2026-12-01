@@ -2,7 +2,7 @@
 // Protected by the password in .env (ADMIN_PASSWORD). Shows every order, the customer's wording,
 // the shipping address, the files, and lets you mark orders as printing / shipped.
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
-import { join, basename } from 'node:path';
+import { join, basename, dirname } from 'node:path';
 import { timingSafeEqual } from 'node:crypto';
 import { deliverOrder } from './deliver.mjs';
 import { openDb, listOrders, getOrder, saveOrder, backupDb } from './db.mjs';
@@ -112,6 +112,7 @@ function detailPage(o, files, mailOn, message) {
     ${row('Date', o.weddingDate)}${row('Time', o.weddingTime)}${row('Ceremony', o.ceremony)}${row('Reception', o.reception)}
     ${row('Initials', o.initials)}${row('R.S.V.P. by', o.rsvpBy)}${row('Language', o.language)}${row('Details card', o.details)}${row('Notes', o.notes)}
   </dl>
+  ${o.photoFile ? `<h2>Their photo</h2><a href="/admin/photo/${esc(o.id)}" target="_blank" rel="noopener"><img src="/admin/photo/${esc(o.id)}" alt="Customer photo" style="max-width:260px;max-height:340px;border:1px solid var(--line)"></a>` : ''}
   <h2>Files</h2>
   ${files.length ? `<ul class="files">${files.map((f) => `<li><a href="/admin/files/${esc(o.id)}/${encodeURIComponent(f)}" target="_blank" rel="noopener">${esc(f)}</a></li>`).join('')}</ul>` : '<p class="note">No files yet. They are made automatically when the order is paid.</p>'}
   <form method="post" action="/admin/order/${esc(o.id)}/files" style="margin-top:12px"><button class="line" type="submit">${files.length ? 'Make the files again' : 'Make the files now'}${o.format === 'digital' && mailOn ? ' and email them' : ''}</button></form>
@@ -171,6 +172,14 @@ export function handleAdmin(req, res, { env, root }) {
     return true;
   }
 
+  if (parts[1] === 'photo' && parts[2]) {
+    const o = getOrder(safeId(parts[2]));
+    const file = o && o.photoFile ? join(ordersDir, basename(dirname(o.photoFile)), basename(o.photoFile)) : '';
+    if (!file || !existsSync(file)) { send(404, layout('Not found', '<h1>No photo</h1>')); return true; }
+    res.writeHead(200, { 'Content-Type': file.endsWith('.png') ? 'image/png' : file.endsWith('.webp') ? 'image/webp' : 'image/jpeg', 'Cache-Control': 'no-store' });
+    res.end(readFileSync(file));
+    return true;
+  }
   if (parts[1] === 'files' && parts[2] && parts[3]) {
     const file = join(ordersDir, 'files', safeId(parts[2]), basename(decodeURIComponent(parts[3])));
     if (!existsSync(file)) { send(404, layout('Not found', '<h1>File not found</h1>')); return true; }

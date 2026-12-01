@@ -8,6 +8,7 @@ import { liveTemplate, loadCatalog } from '../build.mjs';
 // Where the card sits inside designs that are photographed scenes (x, y, width, height).
 // Everything else is printed edge to edge.
 const CARD_AREA = {
+  'Manam-I-Arch': [98, 108, 404, 644],
   'Paris-Nouveau': [40, 50, 460, 660],
   'Pin-BelleRose': [78, 88, 444, 664],
   'C3-Opera': [70, 110, 400, 600],
@@ -39,6 +40,11 @@ const slug = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w]+/g
 
 // Renders the chosen pieces of an order. `formats` can include 'pdf' and 'png'.
 export async function renderOrder(root, order, outDir, formats = ['pdf', 'png']) {
+  if (order.photoFile) {
+    const file = join(root, 'orders', order.photoFile);
+    const ext = order.photoFile.split('.').pop();
+    order = { ...order, photo: `data:image/${ext === 'jpg' ? 'jpeg' : ext};base64,` + readFileSync(file).toString('base64') };
+  }
   const W = loadCatalog();
   const suite = W.DESIGNS[order.suiteId];
   if (!suite) throw new Error('Unknown suite ' + order.suiteId);

@@ -68,7 +68,7 @@
     designLinks.forEach((a) => { a.href = href; });
   }
 
-  const priceOf = (id) => (format === 'digital' ? P.digital(id) : prices[id] || 0);
+  const priceOf = (id) => (format === 'digital' ? P.digital(id, suite) : prices[id] || 0);
 
   function update() {
     const digital = format === 'digital';
@@ -92,7 +92,7 @@
 
     // Headline price.
     if (digital) {
-      const inv = P.digital('invitation');
+      const inv = P.digital('invitation', suite);
       fromEl.textContent = inv ? `Digital files from ${P.money(P.afterSale(inv))}` : 'Digital files: [YOUR PRICE]';
     } else {
       const full = P.fullSuite(suite);
@@ -112,7 +112,7 @@
       return;
     }
     if (digital) {
-      const dt = P.digitalTotal(picked());
+      const dt = P.digitalTotal(picked(), suite);
       totalEl.innerHTML = dt.total < dt.regular - 0.005 ? `<s class="was">${P.money(dt.regular)}</s> ${P.money(dt.total)}` : P.money(dt.total);
       const set = P.digitalSet;
       const lines = [`<p class="per">${chosen.length} design${chosen.length > 1 ? 's' : ''}, yours to print as many times as you like.${dt.setOff ? ` <b>Set discount −${dt.setOff}%</b>` : ''}</p>`];

@@ -22,12 +22,32 @@ if (existsSync(join(root, '.env'))) {
     if (m) env[m[1]] = m[2].replace(/^["']|["']$/g, '');
   }
 }
-function readBody(req, done) {
+function readBody(req, done, limit = 200000) {
   let body = '';
-  req.on('data', (c) => { body += c; if (body.length > 200000) req.destroy(); });
+  req.on('data', (c) => { body += c; if (body.length > limit) req.destroy(); });
   req.on('end', () => done(body));
 }
 openDb(root); // orders live in data/shop.db
+
+// MANAM photos: checked, then saved in orders/photos/ (private, never on GitHub).
+function takePhoto(order) {
+  const raw = order.photo;
+  delete order.photo;
+  const needs = order.suiteId === 'manam' && (order.pieceIds || []).includes('invitation');
+  if (!raw) { if (needs) throw new Error('Please add your photo'); return null; }
+  const m = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(String(raw));
+  if (!m) throw new Error('The photo must be a JPG, PNG or WebP image');
+  const bytes = Buffer.from(m[2], 'base64');
+  if (bytes.length > 6 * 1024 * 1024) throw new Error('The photo is too large');
+  return { ext: m[1] === 'jpeg' ? 'jpg' : m[1], bytes };
+}
+function savePhoto(id, photo) {
+  const dir = join(ordersDir, 'photos');
+  mkdirSync(dir, { recursive: true });
+  const name = `${id}.${photo.ext}`;
+  writeFileSync(join(dir, name), photo.bytes);
+  return `photos/${name}`;
+}
 const port = Number(process.env.PORT) || 4321;
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
 const clients = new Set();
@@ -66,8 +86,10 @@ createServer((req, res) => {
       try {
         const order = JSON.parse(body);
         const price = priceOrder(join(root, 'src'), order);
+        const photo = takePhoto(order);
         const id = 'LM-' + new Date().toISOString().slice(2, 10).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
         const record = { id, status: payseraConfigured(env) ? 'awaiting payment' : 'received (payments not set up)', ...order, quantity: price.quantity, amountToPay: price.total, shippingCost: price.shippingCost || 0, currency: price.currency };
+        if (photo) record.photoFile = savePhoto(id, photo);
         saveOrder(record);
         console.log(`New order: ${id} · ${order.suite} · ${price.currency} ${price.total} · ${order.fullName} <${order.email}>`);
         const out = { ok: true, id };
@@ -87,7 +109,7 @@ createServer((req, res) => {
         res.writeHead(400, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ ok: false, error: err.message }));
       }
-    });
+    }, 9000000);
     return;
   }
   if (url === '/api/paysera-callback') {

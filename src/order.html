@@ -41,6 +41,12 @@
 <div class="field"><label for="suite">Suite</label><select id="suite" name="suite"></select></div>
 <div class="field"><label for="colour">Colourway</label><select id="colour" name="colour"></select></div>
 </div>
+<div class="field photo-field" data-photo-field hidden>
+<label for="photoInput">Your photo <b aria-hidden="true">*</b></label>
+<label class="photo-drop" for="photoInput"><span data-photo-label>Choose a photo of the two of you</span><span class="hint">Upright (portrait) photos work best. JPG or PNG.</span></label>
+<input id="photoInput" type="file" accept="image/jpeg,image/png,image/webp,image/heic" class="visually-hidden">
+<div class="photo-pos" data-photo-pos hidden><label for="photoPos">Move the photo in the arch</label><input id="photoPos" type="range" min="0" max="100" value="35"></div>
+</div>
 <div class="field">
 <span class="field-label">Pieces</span>
 <div id="pieces" class="checks"></div>

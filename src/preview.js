@@ -175,6 +175,14 @@
     'Ivoire-Details': (w) => ({ ...(w.details || {}) }),
     'Ken-Details': (w) => ({ ...(w.details || {}) }),
     'Champ-RSVP': (w) => ({ rsvpLine: w.rsvpLine }),
+    'Manam-I-Arch': (w, f) => ({
+      headTop: w.fr ? 'NOUS NOUS MARIONS' : 'WE ARE GETTING MARRIED',
+      name1: w.name1, name2: w.name2, dateLine: w.fr ? w.dateLine : w.dateLineNoComma || w.dateLine,
+      yearTime: w.yearWords && (w.timeWords ? `${w.yearWords} · ${w.timeWords.toUpperCase()}` : w.yearWords),
+      venueLine: w.venue && (w.town ? `${w.venue} · ${w.town.charAt(0) + w.town.slice(1).toLowerCase()}` : w.venue),
+      initialsSpace: w.initialsSpace,
+      photo: f.photo || undefined, labelDisplay: f.photo ? 'none' : undefined, photoPos: f.photo ? f.photoPos : undefined
+    }),
     'Suite-Doily': (w) => ({
       ceremony: w.venue, ceremonyTime: w.timeWords,
       reception: w.reception, receptionTime: w.reception ? (w.fr ? 'à suivre' : 'to follow') : undefined
