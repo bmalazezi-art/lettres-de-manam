@@ -2,9 +2,13 @@
 
 window.SHOP = {
   // Your social accounts. Fill in your usernames (without @). Leave empty to hide a link.
+  // Where customers can write to you. Shown on every page.
+  contactEmail: 'lettresdemanam@gmail.com',
+
   social: {
-    instagram: '',
-    pinterest: '',
+    pinterest: 'lettresdemanam',
+    tiktok: 'lettresdemanam',
+    instagram: 'lettresdemanam',
     // Pinterest → Settings → Claim website gives you a code like "a1b2c3…". Paste it here.
     pinterestVerify: ''
   },
