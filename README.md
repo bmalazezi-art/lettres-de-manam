@@ -74,3 +74,13 @@ an order to "printing" or "shipped" (with a tracking number), and the customer i
 
 Printed orders cost €10 shipping per order, added at checkout. Delivery takes 3 to 7 working days.
 The countries are listed in `src/shop-config.js` under `shipping`. Add or remove countries there.
+
+## Database
+
+Orders are stored in a SQLite database: one file, `data/shop.db`. There's no database server to run or pay
+for. It holds customer details, so it is never uploaded to GitHub (see `.gitignore`).
+
+- **Export to Excel:** the "Export to Excel" button on the admin page.
+- **Back up:** the "Back up now" button on the admin page, or `npm run backup`. Copies go to `data/backups/`.
+  Keep a copy somewhere safe too (iCloud or a USB stick).
+- When the site goes online, it needs a host with a **permanent disk** for `data/`.

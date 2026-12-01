@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { join, basename } from 'node:path';
 import { timingSafeEqual } from 'node:crypto';
 import { deliverOrder } from './deliver.mjs';
+import { openDb, listOrders, getOrder, saveOrder, backupDb } from './db.mjs';
 import { sendMail, mailConfigured } from './mailer.mjs';
 
 const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -24,13 +25,6 @@ function authorised(req, env) {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-function loadOrders(ordersDir) {
-  if (!existsSync(ordersDir)) return [];
-  return readdirSync(ordersDir).filter((f) => f.endsWith('.json'))
-    .map((f) => { try { return JSON.parse(readFileSync(join(ordersDir, f), 'utf8')); } catch { return null; } })
-    .filter(Boolean)
-    .sort((a, b) => String(b.submittedAt || '').localeCompare(String(a.submittedAt || '')));
-}
 
 const tone = (s = '') => (/cancel|check|fail/i.test(s) ? 'bad' : /awaiting|pending|received/i.test(s) ? 'wait' : /shipped|delivered|completed/i.test(s) ? 'done' : 'todo');
 
@@ -87,6 +81,7 @@ function listPage(orders, filter) {
     <div class="card"><span>EARNED THIS MONTH</span><b>${money(sum(thisMonth))}</b></div>
     <div class="card"><span>EARNED IN TOTAL</span><b>${money(sum(paid))}</b></div>
   </div>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin:-6px 0 18px"><a href="/admin/export.csv" style="text-decoration:none"><button class="line" type="button">EXPORT TO EXCEL</button></a><form method="post" action="/admin/backup" style="margin:0"><button class="line" type="submit">BACK UP NOW</button></form></div>
   <div class="filters">${f('', 'All')}${f('todo', 'To do')}${f('paid', 'Paid')}${f('unpaid', 'Not paid yet')}</div>
   ${shown.length ? `<div class="table"><table><thead><tr><th>ORDER</th><th>STATUS</th><th>CUSTOMER</th><th>SUITE</th><th>FORMAT</th><th>COUNTRY</th><th>TOTAL</th></tr></thead><tbody>${rows}</tbody></table></div>`
     : '<div class="empty">No orders here yet. New orders appear here as soon as a customer orders.</div>'}`);
@@ -134,6 +129,7 @@ export function handleAdmin(req, res, { env, root }) {
   const url = new URL(req.url, 'http://x');
   if (!url.pathname.startsWith('/admin')) return false;
   const ordersDir = join(root, 'orders');
+  openDb(root);
   const send = (code, html, headers = {}) => { res.writeHead(code, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', ...headers }); res.end(html); };
 
   if (!env.ADMIN_PASSWORD) {
@@ -151,7 +147,29 @@ export function handleAdmin(req, res, { env, root }) {
   }
 
   const parts = url.pathname.split('/').filter(Boolean); // ['admin', 'order', id, action]
-  if (parts.length === 1) { send(200, listPage(loadOrders(ordersDir), url.searchParams.get('show') || '')); return true; }
+  if (parts.length === 1) {
+    const note = url.searchParams.get('msg');
+    send(200, listPage(listOrders(), url.searchParams.get('show') || '').replace('<h1>Orders</h1>', '<h1>Orders</h1>' + (note ? `<p class="note">${esc(note)}</p>` : '')));
+    return true;
+  }
+  if (parts[1] === 'export.csv') {
+    // Opens in Excel / Numbers / Google Sheets. Semicolons + BOM so Excel in Europe reads it correctly.
+    const cols = [['Order', 'id'], ['Date', 'submittedAt'], ['Status', 'status'], ['Format', 'format'], ['Suite', 'suite'], ['Colourway', 'colourway'],
+      ['Pieces', (o) => (o.pieces || []).join(', ')], ['Quantity', 'quantity'], ['Total', 'amountToPay'], ['Shipping', 'shippingCost'], ['Currency', 'currency'],
+      ['Customer', 'fullName'], ['Email', 'email'], ['Phone', 'phone'], ['Address', 'address'], ['Country', 'country'], ['Tracking', 'tracking'],
+      ['Partner 1', 'name1'], ['Partner 2', 'name2'], ['Wedding date', 'weddingDate'], ['Ceremony', 'ceremony'], ['Reception', 'reception'], ['Needed by', 'needBy'], ['Notes', 'notes']];
+    const cell = (v) => { const s = String(v ?? '').replace(/\r?\n/g, ' / '); return /[";]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    const lines = [cols.map((c) => c[0]).join(';')].concat(listOrders().map((o) => cols.map(([, k]) => cell(typeof k === 'function' ? k(o) : o[k])).join(';')));
+    res.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="lettres-de-manam-orders-${new Date().toISOString().slice(0, 10)}.csv"`, 'Cache-Control': 'no-store' });
+    res.end('\ufeff' + lines.join('\r\n'));
+    return true;
+  }
+  if (parts[1] === 'backup' && req.method === 'POST') {
+    const file = backupDb();
+    res.writeHead(303, { Location: '/admin?msg=' + encodeURIComponent('Backup saved: data/backups/' + file.split('/').pop()) });
+    res.end();
+    return true;
+  }
 
   if (parts[1] === 'files' && parts[2] && parts[3]) {
     const file = join(ordersDir, 'files', safeId(parts[2]), basename(decodeURIComponent(parts[3])));
@@ -164,9 +182,8 @@ export function handleAdmin(req, res, { env, root }) {
 
   if (parts[1] === 'order' && parts[2]) {
     const id = safeId(parts[2]);
-    const file = join(ordersDir, id + '.json');
-    if (!existsSync(file)) { send(404, layout('Not found', '<h1>Order not found</h1><p><a href="/admin">Back to all orders</a></p>')); return true; }
-    const order = JSON.parse(readFileSync(file, 'utf8'));
+    const order = getOrder(id);
+    if (!order) { send(404, layout('Not found', '<h1>Order not found</h1><p><a href="/admin">Back to all orders</a></p>')); return true; }
     const filesDir = join(ordersDir, 'files', id);
     const fileList = () => (existsSync(filesDir) ? readdirSync(filesDir).filter((f) => !f.endsWith('.json')) : []);
     const back = (msg) => { res.writeHead(303, { Location: `/admin/order/${id}?msg=${encodeURIComponent(msg)}` }); res.end(); };
@@ -182,7 +199,7 @@ export function handleAdmin(req, res, { env, root }) {
         order.status = status;
         if (tracking) order.tracking = tracking;
         if (status === 'shipped' && !order.shippedAt) order.shippedAt = new Date().toISOString();
-        writeFileSync(file, JSON.stringify(order, null, 2));
+        saveOrder(order);
         let msg = 'Saved.';
         if (changed && f.get('notify') && ['printing', 'shipped', 'cancelled'].includes(status)) {
           const lines = {

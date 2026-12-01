@@ -1,16 +1,16 @@
 // After payment: makes the files for an order and emails them.
 // Digital orders: the customer receives their PDFs and phone images.
 // Printed orders: you receive the print-ready PDFs, ready to send to your printer.
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { openDb, getOrder, saveOrder } from './db.mjs';
 import { join, basename } from 'node:path';
 import { renderOrder } from './render.mjs';
 import { sendMail, mailConfigured } from './mailer.mjs';
 
 export async function deliverOrder(root, env, orderId) {
-  const file = join(root, 'orders', String(orderId).replace(/[^\w-]/g, '') + '.json');
-  if (!existsSync(file)) throw new Error('Order not found: ' + orderId);
-  const order = JSON.parse(readFileSync(file, 'utf8'));
-  const save = () => writeFileSync(file, JSON.stringify(order, null, 2));
+  openDb(root);
+  const order = getOrder(String(orderId).replace(/[^\w-]/g, ''));
+  if (!order) throw new Error('Order not found: ' + orderId);
+  const save = () => saveOrder(order);
   const outDir = join(root, 'orders', 'files', order.id);
   const digital = order.format === 'digital';
 

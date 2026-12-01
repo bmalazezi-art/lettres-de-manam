@@ -8,6 +8,7 @@ import { priceOrder } from './server/pricing.mjs';
 import { payseraConfigured, paymentUrl, readCallback } from './server/paysera.mjs';
 import { deliverOrder } from './server/deliver.mjs';
 import { handleAdmin } from './server/admin.mjs';
+import { openDb, saveOrder, getOrder } from './server/db.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const distDir = join(root, 'dist');
@@ -26,10 +27,7 @@ function readBody(req, done) {
   req.on('data', (c) => { body += c; if (body.length > 200000) req.destroy(); });
   req.on('end', () => done(body));
 }
-function saveOrder(record) {
-  mkdirSync(ordersDir, { recursive: true });
-  writeFileSync(join(ordersDir, record.id + '.json'), JSON.stringify(record, null, 2));
-}
+openDb(root); // orders live in data/shop.db
 const port = Number(process.env.PORT) || 4321;
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
 const clients = new Set();
@@ -97,9 +95,8 @@ createServer((req, res) => {
     const handle = (params) => {
       const info = payseraConfigured(env) ? readCallback(env, params) : null;
       if (!info) { res.writeHead(400); res.end('Bad signature'); return; }
-      const file = join(ordersDir, String(info.orderid).replace(/[^\w-]/g, '') + '.json');
-      if (existsSync(file)) {
-        const record = JSON.parse(readFileSync(file, 'utf8'));
+      const record = getOrder(String(info.orderid).replace(/[^\w-]/g, ''));
+      if (record) {
         const paidCents = Number(info.payamount || info.amount);
         const dueCents = Math.round(record.amountToPay * 100);
         if (info.status === '1' && paidCents >= dueCents && (info.paycurrency || info.currency) === record.currency) {
@@ -113,7 +110,7 @@ createServer((req, res) => {
           console.error(`Payment for ${record.id} does not match the order. Check it in Paysera.`);
         }
         record.paysera = { status: info.status, amount: info.payamount || info.amount, currency: info.paycurrency || info.currency, test: info.test, requestid: info.requestid };
-        writeFileSync(file, JSON.stringify(record, null, 2));
+        saveOrder(record);
         if (record.status.startsWith('paid') && !record.deliveredAt) {
           // Make the files and email them, without making Paysera wait.
           deliverOrder(root, env, record.id)

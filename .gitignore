@@ -12,3 +12,9 @@ social-kit/tiktok/frames/
 *.webm
 *.avi
 *.mkv
+
+# Database (customer orders) stays private
+data/
+*.db
+*.db-wal
+*.db-shm
