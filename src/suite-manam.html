@@ -8,6 +8,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&amp;family=EB+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Italiana&amp;family=Monsieur+La+Doulaise&amp;family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&amp;display=swap">
 <link rel="stylesheet" href="styles.css">
 <style>.stage { background: radial-gradient(ellipse 80% 60% at 50% 40%, #7B2A37 0%, #4A1520 60%, #240910 100%); }
+.stage { transition: background 0.4s ease; }
+.stage:has(> [data-colour="espresso"]:not([hidden])) { background: radial-gradient(ellipse 80% 60% at 50% 40%, #6E4C3D 0%, #3E2A22 60%, #1C120E 100%); }
+.stage:has(> [data-colour="navy"]:not([hidden])) { background: radial-gradient(ellipse 80% 60% at 50% 40%, #3A4C72 0%, #1F2A44 60%, #0D1322 100%); }
 .photo-note { display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; border: 1px solid var(--bordeaux); background: #FBF6F0; }
 .photo-note b { font-family: var(--display); font-weight: 500; font-size: 22px; display: block; line-height: 1.2; }</style>
 </head>
@@ -30,9 +33,9 @@
 <section class="wrap product">
 <div class="gallery">
 <div class="stage">
-<div data-view="suite" data-colour="bordeaux"><div class="art-zoom"><art name="Manam-I-Arch" scale="0.74" props='{"paper": "#F2E7DA", "ink": "#5A1E29"}'></art></div></div>
-<div data-view="suite" data-colour="espresso" hidden><div class="art-zoom"><art name="Manam-I-Arch" scale="0.74" props='{"paper": "#F2E7DA", "ink": "#3E2A22"}'></art></div></div>
-<div data-view="suite" data-colour="navy" hidden><div class="art-zoom"><art name="Manam-I-Arch" scale="0.74" props='{"paper": "#F2E7DA", "ink": "#1F2A44"}'></art></div></div>
+<div data-view="suite" data-colour="bordeaux"><div class="art-zoom"><art name="Manam-I-Arch" scale="0.74" props='{"paper": "#F2E7DA", "ink": "#5A1E29", "bg1": "#7B2A37", "bg2": "#4A1520", "bg3": "#240910", "seal": "#6A2633"}'></art></div></div>
+<div data-view="suite" data-colour="espresso" hidden><div class="art-zoom"><art name="Manam-I-Arch" scale="0.74" props='{"paper": "#F2E7DA", "ink": "#3E2A22", "bg1": "#6E4C3D", "bg2": "#3E2A22", "bg3": "#1C120E", "seal": "#5C3B2E"}'></art></div></div>
+<div data-view="suite" data-colour="navy" hidden><div class="art-zoom"><art name="Manam-I-Arch" scale="0.74" props='{"paper": "#F2E7DA", "ink": "#1F2A44", "bg1": "#3A4C72", "bg2": "#1F2A44", "bg3": "#0D1322", "seal": "#2C3D62"}'></art></div></div>
 <div data-view="vellum" data-colour="bordeaux" hidden><div class="art-zoom" style="filter:drop-shadow(0 12px 18px rgba(40,10,10,0.35))"><art name="Champ-Vellum" scale="1.05" props='{"ink": "#5A1E29"}'></art></div></div>
 <div data-view="vellum" data-colour="espresso" hidden><div class="art-zoom" style="filter:drop-shadow(0 12px 18px rgba(40,10,10,0.35))"><art name="Champ-Vellum" scale="1.05" props='{"ink": "#3E2A22"}'></art></div></div>
 <div data-view="vellum" data-colour="navy" hidden><div class="art-zoom" style="filter:drop-shadow(0 12px 18px rgba(40,10,10,0.35))"><art name="Champ-Vellum" scale="1.05" props='{"ink": "#1F2A44"}'></art></div></div>

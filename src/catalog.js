@@ -73,7 +73,7 @@ window.CATALOG = {
 // Used by the live preview and by the PDF maker, so customers get exactly what they approved.
 window.DESIGNS = {
   manam: { doilyPaper: '#FBF6EF', photo: true, pieces: { invitation: 'Manam-I-Arch', vellum: 'Champ-Vellum', details: 'Suite-Details', doily: 'Suite-Doily' },
-    colours: { bordeaux: { paper: '#F2E7DA', ink: '#5A1E29', card: '#5A1E29' }, espresso: { paper: '#F2E7DA', ink: '#3E2A22', card: '#3E2A22' }, navy: { paper: '#F2E7DA', ink: '#1F2A44', card: '#1F2A44' } } },
+    colours: { bordeaux: { paper: '#F2E7DA', ink: '#5A1E29', card: '#5A1E29', bg1: '#7B2A37', bg2: '#4A1520', bg3: '#240910', seal: '#6A2633' }, espresso: { paper: '#F2E7DA', ink: '#3E2A22', card: '#3E2A22', bg1: '#6E4C3D', bg2: '#3E2A22', bg3: '#1C120E', seal: '#5C3B2E' }, navy: { paper: '#F2E7DA', ink: '#1F2A44', card: '#1F2A44', bg1: '#3A4C72', bg2: '#1F2A44', bg3: '#0D1322', seal: '#2C3D62' } } },
   champagne: { doilyPaper: '#F4EBDF', pieces: { invitation: 'Champ-Invitation', vellum: 'Champ-Vellum', rsvp: 'Champ-RSVP', doily: 'Suite-Doily' },
     colours: { bordeaux: { paper: '#EEE2D3', ink: '#5A1E29', card: '#5A1E29' }, taupe: { paper: '#F4EFE6', ink: '#4E443B', card: '#8C7356' }, olive: { paper: '#EEE2D3', ink: '#3E4A2E', card: '#4A5236' } } },
   ivoire: { doilyPaper: '#FBFAF6', pieces: { invitation: 'Ivoire-Invitation', details: 'Ivoire-Details', doily: 'Suite-Doily' },

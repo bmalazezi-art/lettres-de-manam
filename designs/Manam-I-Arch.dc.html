@@ -13,7 +13,7 @@
 body{margin:0}
 </style>
 </helmet>
-<div style="width: 600px; height: 900px; position: relative; overflow: hidden; background: radial-gradient(ellipse 80% 55% at 50% 42%, #7B2A37 0%, #4A1520 55%, #240910 100%); font-family: 'Libre Caslon Text', Georgia, serif; color: {{ink}}">
+<div style="width: 600px; height: 900px; position: relative; overflow: hidden; background: radial-gradient(ellipse 80% 55% at 50% 42%, {{bg1}} 0%, {{bg2}} 55%, {{bg3}} 100%); font-family: 'Libre Caslon Text', Georgia, serif; color: {{ink}}">
 <svg width="600" height="900" viewBox="0 0 600 900" aria-hidden="true" style="position: absolute; inset: 0">
 <defs>
 <filter id="dkM1" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="3" seed="21" result="n"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="10" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap><feDropShadow dx="0" dy="16" stdDeviation="16" flood-color="#12040A" flood-opacity="0.55"></feDropShadow></filter>
@@ -62,7 +62,7 @@ body{margin:0}
 </g>
 <path d="M132 534 L132 300 C132 202 207 142 300 142 C393 142 468 202 468 300 L468 534" fill="none" stroke="#F1EAE0" stroke-width="6.5" stroke-dasharray="0 10.5" stroke-linecap="round" filter="url(#plM1)"></path>
 <rect class="decor" x="90" y="700" width="420" height="64" fill="url(#lcM1)" style="filter: drop-shadow(0 1.5px 1.5px rgba(60,20,20,0.3))"></rect>
-<g class="decor" transform="translate(470 742)"><g filter="url(#wsM1)"><circle r="40" fill="#6A2633"></circle><circle r="40" fill="url(#wgM1)"></circle></g><circle r="26" fill="none" stroke="#1A0508" stroke-opacity="0.35" stroke-width="2.5"></circle><text y="11" text-anchor="middle" font-family="'Monsieur La Doulaise', cursive" font-size="30" fill="#1A0508" fill-opacity="0.45">{{initialsSpace}}</text></g>
+<g class="decor" transform="translate(470 742)"><g filter="url(#wsM1)"><circle r="40" fill="{{seal}}"></circle><circle r="40" fill="url(#wgM1)"></circle></g><circle r="26" fill="none" stroke="#1A0508" stroke-opacity="0.35" stroke-width="2.5"></circle><text y="11" text-anchor="middle" font-family="'Monsieur La Doulaise', cursive" font-size="30" fill="#1A0508" fill-opacity="0.45">{{initialsSpace}}</text></g>
 </svg>
 <div style="position: absolute; left: 90px; top: 548px; width: 420px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center">
 <p style="margin: 0; font-family: 'Monsieur La Doulaise', 'Pinyon Script', cursive; font-size: 32px; line-height: 1.1">{{dateLine}}</p>
@@ -72,10 +72,10 @@ body{margin:0}
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"photo":{"editor":"text","default":"data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"},"photoPos":{"editor":"text","default":"center 35%"},"labelDisplay":{"editor":"text","default":"block"},"headTop":{"editor":"text","default":"NOUS NOUS MARIONS"},"name1":{"editor":"text","default":"Élise"},"name2":{"editor":"text","default":"Henri"},"dateLine":{"editor":"text","default":"Samedi, le quatorze août"},"yearTime":{"editor":"text","default":"DEUX MILLE VINGT-SEPT · DIX-SEPT HEURES"},"venueLine":{"editor":"text","default":"Château de Valmont · Paris"},"initialsSpace":{"editor":"text","default":"E H"},"paper":{"editor":"color","default":"#F2E7DA","options":["#F2E7DA","#F7F2EA","#EEE2D3"]},"ink":{"editor":"color","default":"#5A1E29","options":["#5A1E29","#3E2A22","#1F2A44"]},"$preview":{"width":600,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"photo":{"editor":"text","default":"data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"},"photoPos":{"editor":"text","default":"center 35%"},"labelDisplay":{"editor":"text","default":"block"},"headTop":{"editor":"text","default":"NOUS NOUS MARIONS"},"name1":{"editor":"text","default":"Élise"},"name2":{"editor":"text","default":"Henri"},"dateLine":{"editor":"text","default":"Samedi, le quatorze août"},"yearTime":{"editor":"text","default":"DEUX MILLE VINGT-SEPT · DIX-SEPT HEURES"},"venueLine":{"editor":"text","default":"Château de Valmont · Paris"},"initialsSpace":{"editor":"text","default":"E H"},"paper":{"editor":"color","default":"#F2E7DA","options":["#F2E7DA","#F7F2EA","#EEE2D3"]},"ink":{"editor":"color","default":"#5A1E29","options":["#5A1E29","#3E2A22","#1F2A44"]},"bg1":{"editor":"color","default":"#7B2A37"},"bg2":{"editor":"color","default":"#4A1520"},"bg3":{"editor":"color","default":"#240910"},"seal":{"editor":"color","default":"#6A2633"},"$preview":{"width":600,"height":900}}'>
 class Component extends DCLogic {
 renderVals() {
-return { paper: this.props.paper ?? '#F2E7DA', ink: this.props.ink ?? '#5A1E29' };
+return { paper: this.props.paper ?? '#F2E7DA', ink: this.props.ink ?? '#5A1E29', bg1: this.props.bg1 ?? '#7B2A37', bg2: this.props.bg2 ?? '#4A1520', bg3: this.props.bg3 ?? '#240910', seal: this.props.seal ?? '#6A2633' };
 }
 }
 </script>
