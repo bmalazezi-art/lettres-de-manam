@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Belle Époque Rose · Lettres de Manam</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&amp;family=EB+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Italiana&amp;family=Monsieur+La+Doulaise&amp;family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&amp;family=EB+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Italiana&amp;family=Monsieur+La+Doulaise&amp;family=Pinyon+Script&amp;family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&amp;display=swap">
 <link rel="stylesheet" href="styles.css">
 <style>.stage { background: linear-gradient(115deg, #EED7D6 0%, #F8EAE8 18%, #E6C9C8 36%, #F5E3E1 54%, #E8CDCB 72%, #FAEDEB 88%, #E3C5C3 100%); }</style>
 </head>
@@ -37,11 +37,15 @@
 <div data-view="doily" data-colour="rose" hidden><div class="art-zoom" style="filter:drop-shadow(0 12px 18px rgba(60,30,30,0.28))"><art name="Suite-Doily" scale="1.2" props='{"paper":"#FBF3EF","ink":"#8E5563"}'></art></div></div>
 <div data-view="doily" data-colour="bordeaux" hidden><div class="art-zoom" style="filter:drop-shadow(0 12px 18px rgba(60,30,30,0.28))"><art name="Suite-Doily" scale="1.2" props='{"paper":"#FBF3EF","ink":"#5A1E29"}'></art></div></div>
 <div data-view="doily" data-colour="champagne" hidden><div class="art-zoom" style="filter:drop-shadow(0 12px 18px rgba(60,30,30,0.28))"><art name="Suite-Doily" scale="1.2" props='{"paper":"#FBF3EF","ink":"#6E5A3C"}'></art></div></div>
+<div data-view="welcome" data-colour="rose" hidden><div class="art-zoom" style="filter:drop-shadow(0 14px 22px rgba(50,40,30,0.3))"><art name="Welcome-Champagne" scale="0.86" props='{"ink":"#8E5563","script":"#C27382","bow":"#EBB4BE","bowLight":"#F7E1E5","bowDark":"#BC9098","card":"#B9848C"}'></art></div></div>
+<div data-view="welcome" data-colour="bordeaux" hidden><div class="art-zoom" style="filter:drop-shadow(0 14px 22px rgba(50,40,30,0.3))"><art name="Welcome-Champagne" scale="0.86" props='{"ink":"#5A1E29","script":"#6A2633","bow":"#EBB4BE","bowLight":"#F7E1E5","bowDark":"#BC9098","card":"#5A1E29"}'></art></div></div>
+<div data-view="welcome" data-colour="champagne" hidden><div class="art-zoom" style="filter:drop-shadow(0 14px 22px rgba(50,40,30,0.3))"><art name="Welcome-Champagne" scale="0.86" props='{"ink":"#6E5A3C","script":"#8C7356","bow":"#E9DCC4","bowLight":"#F6F0E6","bowDark":"#BAB09D","card":"#8C7356"}'></art></div></div>
 </div>
 <div class="tabs" role="tablist" aria-label="Suite pieces">
 <button type="button" role="tab" data-tab="suite" aria-selected="true">THE SUITE</button>
 <button type="button" role="tab" data-tab="details" aria-selected="false">DETAILS CARD</button>
 <button type="button" role="tab" data-tab="doily" aria-selected="false">DOILY CARD</button>
+<button type="button" role="tab" data-tab="welcome" aria-selected="false">WELCOME CARD</button>
 </div>
 </div>
 
@@ -69,6 +73,7 @@
 <label class="piece" for="p-details"><input id="p-details" type="checkbox" data-piece="details" checked><span class="what"><span>Details card</span><i>Wavy edge, in the colourway</i></span><span class="cost" data-price-for="details">[price] each</span></label>
 <label class="piece" for="p-doily"><input id="p-doily" type="checkbox" data-piece="doily" checked><span class="what"><span>Locations doily</span><i>Round, lace-cut, ceremony &amp; reception</i></span><span class="cost" data-price-for="doily">[price] each</span></label>
 <label class="piece" for="p-pearls"><input id="p-pearls" type="checkbox" data-piece="pearls" checked><span class="what"><span>Pearl strand detail</span><i>Real pearl-bead strand tied around the suite</i></span><span class="cost" data-price-for="pearls">[price] each</span></label>
+<label class="piece" for="p-welcome"><input id="p-welcome" type="checkbox" data-piece="welcome"><span class="what"><span>Welcome card</span><i>One on every chair, with your names · priced per guest</i></span><span class="cost" data-price-for="welcome">[price] each</span></label>
 </fieldset>
 
 <div class="order-row">

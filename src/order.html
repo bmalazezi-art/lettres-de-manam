@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Your order · Lettres de Manam</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&amp;family=EB+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Italiana&amp;family=Monsieur+La+Doulaise&amp;family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&amp;family=EB+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Italiana&amp;family=Monsieur+La+Doulaise&amp;family=Pinyon+Script&amp;family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&amp;display=swap">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -55,6 +55,11 @@
 <label for="qty">Number of invitations</label>
 <input id="qty" name="qty" type="number" step="5" inputmode="numeric">
 <span class="hint">Minimum <span data-min-qty>25</span>. Order a few spare for keepsakes and late additions.</span>
+</div>
+<div class="field" data-guests-field hidden>
+<label for="guests">Number of guests (welcome cards)</label>
+<input id="guests" name="guests" type="number" step="10" min="10" inputmode="numeric">
+<span class="hint">One welcome card for every chair at your ceremony or dinner.</span>
 </div>
 </fieldset>
 
@@ -115,6 +120,7 @@
 <button type="button" role="tab" data-preview-tab="rsvp" aria-selected="false">R.S.V.P.</button>
 <button type="button" role="tab" data-preview-tab="doily" aria-selected="false">LOCATIONS</button>
 <button type="button" role="tab" data-preview-tab="vellum" aria-selected="false">VELLUM</button>
+<button type="button" role="tab" data-preview-tab="welcome" aria-selected="false">WELCOME</button>
 </div>
 <button type="button" class="zoom-btn" id="zoomBtn">VIEW LARGER</button>
 </div>

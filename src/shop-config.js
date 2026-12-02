@@ -21,26 +21,30 @@ window.SHOP = {
   orderEndpoint: '/api/order',
 
 
+  // Welcome cards (welcome) are priced per card and ordered per guest, one for every chair.
   // Prices per piece, per guest. These are suggested starting prices: check them against
   // what your printer charges you (aim for about 3× your cost per piece).
   prices: {
-    manam:      { invitation: 8.90, vellum: 3.50, details: 2.40, doily: 2.40, seal: 1.90 },
-    opera: { invitation: 6.20, details: 2.40, doily: 2.40, seal: 1.90 },
-    signature: { invitation: 5.50, details: 2.20, doily: 2.40, seal: 1.90 },
-    roseantique: { invitation: 4.90, details: 2.20, doily: 2.40, pearls: 1.60, seal: 1.90 },
-    sage: { invitation: 5.40, details: 2.20, doily: 2.40, pearls: 1.60 },
-    champagne:  { invitation: 4.90, vellum: 1.60, rsvp: 1.90, doily: 2.40, seal: 1.90 },
-    ivoire:     { invitation: 4.90, details: 2.20, doily: 2.40, seal: 1.90 },
-    kensington: { invitation: 5.90, details: 2.90, doily: 2.40, seal: 1.90 },   // gold foil costs more
-    ashcombe:   { invitation: 4.50, details: 2.20, doily: 2.40, seal: 1.90 },
-    rose:       { invitation: 5.20, details: 2.20, doily: 2.40, pearls: 1.60 },
-    belle:      { invitation: 4.50, details: 2.20, doily: 2.40, seal: 1.90 }
+    jardin:     { invitation: 5.40, details: 2.20, doily: 2.40, welcome: 1.40 },
+    foret:      { invitation: 5.90, details: 2.20, doily: 2.40, seal: 1.90, welcome: 1.40 },
+    lys:        { invitation: 5.60, details: 2.20, doily: 2.40, pearls: 1.60, welcome: 1.40 },
+    manam:      { invitation: 8.90, vellum: 3.50, details: 2.40, doily: 2.40, seal: 1.90, welcome: 1.40 },
+    opera: { invitation: 6.20, details: 2.40, doily: 2.40, seal: 1.90, welcome: 1.40 },
+    signature: { invitation: 5.50, details: 2.20, doily: 2.40, seal: 1.90, welcome: 1.40 },
+    roseantique: { invitation: 4.90, details: 2.20, doily: 2.40, pearls: 1.60, seal: 1.90, welcome: 1.40 },
+    sage: { invitation: 5.40, details: 2.20, doily: 2.40, pearls: 1.60, welcome: 1.40 },
+    champagne:  { invitation: 4.90, vellum: 1.60, rsvp: 1.90, doily: 2.40, seal: 1.90, welcome: 1.40 },
+    ivoire:     { invitation: 4.90, details: 2.20, doily: 2.40, seal: 1.90, welcome: 1.40 },
+    kensington: { invitation: 5.90, details: 2.90, doily: 2.40, seal: 1.90, welcome: 1.40 },   // gold foil costs more
+    ashcombe:   { invitation: 4.50, details: 2.20, doily: 2.40, seal: 1.90, welcome: 1.40 },
+    rose:       { invitation: 5.20, details: 2.20, doily: 2.40, pearls: 1.60, welcome: 1.40 },
+    belle:      { invitation: 4.50, details: 2.20, doily: 2.40, seal: 1.90, welcome: 1.40 }
   },
 
   // Digital files: the customer gets a print-ready PDF and a phone version (for WhatsApp, email,
   // Instagram) and prints it themselves. One price per design, however many guests.
   // Pieces not listed here (wax seals, ribbons, pearls) only exist in print.
-  digitalPrices: { invitation: 15, details: 7, rsvp: 7, doily: 7, vellum: 5 },
+  digitalPrices: { invitation: 15, details: 7, rsvp: 7, doily: 7, vellum: 5, welcome: 7 },
   // Buying several digital designs together: this % off when at least `from` designs are chosen.
   // Suites whose digital files cost more than the standard prices above.
   digitalOverrides: { manam: { invitation: 29, vellum: 9 } },

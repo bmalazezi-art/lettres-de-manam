@@ -99,6 +99,20 @@
     return out;
   }
 
+  // Botanical invitations and welcome cards share their wording.
+  const fae = (w) => ({
+    headTop: w.fr ? 'NOUS NOUS MARIONS' : 'WE ARE GETTING MARRIED',
+    name1: w.name1, name2: w.name2, dateLine: w.fr ? w.dateLine : w.dateLineNoComma || w.dateLine,
+    yearTime: w.yearWords && (w.timeWords ? `${w.yearWords} · ${w.timeWords.toUpperCase()}` : w.yearWords),
+    venueLine: w.venue && (w.town ? `${w.venue} · ${w.town.charAt(0) + w.town.slice(1).toLowerCase()}` : w.venue)
+  });
+  const welcome = (w, size) => ({
+    name1: w.name1, name2: w.name2, dateLine: w.dateNum, initials: w.initialsSpace,
+    bigWord: w.fr ? 'Bienvenue' : undefined, bigSize: w.fr ? '76' : String(size),
+    toLine: w.fr ? 'AU MARIAGE DE' : undefined,
+    welcomeLine: w.fr ? 'Nous sommes si heureux de vous avoir à nos côtés' : undefined
+  });
+
   // Which words go where, for each design.
   const MAP = {
     'Champ-Invitation': (w) => ({
@@ -171,6 +185,11 @@
       yearTime: w.yearWords && (w.timeWords ? `${w.yearWords} · ${w.timeWords.toUpperCase()}` : w.yearWords),
       venue: w.venue, town: w.town
     }),
+    'Fae-JardinDesFees': (w) => fae(w),
+    'Fae-ForetEnchantee': (w) => fae(w),
+    'Fae-LysLavande': (w) => fae(w),
+    'Welcome-Botanical': (w) => welcome(w, 96),
+    'Welcome-Champagne': (w) => welcome(w, 76),
     'Suite-Details': (w) => ({ ...(w.details || {}) }),
     'Ivoire-Details': (w) => ({ ...(w.details || {}) }),
     'Ken-Details': (w) => ({ ...(w.details || {}) }),

@@ -17,7 +17,7 @@ const PINS = {
   manam: ['Manam-I-Arch', 600, 900],
   champagne: ['Champ-Flatlay', 1000, 1500], ivoire: ['Ivoire-Flatlay', 1000, 1500], kensington: ['Ken-Flatlay', 1000, 1500],
   ashcombe: ['Suite-Flatlay', 1000, 1500], belle: ['Paris-Nouveau', 540, 760], rose: ['Pin-BelleRose', 600, 900],
-  opera: ['C3-Opera', 600, 900], signature: ['C3-Signature', 600, 900], roseantique: ['C3-RoseAntique', 600, 900], sage: ['C3-Sage', 600, 900]
+  opera: ['C3-Opera', 600, 900], signature: ['C3-Signature', 600, 900], roseantique: ['C3-RoseAntique', 600, 900], sage: ['C3-Sage', 600, 900], jardin: ['Fae-JardinDesFees', 600, 900], foret: ['Fae-ForetEnchantee', 600, 900], lys: ['Fae-LysLavande', 600, 900]
 };
 const FONTS = 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Italiana&family=Monsieur+La+Doulaise&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Parisienne&family=Pinyon+Script&family=Bodoni+Moda:ital,wght@0,400;0,500;1,400&display=swap';
 

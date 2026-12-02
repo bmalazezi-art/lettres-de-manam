@@ -59,6 +59,7 @@ export async function deliverOrder(root, env, orderId) {
         `Suite: ${order.suite} · ${order.colourway}`,
         `Pieces: ${(order.pieces || []).join(', ')}`,
         `Quantity: ${order.quantity}`,
+        ...(order.guests ? [`Welcome cards: ${order.guests} (one per guest)`] : []),
         `Needed by: ${order.needBy || 'not given'}`,
         '',
         `Ship to: ${order.fullName}`,

@@ -96,7 +96,7 @@ function detailPage(o, files, mailOn, message) {
   <div class="grid2">
     <div><h2>Order</h2><dl>
       ${row('Suite', o.suite)}${row('Colourway', o.colourway)}${row('Format', o.format === 'digital' ? 'Digital files' : 'Printed & posted')}
-      ${row('Pieces', (o.pieces || []).join(', '))}${o.format !== 'digital' ? row('Quantity', String(o.quantity)) : ''}
+      ${row('Pieces', (o.pieces || []).join(', '))}${o.format !== 'digital' ? row('Quantity', String(o.quantity)) : ''}${o.guests ? row('Welcome cards', o.guests + ' (one per guest)') : ''}
       ${row('Total paid', money(o.amountToPay, o.currency))}${o.shippingCost ? row('Of which shipping', money(o.shippingCost, o.currency)) : ''}
       ${row('Ordered', when(o.submittedAt))}${row('Paid', o.paidAt ? when(o.paidAt) : '')}${row('Needed by', o.needBy)}
       ${o.paysera ? row('Paysera', `status ${o.paysera.status}${o.paysera.test === '1' ? ' (TEST)' : ''}`) : ''}
@@ -156,7 +156,7 @@ export function handleAdmin(req, res, { env, root }) {
   if (parts[1] === 'export.csv') {
     // Opens in Excel / Numbers / Google Sheets. Semicolons + BOM so Excel in Europe reads it correctly.
     const cols = [['Order', 'id'], ['Date', 'submittedAt'], ['Status', 'status'], ['Format', 'format'], ['Suite', 'suite'], ['Colourway', 'colourway'],
-      ['Pieces', (o) => (o.pieces || []).join(', ')], ['Quantity', 'quantity'], ['Total', 'amountToPay'], ['Shipping', 'shippingCost'], ['Currency', 'currency'],
+      ['Pieces', (o) => (o.pieces || []).join(', ')], ['Quantity', 'quantity'], ['Welcome cards', (o) => o.guests || ''], ['Total', 'amountToPay'], ['Shipping', 'shippingCost'], ['Currency', 'currency'],
       ['Customer', 'fullName'], ['Email', 'email'], ['Phone', 'phone'], ['Address', 'address'], ['Country', 'country'], ['Tracking', 'tracking'],
       ['Partner 1', 'name1'], ['Partner 2', 'name2'], ['Wedding date', 'weddingDate'], ['Ceremony', 'ceremony'], ['Reception', 'reception'], ['Needed by', 'needBy'], ['Notes', 'notes']];
     const cell = (v) => { const s = String(v ?? '').replace(/\r?\n/g, ' / '); return /[";]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };

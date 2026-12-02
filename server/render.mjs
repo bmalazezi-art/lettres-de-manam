@@ -8,6 +8,9 @@ import { liveTemplate, loadCatalog, renderDesign } from '../build.mjs';
 // Where the card sits inside designs that are photographed scenes (x, y, width, height).
 // Everything else is printed edge to edge.
 const CARD_AREA = {
+  'Fae-JardinDesFees': [60, 100, 480, 700],
+  'Fae-ForetEnchantee': [60, 100, 480, 700],
+  'Fae-LysLavande': [60, 100, 480, 700],
   'Manam-I-Arch': [98, 108, 404, 644],
   'Paris-Nouveau': [40, 50, 460, 660],
   'Pin-BelleRose': [78, 88, 444, 664],
@@ -17,7 +20,7 @@ const CARD_AREA = {
   'C3-Sage': [124, 128, 352, 600]
 };
 // Printed width of each piece, in inches. Height follows the design's proportions.
-const PRINT_WIDTH_IN = { invitation: 5, details: 4.25, rsvp: 4.25, doily: 3.75, vellum: 5 };
+const PRINT_WIDTH_IN = { invitation: 5, details: 4.25, rsvp: 4.25, doily: 3.75, vellum: 5, welcome: 5 };
 const PHONE_WIDTH_PX = 1080;
 
 const FONTS = 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Italiana&family=Monsieur+La+Doulaise&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Parisienne&family=Pinyon+Script&family=Bodoni+Moda:ital,wght@0,400;0,500;1,400&display=swap';
@@ -100,7 +103,7 @@ export async function renderOrder(root, order, outDir, formats = ['pdf', 'png'])
         await document.fonts.ready;
       }, order, props);
       const [x, y, w, h] = CARD_AREA[design] || [0, 0, width, height];
-      const label = (W.CATALOG[order.suiteId].pieces[piece] || piece).replace(/&/g, 'and');
+      const label = (W.CATALOG[order.suiteId].pieces[piece] || piece).replace(/\s*\(.*?\)/g, '').replace(/&/g, 'and');
       const base = `${slug(W.CATALOG[order.suiteId].name)}-${slug(label)}`;
 
       if (formats.includes('pdf')) {

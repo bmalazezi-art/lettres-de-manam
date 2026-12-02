@@ -88,7 +88,7 @@ createServer((req, res) => {
         const price = priceOrder(join(root, 'src'), order);
         const photo = takePhoto(order);
         const id = 'LM-' + new Date().toISOString().slice(2, 10).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
-        const record = { id, status: payseraConfigured(env) ? 'awaiting payment' : 'received (payments not set up)', ...order, quantity: price.quantity, amountToPay: price.total, shippingCost: price.shippingCost || 0, currency: price.currency };
+        const record = { id, status: payseraConfigured(env) ? 'awaiting payment' : 'received (payments not set up)', ...order, quantity: price.quantity, guests: price.guests, amountToPay: price.total, shippingCost: price.shippingCost || 0, currency: price.currency };
         if (photo) record.photoFile = savePhoto(id, photo);
         saveOrder(record);
         console.log(`New order: ${id} · ${order.suite} · ${price.currency} ${price.total} · ${order.fullName} <${order.email}>`);

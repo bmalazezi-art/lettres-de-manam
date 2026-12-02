@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Champagne &amp; Bordeaux · Lettres de Manam</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&amp;family=EB+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Monsieur+La+Doulaise&amp;family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&amp;family=EB+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Monsieur+La+Doulaise&amp;family=Pinyon+Script&amp;family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&amp;display=swap">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -46,6 +46,9 @@
 <div data-view="doily" data-colour="bordeaux" hidden><div class="art-zoom" style="filter:drop-shadow(0 12px 18px rgba(70,50,35,0.3))"><art name="Suite-Doily" scale="1.2" props='{"paper":"#F4EBDF","ink":"#5A1E29"}'></art></div></div>
 <div data-view="doily" data-colour="taupe" hidden><div class="art-zoom" style="filter:drop-shadow(0 12px 18px rgba(70,50,35,0.3))"><art name="Suite-Doily" scale="1.2" props='{"paper":"#F4EBDF","ink":"#4E443B"}'></art></div></div>
 <div data-view="doily" data-colour="olive" hidden><div class="art-zoom" style="filter:drop-shadow(0 12px 18px rgba(70,50,35,0.3))"><art name="Suite-Doily" scale="1.2" props='{"paper":"#F4EBDF","ink":"#3E4A2E"}'></art></div></div>
+<div data-view="welcome" data-colour="bordeaux" hidden><div class="art-zoom" style="filter:drop-shadow(0 14px 22px rgba(50,40,30,0.3))"><art name="Welcome-Champagne" scale="0.86" props='{"paper":"#EEE2D3","ink":"#5A1E29","card":"#5A1E29"}'></art></div></div>
+<div data-view="welcome" data-colour="taupe" hidden><div class="art-zoom" style="filter:drop-shadow(0 14px 22px rgba(50,40,30,0.3))"><art name="Welcome-Champagne" scale="0.86" props='{"paper":"#F4EFE6","ink":"#4E443B","card":"#8C7356"}'></art></div></div>
+<div data-view="welcome" data-colour="olive" hidden><div class="art-zoom" style="filter:drop-shadow(0 14px 22px rgba(50,40,30,0.3))"><art name="Welcome-Champagne" scale="0.86" props='{"paper":"#EEE2D3","ink":"#3E4A2E","card":"#4A5236"}'></art></div></div>
 </div>
 <div class="tabs" role="tablist" aria-label="Suite pieces">
 <button type="button" role="tab" data-tab="suite" aria-selected="true">THE SUITE</button>
@@ -53,6 +56,7 @@
 <button type="button" role="tab" data-tab="vellum" aria-selected="false">VELLUM</button>
 <button type="button" role="tab" data-tab="rsvp" aria-selected="false">R.S.V.P.</button>
 <button type="button" role="tab" data-tab="doily" aria-selected="false">DOILY CARD</button>
+<button type="button" role="tab" data-tab="welcome" aria-selected="false">WELCOME CARD</button>
 </div>
 </div>
 
@@ -81,6 +85,7 @@
 <label class="piece" for="p-rsvp"><input id="p-rsvp" type="checkbox" data-piece="rsvp" checked><span class="what"><span>R.S.V.P. card</span><i>Deckle edge, in the colourway</i></span><span class="cost" data-price-for="rsvp">[price] each</span></label>
 <label class="piece" for="p-doily"><input id="p-doily" type="checkbox" data-piece="doily" checked><span class="what"><span>Locations doily</span><i>Round, lace-cut, ceremony &amp; reception</i></span><span class="cost" data-price-for="doily">[price] each</span></label>
 <label class="piece" for="p-seal"><input id="p-seal" type="checkbox" data-piece="seal" checked><span class="what"><span>Wax seal &amp; velvet ribbon</span><i>Seal with your initials</i></span><span class="cost" data-price-for="seal">[price] each</span></label>
+<label class="piece" for="p-welcome"><input id="p-welcome" type="checkbox" data-piece="welcome"><span class="what"><span>Welcome card</span><i>One on every chair, with your names · priced per guest</i></span><span class="cost" data-price-for="welcome">[price] each</span></label>
 </fieldset>
 
 <div class="order-row">

@@ -35,7 +35,7 @@
     piecesBox.innerHTML = '';
     Object.entries(s.pieces).forEach(([id, name]) => {
       const locked = false;
-      const on = !keepPieces || keepPieces.includes(id);
+      const on = keepPieces ? keepPieces.includes(id) : !P.perGuest(id);
       const label = document.createElement('label');
       label.className = 'check';
       label.innerHTML = `<input type="checkbox" name="piece" value="${id}" ${on ? 'checked' : ''} ${locked ? 'disabled' : ''}> <span>${name}</span><span class="check-price"></span>`;
@@ -48,6 +48,10 @@
   qtyInput.min = minQty;
   qtyInput.value = Math.max(minQty, parseInt(q.get('qty'), 10) || minQty);
   document.querySelectorAll('[data-min-qty]').forEach((el) => { el.textContent = minQty; });
+  const guestsInput = $('guests');
+  const guestsField = document.querySelector('[data-guests-field]');
+  guestsInput.value = Math.max(10, parseInt(q.get('guests'), 10) || parseInt(qtyInput.value, 10) * 2);
+  const guestCount = () => Math.max(10, Math.min(3000, parseInt(guestsInput.value, 10) || 10));
   // Country list: where we ship, plus any country for digital files.
   const countrySel = $('country');
   function fillCountries() {
@@ -169,23 +173,31 @@
       $('sumLines').innerHTML = lines.map(([a, b]) => `<li><span>${a}</span><span>${b}</span></li>`).join('');
       $('sumTotal').textContent = picked.length ? P.money(total) : '—';
       $('sumNote').textContent = 'You receive a print-ready PDF and a phone version of each design by email. Print as many as you like.';
+      guestsField.hidden = true;
       return { qty: 1, total };
     }
-    const regular = picked.reduce((sum, id) => sum + (prices[id] || 0), 0);
-    const tier = P.tierFor(qty);
+    // Suite pieces are per invitation; welcome cards are per guest.
+    const suiteIds = picked.filter((id) => !P.perGuest(id));
+    const welcomeIds = picked.filter((id) => P.perGuest(id));
+    guestsField.hidden = !welcomeIds.length;
+    const guests = guestCount();
+    const regular = suiteIds.reduce((sum, id) => sum + (prices[id] || 0), 0);
+    const welcomeEach = P.afterSale(welcomeIds.reduce((sum, id) => sum + (prices[id] || 0), 0));
+    const tier = suiteIds.length ? P.tierFor(qty) : null;
     const each = P.afterSale(regular) * (1 - (tier ? tier.percentOff : 0) / 100);
-    const lines = picked.map((id) => [s.pieces[id], P.money(prices[id] || 0)]);
-    lines.push([`${qty} suites × ${P.money(each)}`, '']);
+    const lines = suiteIds.map((id) => [s.pieces[id], P.money(prices[id] || 0)]);
+    if (suiteIds.length) lines.push([`${qty} suites × ${P.money(each)}`, P.money(each * qty)]);
+    if (welcomeIds.length) lines.push([`Welcome cards · ${guests} guests × ${P.money(welcomeEach)}`, P.money(welcomeEach * guests)]);
     if (P.sale) lines.push([P.sale.label, `−${P.sale.percentOff}%`]);
     if (tier) lines.push([`Volume saving (${tier.from}+)`, `−${tier.percentOff}%`]);
     const ship = Number(P.shipping.price) || 0;
     lines.push([`Shipping · ${P.shipping.deliveryDays || '3 to 7'} working days`, ship ? P.money(ship) : 'free']);
-    const total = each * qty + (regular ? ship : 0);
+    const total = (suiteIds.length ? each * qty : 0) + welcomeEach * guests + (regular || welcomeEach ? ship : 0);
     const next = P.nextTier(qty);
     $('sumLines').innerHTML = lines.map(([a, b]) => `<li><span>${a}</span><span>${b}</span></li>`).join('');
     $('sumTotal').textContent = total ? P.money(total) : '[YOUR PRICE]';
     $('sumNote').textContent = (next ? `Add ${next.from - qty} more invitations to save ${next.percentOff}%.` : 'You have the best volume price.');
-    return { qty, total };
+    return { qty, total, guests: welcomeIds.length ? guests : 0 };
   }
 
   const refresh = () => { summary(); drawPreview(); };
@@ -198,6 +210,7 @@
   });
   form.querySelectorAll('input[name="format"]').forEach((r) => r.addEventListener('change', summary));
   qtyInput.addEventListener('change', () => { qtyInput.value = Math.max(minQty, parseInt(qtyInput.value, 10) || minQty); summary(); });
+  guestsInput.addEventListener('change', () => { guestsInput.value = guestCount(); summary(); });
   let t;
   form.addEventListener('input', () => { clearTimeout(t); t = setTimeout(drawPreview, 120); });
   refresh();
@@ -247,9 +260,9 @@
       return;
     }
     err.hidden = true;
-    const { qty, total } = summary();
+    const { qty, total, guests } = summary();
     const data = Object.fromEntries(new FormData(form).entries());
-    delete data.suite; delete data.colour; delete data.qty; delete data.piece; delete data.photoPos;
+    delete data.suite; delete data.colour; delete data.qty; delete data.piece; delete data.photoPos; delete data.guests;
     const order = {
       ...data,
       format: isDigital() ? 'digital' : 'print',
@@ -262,6 +275,7 @@
       colourway: C[suiteSel.value].colours[colourSel.value],
       pieces: chosenPieces().map((id) => C[suiteSel.value].pieces[id]),
       quantity: qty,
+      guests: guests || undefined,
       estimatedTotal: total ? P.money(total) : null,
       approvedPreview: true,
       submittedAt: new Date().toISOString()

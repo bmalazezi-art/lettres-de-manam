@@ -10,7 +10,8 @@
     "pins": "node scripts/make-pins.mjs",
     "social": "node scripts/make-social.mjs",
     "tiktok": "node scripts/make-tiktok.mjs",
-    "backup": "node scripts/backup.mjs"
+    "backup": "node scripts/backup.mjs",
+    "tiktok:fae": "node scripts/make-fae-tiktok.mjs"
   },
   "dependencies": {
     "nodemailer": "^6.9.16",

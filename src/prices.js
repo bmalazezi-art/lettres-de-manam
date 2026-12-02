@@ -23,8 +23,10 @@
     digitalSet: shop.digitalSet || null,
     shipping: shop.shipping || { price: 0, countries: [] },
     shipsTo: (country) => ((shop.shipping && shop.shipping.countries) || []).includes(country),
+    // Pieces counted per guest (one welcome card on every chair) instead of per invitation.
+    perGuest: (piece) => piece === 'welcome',
     fullSuite(suite) {
-      const p = Object.values(this.pieces(suite));
+      const p = Object.entries(this.pieces(suite)).filter(([id]) => id !== 'welcome').map(([, x]) => x);
       return p.length && p.every((x) => x > 0) ? p.reduce((s, x) => s + x, 0) : 0;
     },
     afterSale: (n) => (sale ? n * (1 - sale.percentOff / 100) : n),

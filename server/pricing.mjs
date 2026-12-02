@@ -14,7 +14,7 @@ export function loadShop(srcDir) {
 }
 
 // Returns { amountCents, currency, total } or throws if the order doesn't make sense.
-export function priceOrder(srcDir, { suiteId, pieceIds, quantity, format, country }) {
+export function priceOrder(srcDir, { suiteId, pieceIds, quantity, guests, format, country }) {
   const { shop, catalog, prices: P } = loadShop(srcDir);
   const suite = catalog[suiteId];
   if (!suite) throw new Error('Unknown suite');
@@ -29,14 +29,20 @@ export function priceOrder(srcDir, { suiteId, pieceIds, quantity, format, countr
   const qty = Math.max(P.minQty, Math.floor(Number(quantity) || 0));
   if (qty > 2000) throw new Error('Quantity too large for an online order');
   const list = P.pieces(suiteId);
-  const regular = [...pieces].reduce((s, id) => s + (list[id] || 0), 0);
-  if (!regular) throw new Error('This suite has no prices yet');
-  const tier = P.tierFor(qty);
+  // Suite pieces are per invitation (with volume savings); welcome cards are per guest.
+  const suiteIds = [...pieces].filter((id) => !P.perGuest(id));
+  const welcomeIds = [...pieces].filter((id) => P.perGuest(id));
+  for (const id of pieces) if (!(list[id] > 0)) throw new Error(suite.pieces[id] + ' has no price yet');
+  const regular = suiteIds.reduce((s, id) => s + list[id], 0);
+  const tier = suiteIds.length ? P.tierFor(qty) : null;
   const each = P.afterSale(regular) * (1 - (tier ? tier.percentOff : 0) / 100);
+  const guestCount = welcomeIds.length ? Math.floor(Number(guests) || 0) : 0;
+  if (welcomeIds.length && (guestCount < 10 || guestCount > 3000)) throw new Error('Welcome cards: please give between 10 and 3000 guests');
+  const welcomeEach = P.afterSale(welcomeIds.reduce((s, id) => s + list[id], 0));
   if (!P.shipsTo(country)) throw new Error('We do not ship to ' + (country || 'that country') + ' yet');
   const shippingCost = Number(P.shipping.price) || 0;
-  const total = Math.round((each * qty + shippingCost) * 100) / 100;
-  return { amountCents: Math.round(total * 100), currency: currencyCode(shop.currency), total, quantity: qty, pieces: [...pieces], shippingCost };
+  const total = Math.round(((suiteIds.length ? each * qty : 0) + welcomeEach * guestCount + shippingCost) * 100) / 100;
+  return { amountCents: Math.round(total * 100), currency: currencyCode(shop.currency), total, quantity: suiteIds.length ? qty : 0, guests: guestCount || undefined, pieces: [...pieces], shippingCost };
 }
 
 const currencyCode = (symbol) => ({ '€': 'EUR', '£': 'GBP', '$': 'USD', CHF: 'CHF' }[symbol] || 'EUR');

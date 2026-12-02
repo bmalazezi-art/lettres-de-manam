@@ -11,6 +11,8 @@
   let view = 'suite';
   let colour = page.dataset.defaultColour;
   let qty = minQty;
+  let guests = minQty * 2;
+  let guestsTouched = false;
   let format = 'print';
 
   const stage = page.querySelectorAll('[data-view]');
@@ -37,10 +39,23 @@
     </div>`;
   fieldset.before(formatBox);
 
+  // Welcome cards are counted per guest: one on every chair.
+  const guestRow = document.createElement('div');
+  guestRow.className = 'order-row guest-row';
+  guestRow.hidden = true;
+  guestRow.innerHTML = `<div style="display:flex;flex-direction:column;gap:6px">
+<label for="guestsInput" class="label-caps">WELCOME CARDS · ONE PER GUEST</label>
+<div class="stepper"><button type="button" aria-label="Fewer guests" data-guests="dec">−</button><input id="guestsInput" type="number" step="10" min="10" value="${guests}"><button type="button" aria-label="More guests" data-guests="inc">+</button></div>
+<span style="font-size:14px;color:var(--taupe);font-style:italic">How many chairs at your ceremony or dinner</span></div>
+<div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right"><span style="font-size:14px;letter-spacing:0.2em;color:var(--taupe)">WELCOME CARDS</span><span class="total" data-guest-total></span></div>`;
+  orderRow.after(guestRow);
+  const guestsInput = guestRow.querySelector('#guestsInput');
+  const guestTotalEl = guestRow.querySelector('[data-guest-total]');
+
   // Price notes and discounts under the quantity row.
   const panel = document.createElement('div');
   panel.className = 'savings';
-  orderRow.after(panel);
+  guestRow.after(panel);
   const digitalNote = document.createElement('p');
   digitalNote.className = 'hint digital-note';
   digitalNote.textContent = 'One price per design, however many guests. Wax seals, ribbons and pearls only come with printed suites.';
@@ -63,7 +78,7 @@
   const designLinks = document.querySelectorAll('a[data-design-link]');
   const picked = () => boxes.filter((b) => b.checked && !b.disabled).map((b) => b.dataset.piece);
   function updateLinks() {
-    const href = `order.html?suite=${suite}&colour=${colour}&format=${format}&qty=${qty}&pieces=${picked().join(',')}`;
+    const href = `order.html?suite=${suite}&colour=${colour}&format=${format}&qty=${qty}&guests=${guests}&pieces=${picked().join(',')}`;
     if (startBtn) startBtn.href = href;
     designLinks.forEach((a) => { a.href = href; });
   }
@@ -82,7 +97,10 @@
       const p = priceOf(b.dataset.piece);
       if (label) label.textContent = digital && printOnly ? 'print only' : p > 0 ? P.money(p) + (digital ? '' : ' each') : '[price] each';
     });
-    orderRow.querySelector('.stepper').closest('div').hidden = digital;
+    const welcomeOn = picked().some((id) => P.perGuest(id));
+    const suiteOn = picked().some((id) => !P.perGuest(id));
+    orderRow.querySelector('.stepper').closest('div').hidden = digital || !suiteOn;
+    guestRow.hidden = digital || !welcomeOn;
     digitalNote.hidden = !digital;
     updateLinks();
 
@@ -121,18 +139,30 @@
       return;
     }
 
+    // Suite pieces are per invitation (with volume savings); welcome cards are per guest.
+    const sumOf = (ids) => ids.reduce((s, id) => s + (prices[id] || 0), 0);
+    const suiteRegular = sumOf(picked().filter((id) => !P.perGuest(id)));
+    const welcomeRegular = sumOf(picked().filter((id) => P.perGuest(id)));
+    const welcomeEach = P.afterSale(welcomeRegular);
+    const welcomeTotal = welcomeEach * guests;
+    guestTotalEl.textContent = welcomeOn ? P.money(welcomeTotal) : '';
     const tier = P.tierFor(qty);
-    const each = P.afterSale(regular) * (1 - (tier ? tier.percentOff : 0) / 100);
-    const total = each * qty;
-    const saved = regular * qty - total;
-    totalEl.innerHTML = saved > 0.005 ? `<s class="was">${P.money(regular * qty)}</s> ${P.money(total)}` : P.money(total);
-    const lines = [`<p class="per">Plus ${P.money(Number(P.shipping.price) || 0)} shipping per order, added at checkout.</p>`, `<p class="per">${P.money(each)} per guest × ${qty}${saved > 0.005 ? ` · <b>you save ${P.money(saved)}</b>` : ''}</p>`];
+    const n = suiteOn ? qty : 0;
+    const each = P.afterSale(suiteRegular) * (1 - (tier ? tier.percentOff : 0) / 100);
+    const total = each * n + welcomeTotal;
+    const before = suiteRegular * n + welcomeRegular * guests * (welcomeOn ? 1 : 0);
+    const saved = before - total;
+    totalEl.innerHTML = saved > 0.005 ? `<s class="was">${P.money(before)}</s> ${P.money(total)}` : P.money(total);
+    const lines = [`<p class="per">Plus ${P.money(Number(P.shipping.price) || 0)} shipping per order, added at checkout.</p>`];
+    if (suiteOn) lines.push(`<p class="per">${P.money(each)} per invitation × ${qty}${saved > 0.005 ? ` · <b>you save ${P.money(saved)}</b>` : ''}</p>`);
+    if (welcomeOn) lines.push(`<p class="per">Welcome cards: ${P.money(welcomeEach)} each × ${guests} guests</p>`);
+    if (!suiteOn) { panel.innerHTML = lines.join(''); return; }
     const next = P.nextTier(qty);
-    if (next) lines.push(`<p class="nudge">Add ${next.from - qty} more and each drops to ${P.money(P.afterSale(regular) * (1 - next.percentOff / 100))} (−${next.percentOff}%).</p>`);
+    if (next) lines.push(`<p class="nudge">Add ${next.from - qty} more and each drops to ${P.money(P.afterSale(suiteRegular) * (1 - next.percentOff / 100))} (−${next.percentOff}%).</p>`);
     if (P.tiers.length) {
       lines.push('<ul class="tiers">' + P.tiers.map((t) => {
         const on = tier && tier.from === t.from;
-        return `<li class="${on ? 'on' : ''}"><span>${t.from}+</span><b>−${t.percentOff}%</b><span>${P.money(P.afterSale(regular) * (1 - t.percentOff / 100))}</span></li>`;
+        return `<li class="${on ? 'on' : ''}"><span>${t.from}+</span><b>−${t.percentOff}%</b><span>${P.money(P.afterSale(suiteRegular) * (1 - t.percentOff / 100))}</span></li>`;
       }).join('') + '</ul>');
     }
     panel.innerHTML = lines.join('');
@@ -142,7 +172,11 @@
   swatches.forEach((s) => s.addEventListener('click', () => { colour = s.dataset.colourPick; showStage(); updateLinks(); }));
   boxes.forEach((b) => b.addEventListener('change', update));
   formatBox.addEventListener('change', (e) => { format = e.target.value; update(); });
-  const setQty = (n) => { qty = Math.max(minQty, n); qtyInput.value = qty; update(); };
+  const setQty = (n) => { qty = Math.max(minQty, n); qtyInput.value = qty; if (!guestsTouched) { guests = qty * 2; guestsInput.value = guests; } update(); };
+  const setGuests = (n) => { guests = Math.max(10, Math.min(3000, n)); guestsInput.value = guests; guestsTouched = true; update(); };
+  guestRow.querySelector('[data-guests="dec"]').addEventListener('click', () => setGuests(guests - 10));
+  guestRow.querySelector('[data-guests="inc"]').addEventListener('click', () => setGuests(guests + 10));
+  guestsInput.addEventListener('change', () => { const n = parseInt(guestsInput.value, 10); setGuests(Number.isFinite(n) ? n : guests); });
   page.querySelector('[data-qty="dec"]').addEventListener('click', () => setQty(qty - 5));
   page.querySelector('[data-qty="inc"]').addEventListener('click', () => setQty(qty + 5));
   qtyInput.addEventListener('change', () => { const n = parseInt(qtyInput.value, 10); setQty(Number.isFinite(n) ? n : minQty); });
