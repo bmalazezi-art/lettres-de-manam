@@ -33,9 +33,9 @@
     colourSel.innerHTML = '';
     Object.entries(s.colours).forEach(([id, name]) => colourSel.add(new Option(name, id, false, id === keepColour)));
     piecesBox.innerHTML = '';
-    Object.entries(s.pieces).forEach(([id, name]) => {
+    Object.entries(s.pieces).forEach(([id, name], i) => {
       const locked = false;
-      const on = keepPieces ? keepPieces.includes(id) : !P.perGuest(id);
+      const on = keepPieces ? keepPieces.includes(id) : s.cards ? i === 0 : !P.perGuest(id);
       const label = document.createElement('label');
       label.className = 'check';
       label.innerHTML = `<input type="checkbox" name="piece" value="${id}" ${on ? 'checked' : ''} ${locked ? 'disabled' : ''}> <span>${name}</span><span class="check-price"></span>`;
@@ -119,7 +119,9 @@
     answers.photo = hasPhoto() ? photoData : '';
     answers.photoPos = `center ${photoPos.value}%`;
     const available = new Set([...lives].filter((l) => l.dataset.suite === suite).map((l) => l.dataset.piece));
-    if (!available.has(previewPiece)) previewPiece = 'invitation';
+    if (!available.has(previewPiece)) previewPiece = available.has('invitation') ? 'invitation' : chosenPieces().find((id) => available.has(id)) || [...available][0];
+    const qtyLabel = document.querySelector('label[for="qty"]');
+    if (qtyLabel) qtyLabel.textContent = C[suite].cards ? 'Number of cards' : 'Number of invitations';
     previewTabs.forEach((t) => {
       t.hidden = !available.has(t.dataset.previewTab);
       t.setAttribute('aria-selected', String(t.dataset.previewTab === previewPiece));
@@ -186,17 +188,18 @@
     const tier = suiteIds.length ? P.tierFor(qty) : null;
     const each = P.afterSale(regular) * (1 - (tier ? tier.percentOff : 0) / 100);
     const lines = suiteIds.map((id) => [s.pieces[id], P.money(prices[id] || 0)]);
-    if (suiteIds.length) lines.push([`${qty} suites × ${P.money(each)}`, P.money(each * qty)]);
+    if (suiteIds.length) lines.push([`${qty} ${s.cards ? 'cards' : 'suites'} × ${P.money(each)}`, P.money(each * qty)]);
     if (welcomeIds.length) lines.push([`Welcome cards · ${guests} guests × ${P.money(welcomeEach)}`, P.money(welcomeEach * guests)]);
     if (P.sale) lines.push([P.sale.label, `−${P.sale.percentOff}%`]);
     if (tier) lines.push([`Volume saving (${tier.from}+)`, `−${tier.percentOff}%`]);
-    const ship = Number(P.shipping.price) || 0;
-    lines.push([`Shipping · ${P.shipping.deliveryDays || '3 to 7'} working days`, ship ? P.money(ship) : 'free']);
+    const country = countrySel.value;
+    const ship = P.shippingFor(country);
+    lines.push([country ? `Shipping to ${country} · ${P.shipping.deliveryDays || '3 to 7'} working days` : `Shipping · ${P.shippingText()}`, ship ? P.money(ship) : 'free']);
     const total = (suiteIds.length ? each * qty : 0) + welcomeEach * guests + (regular || welcomeEach ? ship : 0);
     const next = P.nextTier(qty);
     $('sumLines').innerHTML = lines.map(([a, b]) => `<li><span>${a}</span><span>${b}</span></li>`).join('');
     $('sumTotal').textContent = total ? P.money(total) : '[YOUR PRICE]';
-    $('sumNote').textContent = (next ? `Add ${next.from - qty} more invitations to save ${next.percentOff}%.` : 'You have the best volume price.');
+    $('sumNote').textContent = (next ? `Add ${next.from - qty} more ${s.cards ? 'cards' : 'invitations'} to save ${next.percentOff}%.` : 'You have the best volume price.');
     return { qty, total, guests: welcomeIds.length ? guests : 0 };
   }
 
@@ -206,11 +209,14 @@
   piecesBox.addEventListener('change', (e) => {
     // Keep at least one piece chosen.
     if (!chosenPieces().length && e.target.type === 'checkbox') e.target.checked = true;
+    // Save the dates: show the design just chosen.
+    if (C[suiteSel.value].cards && e.target.checked) { previewPiece = e.target.value; drawPreview(); }
     summary();
   });
   form.querySelectorAll('input[name="format"]').forEach((r) => r.addEventListener('change', summary));
   qtyInput.addEventListener('change', () => { qtyInput.value = Math.max(minQty, parseInt(qtyInput.value, 10) || minQty); summary(); });
   guestsInput.addEventListener('change', () => { guestsInput.value = guestCount(); summary(); });
+  countrySel.addEventListener('change', summary);
   let t;
   form.addEventListener('input', () => { clearTimeout(t); t = setTimeout(drawPreview, 120); });
   refresh();

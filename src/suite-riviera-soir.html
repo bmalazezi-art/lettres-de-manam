@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Riviera Soir · Lettres de Manam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&amp;family=EB+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Italiana&amp;family=Monsieur+La+Doulaise&amp;family=Pinyon+Script&amp;family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+<style>.stage { background: radial-gradient(ellipse 70% 50% at 35% 25%, #EFE3D8 0%, #E0D2C6 60%, #CFC0B4 100%); }</style>
+</head>
+<body>
+<div class="announce">WEDDING STATIONERY INSPIRED BY PARIS &amp; LONDON</div>
+<header class="wrap site-header">
+<a href="index.html" class="logo"><b>LETTRES DE MANAM</b><small>PARIS · LONDON</small></a>
+<nav class="nav" aria-label="Main">
+<a href="index.html#collections">COLLECTIONS</a>
+<a href="index.html#how">HOW IT WORKS</a>
+<a href="index.html#bespoke">BESPOKE</a>
+<a href="index.html#about">ABOUT</a>
+<a href="order.html" class="btn btn-dark" data-design-link>DESIGN YOURS</a>
+</nav>
+</header>
+
+<main data-suite="riviera" data-default-colour="sunset">
+<nav class="wrap breadcrumb" aria-label="Breadcrumb"><a href="index.html#collections">COLLECTIONS</a> / RIVIERA SOIR</nav>
+
+<section class="wrap product">
+<div class="gallery">
+<div class="stage">
+<div data-view="suite" data-colour="sunset"><div class="art-zoom"><art name="Mer-RivieraSoir" scale="0.74" props='{"paper":"#F8F3EA","ink":"#24324F","card":"#24324F"}'></art></div></div>
+<div data-view="details" data-colour="sunset" hidden><div class="art-zoom" style="filter:drop-shadow(0 14px 20px rgba(60,40,30,0.3))"><art name="Suite-Details" scale="1.08" props='{"paper":"#F8F3EA","ink":"#24324F","card":"#24324F"}'></art></div></div>
+<div data-view="doily" data-colour="sunset" hidden><div class="art-zoom" style="filter:drop-shadow(0 12px 18px rgba(60,40,30,0.28))"><art name="Suite-Doily" scale="1.2" props='{"paper":"#F8F3EA","ink":"#24324F","card":"#24324F"}'></art></div></div>
+<div data-view="welcome" data-colour="sunset" hidden><div class="art-zoom" style="filter:drop-shadow(0 14px 22px rgba(50,40,30,0.3))"><art name="Welcome-Champagne" scale="0.86" props='{"paper":"#F8F3EA","ink":"#24324F","card":"#24324F"}'></art></div></div>
+</div>
+<div class="tabs" role="tablist" aria-label="Suite pieces">
+<button type="button" role="tab" data-tab="suite" aria-selected="true">THE SUITE</button>
+<button type="button" role="tab" data-tab="details" aria-selected="false">DETAILS CARD</button>
+<button type="button" role="tab" data-tab="doily" aria-selected="false">DOILY CARD</button>
+<button type="button" role="tab" data-tab="welcome" aria-selected="false">WELCOME CARD</button>
+</div>
+</div>
+
+<div class="info">
+<div style="display:flex;flex-direction:column;gap:6px">
+<p class="eyebrow">PALMS, SEA AT DUSK &amp; STRING LIGHTS</p>
+<h1>Riviera Soir</h1>
+<p style="margin:6px 0 0;font-size:20px" data-from>From [YOUR PRICE] per suite</p>
+</div>
+<p class="muted" style="margin:0">The whole card is a seaside terrace at sunset: two palms framing the sea, lights strung between them and a glowing railing along the water. For weddings by the sea, at golden hour.</p>
+
+<div style="display:flex;flex-direction:column;gap:12px">
+<p class="label-caps">COLOURWAY · <span style="color:var(--taupe)" data-colour-name>Sunset &amp; Navy</span></p>
+<div class="swatch-row">
+<button type="button" data-colour-pick="sunset" aria-label="Sunset &amp; Navy" aria-pressed="true"><span style="background:linear-gradient(135deg,#3F416A 0 50%,#F2B98A 50% 100%)"></span></button>
+</div>
+</div>
+
+<fieldset>
+<legend>CHOOSE YOUR PIECES</legend>
+<p class="hint" style="margin:-4px 0 8px">Take the whole suite, or only the pieces you need.</p>
+<label class="piece" for="p-invitation"><input id="p-invitation" type="checkbox" data-piece="invitation" checked><span class="what"><span>Invitation, sunset terrace</span><i>Full-colour sunset scene, gold hairline frame</i></span><span class="cost" data-price-for="invitation">[price] each</span></label>
+<label class="piece" for="p-details"><input id="p-details" type="checkbox" data-piece="details" checked><span class="what"><span>Details card</span><i>Wavy edge, in the colourway</i></span><span class="cost" data-price-for="details">[price] each</span></label>
+<label class="piece" for="p-doily"><input id="p-doily" type="checkbox" data-piece="doily" checked><span class="what"><span>Locations doily</span><i>Round, lace-cut, ceremony &amp; reception</i></span><span class="cost" data-price-for="doily">[price] each</span></label>
+<label class="piece" for="p-welcome"><input id="p-welcome" type="checkbox" data-piece="welcome"><span class="what"><span>Welcome card</span><i>One on every chair, with your names · priced per guest</i></span><span class="cost" data-price-for="welcome">[price] each</span></label>
+</fieldset>
+
+<div class="order-row">
+<div style="display:flex;flex-direction:column;gap:6px">
+<label for="qtyInput" class="label-caps">NUMBER OF INVITATIONS</label>
+<div class="stepper">
+<button type="button" aria-label="Fewer" data-qty="dec">−</button>
+<input id="qtyInput" type="number" step="5" value="25">
+<button type="button" aria-label="More" data-qty="inc">+</button>
+</div>
+<span style="font-size:14px;color:var(--taupe);font-style:italic">Minimum <span data-min-qty>25</span> invitations</span>
+</div>
+<div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right">
+<span style="font-size:14px;letter-spacing:0.2em;color:var(--taupe)">ESTIMATED TOTAL</span>
+<span class="total" data-total>Prices coming soon</span>
+</div>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:12px">
+<a href="#personalise" class="btn btn-dark" style="flex:1 1 220px">PERSONALISE &amp; PREVIEW</a>
+</div>
+<p style="margin:0;font-size:15px;color:#6E6158;font-style:italic">Type your names and see your invitation update live before you order.</p>
+</div>
+</section>
+
+<section class="wording" id="personalise">
+<div class="wrap split">
+<div style="flex:1 1 380px;min-width:0;display:flex;flex-direction:column;gap:16px">
+<p class="script" style="margin:0;font-size:52px;color:var(--bordeaux)">Your wording</p>
+<h2 style="margin:0;font-family:var(--display);font-weight:400;font-size:38px;line-height:1.1">What we need from you</h2>
+<p class="muted" style="margin:0">Send these with your order. Type them on the order page and watch your invitation update as you go. French, English or both on one card.</p>
+</div>
+<ul class="needs">
+<li><b>NAMES</b>Both of you, for the Parisian capitals</li>
+<li><b>DATE &amp; TIME</b>In French, English, or both</li>
+<li><b>VENUES</b>Ceremony and reception, for the doily card</li>
+<li><b>INITIALS</b>For the wax seal</li>
+<li><b>DETAILS</b>Dress code, accommodation and anything guests should know</li>
+<li><b>R.S.V.P. DATE</b>Usually six to eight weeks before the wedding</li>
+</ul>
+</div>
+</section>
+
+<section class="wrap" id="questions" style="padding-block:90px;display:flex;flex-direction:column;gap:34px">
+<h2 style="margin:0;text-align:center;font-family:var(--display);font-weight:400;font-size:42px">Questions</h2>
+<div class="faq">
+<details><summary>How long does it take?</summary><p>We print and finish your invitations on the same day your order comes in, then ship them. Delivery takes 3 to 7 working days.</p></details>
+<details><summary>Can I see it before I order?</summary><p>Yes. When you personalise, your invitation appears with your own names, date and venues as you type. What you approve on screen is exactly what we print.</p></details>
+<details><summary>Can the wording be in French?</summary><p>Yes. We can set it in French, English, or both on one card.</p></details>
+<details><summary>Where do you ship, and how long does it take?</summary><p>We ship printed orders to 27 countries across Europe, the Balkans, North America, the Middle East and beyond, for €10 per order within Europe and €25 per order to the rest of the world. Delivery takes 3 to 7 working days, depending on the destination. <a href="shipping.html">See all countries</a>.</p></details>
+</div>
+</section>
+</main>
+
+<footer style="border-top:1px solid #DCCFBD">
+<div class="wrap site-footer" id="contact">
+<div class="col"><span style="font-family:var(--display);font-size:24px;letter-spacing:0.3em">LETTRES DE MANAM</span><span class="muted">Wedding stationery inspired by Paris &amp; London</span></div>
+<div class="col"><span class="label">CONTACT</span><span data-email><a href="mailto:lettresdemanam@gmail.com">lettresdemanam@gmail.com</a></span><span data-social></span></div>
+</div>
+</footer>
+<script src="shop-config.js"></script>
+<script src="social.js"></script>
+<script src="prices.js"></script>
+<script src="suite.js"></script>
+</body>
+</html>

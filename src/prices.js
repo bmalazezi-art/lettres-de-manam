@@ -22,9 +22,24 @@
     },
     digitalSet: shop.digitalSet || null,
     shipping: shop.shipping || { price: 0, countries: [] },
+    // €10 within Europe, €25 everywhere else.
+    shippingFor(country) {
+      const s = shop.shipping || {};
+      return (s.europe || []).includes(country) || !(s.outsideEurope > 0) ? Number(s.price) || 0 : Number(s.outsideEurope);
+    },
+    shippingText() {
+      const s = shop.shipping || {};
+      return s.outsideEurope ? `${this.money(Number(s.price) || 0)} within Europe, ${this.money(Number(s.outsideEurope))} outside Europe` : this.money(Number(s.price) || 0);
+    },
     shipsTo: (country) => ((shop.shipping && shop.shipping.countries) || []).includes(country),
     // Pieces counted per guest (one welcome card on every chair) instead of per invitation.
     perGuest: (piece) => piece === 'welcome',
+    // Save the dates: pieces are alternative designs, so the headline is the cheapest card.
+    isCards: (suite) => (shop.perCard || []).includes(suite),
+    cheapest(suite) {
+      const p = Object.values(this.pieces(suite)).filter((x) => x > 0);
+      return p.length ? Math.min(...p) : 0;
+    },
     fullSuite(suite) {
       const p = Object.entries(this.pieces(suite)).filter(([id]) => id !== 'welcome').map(([, x]) => x);
       return p.length && p.every((x) => x > 0) ? p.reduce((s, x) => s + x, 0) : 0;

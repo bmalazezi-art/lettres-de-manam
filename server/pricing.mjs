@@ -40,7 +40,7 @@ export function priceOrder(srcDir, { suiteId, pieceIds, quantity, guests, format
   if (welcomeIds.length && (guestCount < 10 || guestCount > 3000)) throw new Error('Welcome cards: please give between 10 and 3000 guests');
   const welcomeEach = P.afterSale(welcomeIds.reduce((s, id) => s + list[id], 0));
   if (!P.shipsTo(country)) throw new Error('We do not ship to ' + (country || 'that country') + ' yet');
-  const shippingCost = Number(P.shipping.price) || 0;
+  const shippingCost = P.shippingFor(country);
   const total = Math.round(((suiteIds.length ? each * qty : 0) + welcomeEach * guestCount + shippingCost) * 100) / 100;
   return { amountCents: Math.round(total * 100), currency: currencyCode(shop.currency), total, quantity: suiteIds.length ? qty : 0, guests: guestCount || undefined, pieces: [...pieces], shippingCost };
 }

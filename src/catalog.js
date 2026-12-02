@@ -18,6 +18,38 @@ window.CATALOG = {
     colours: { lavender: 'Lavender & Sage', blue: 'Blue Wisteria', ivory: 'Ivory Wisteria' },
     pieces: { invitation: 'Invitation with wisteria', details: 'Details card', doily: 'Locations doily', pearls: 'Pearl strand detail', welcome: 'Welcome card (one per guest)' }
   },
+  savedate: {
+    name: 'Save the Dates',
+    page: 'save-the-dates.html',
+    // The pieces are alternative designs: customers usually choose one. Counted per card.
+    cards: true,
+    colours: { bordeaux: 'Bordeaux', navy: 'Navy', olive: 'Olive' },
+    pieces: { std_arch: 'Save the date · Champagne arch & wax seal', std_avion: 'Save the date · Par avion postcard', std_gold: 'Save the date · Gold corners', std_riviera: 'Save the date · Riviera sunset', std_lumieres: 'Save the date · Lumières' }
+  },
+  riviera: {
+    name: 'Riviera Soir',
+    page: 'suite-riviera-soir.html',
+    colours: { sunset: 'Sunset & Navy' },
+    pieces: { invitation: 'Invitation, sunset terrace', details: 'Details card', doily: 'Locations doily', welcome: 'Welcome card (one per guest)' }
+  },
+  cotedazur: {
+    name: "Côte d'Azur",
+    page: 'suite-cote-dazur.html',
+    colours: { navy: 'Ivory & Navy', bordeaux: 'Ivory & Bordeaux', olive: 'Ivory & Olive' },
+    pieces: { invitation: 'Invitation with sunset arch', details: 'Details card', doily: 'Locations doily', welcome: 'Welcome card (one per guest)' }
+  },
+  lumieres: {
+    name: 'Lumières',
+    page: 'suite-lumieres.html',
+    colours: { dusk: 'Dusk Blue & Gold' },
+    pieces: { invitation: 'Invitation, lights, roses & candles', details: 'Details card', doily: 'Locations doily', welcome: 'Welcome card (one per guest)' }
+  },
+  voile: {
+    name: 'Voile Blanche',
+    page: 'suite-voile-blanche.html',
+    colours: { navy: 'Ivory & Navy', bordeaux: 'Ivory & Bordeaux', olive: 'Ivory & Olive' },
+    pieces: { invitation: 'Invitation with chiffon drapes', details: 'Details card', doily: 'Locations doily', welcome: 'Welcome card (one per guest)' }
+  },
   manam: {
     name: 'MANAM',
     page: 'suite-manam.html',
@@ -105,6 +137,16 @@ window.DESIGNS = {
       lavender: { paper: '#F8F4EC', ink: '#4A4458', card: '#5C536E', lav1: '#B7ABCB', lav2: '#9C8FB6' },
       blue: { paper: '#F6F5F0', ink: '#34405A', card: '#3E4B68', lav1: '#AEB9D3', lav2: '#8C9BC0' },
       ivory: { paper: '#F8F5EC', ink: '#3F4B36', card: '#4A5A3E', lav1: '#ECE7D8', lav2: '#D6CEB6' } } },
+  savedate: { pieces: { std_arch: 'STD-Champagne', std_avion: 'STD-ParAvion', std_gold: 'STD-Bordeaux', std_riviera: 'STD-Riviera', std_lumieres: 'STD-Lumieres' },
+    colours: { bordeaux: { ink: '#5A1E29', card: '#5A1E29' }, navy: { ink: '#1F2A44', card: '#1F2A44' }, olive: { ink: '#3E4A2E', card: '#3E4A2E' } } },
+  riviera: { doilyPaper: '#F8F3EA', pieces: { invitation: 'Mer-RivieraSoir', details: 'Suite-Details', doily: 'Suite-Doily', welcome: 'Welcome-Champagne' },
+    colours: { sunset: { paper: '#F8F3EA', ink: '#24324F', card: '#24324F' } } },
+  cotedazur: { doilyPaper: '#F8F3EA', pieces: { invitation: 'Mer-CoteAzur', details: 'Suite-Details', doily: 'Suite-Doily', welcome: 'Welcome-Champagne' },
+    colours: { navy: { paper: '#F8F3EA', ink: '#24324F', card: '#24324F' }, bordeaux: { paper: '#F8F3EA', ink: '#5A1E29', card: '#5A1E29' }, olive: { paper: '#F8F3EA', ink: '#3E4A2E', card: '#3E4A2E' } } },
+  lumieres: { doilyPaper: '#F7F1E6', pieces: { invitation: 'Mer-Lumieres', details: 'Suite-Details', doily: 'Suite-Doily', welcome: 'Welcome-Champagne' },
+    colours: { dusk: { paper: '#F4EDE2', ink: '#24324F', card: '#24324F' } } },
+  voile: { doilyPaper: '#FAF5EE', pieces: { invitation: 'Mer-VoileBlanche', details: 'Suite-Details', doily: 'Suite-Doily', welcome: 'Welcome-Champagne' },
+    colours: { navy: { paper: '#F7F0E8', ink: '#24324F', card: '#24324F' }, bordeaux: { paper: '#F7F0E8', ink: '#5A1E29', card: '#5A1E29' }, olive: { paper: '#F7F0E8', ink: '#3E4A2E', card: '#3E4A2E' } } },
   manam: { doilyPaper: '#FBF6EF', photo: true, pieces: { invitation: 'Manam-I-Arch', vellum: 'Champ-Vellum', details: 'Suite-Details', doily: 'Suite-Doily', welcome: 'Welcome-Champagne' },
     colours: { bordeaux: { paper: '#F2E7DA', ink: '#5A1E29', card: '#5A1E29', bg1: '#7B2A37', bg2: '#4A1520', bg3: '#240910', seal: '#6A2633' }, espresso: { paper: '#F2E7DA', ink: '#3E2A22', card: '#3E2A22', bg1: '#6E4C3D', bg2: '#3E2A22', bg3: '#1C120E', seal: '#5C3B2E' }, navy: { paper: '#F2E7DA', ink: '#1F2A44', card: '#1F2A44', bg1: '#3A4C72', bg2: '#1F2A44', bg3: '#0D1322', seal: '#2C3D62' } } },
   champagne: { doilyPaper: '#F4EBDF', pieces: { invitation: 'Champ-Invitation', vellum: 'Champ-Vellum', rsvp: 'Champ-RSVP', doily: 'Suite-Doily', welcome: 'Welcome-Champagne' },

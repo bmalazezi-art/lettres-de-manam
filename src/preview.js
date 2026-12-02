@@ -22,6 +22,8 @@
   const frYear = (y) => (y >= 2000 && y < 2100 ? 'deux mille' + (y % 100 ? ' ' + fr2(y % 100) : '') : String(y));
   const roman = (n) => ROMAN.reduce((s, [v, r]) => { while (n >= v) { s += r; n -= v; } return s; }, '');
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  // "NICE, FRANCE" → "Nice, France"
+  const titleTown = (t) => t.toLowerCase().replace(/(^|[\s,'-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()).replace(/ (De|Du|Des|La|Le|Les|Sur|En|Et|Of|On)(?= )/g, (m) => m.toLowerCase());
 
   function enTime(h, m) {
     const h12 = h % 12 || 12, next = (h + 1) % 12 || 12;
@@ -104,7 +106,7 @@
     headTop: w.fr ? 'NOUS NOUS MARIONS' : 'WE ARE GETTING MARRIED',
     name1: w.name1, name2: w.name2, dateLine: w.fr ? w.dateLine : w.dateLineNoComma || w.dateLine,
     yearTime: w.yearWords && (w.timeWords ? `${w.yearWords} · ${w.timeWords.toUpperCase()}` : w.yearWords),
-    venueLine: w.venue && (w.town ? `${w.venue} · ${w.town.charAt(0) + w.town.slice(1).toLowerCase()}` : w.venue)
+    venueLine: w.venue && (w.town ? `${w.venue} · ${titleTown(w.town)}` : w.venue)
   });
   const welcome = (w, size) => ({
     name1: w.name1, name2: w.name2, dateLine: w.dateNum, initials: w.initialsSpace,
@@ -112,6 +114,20 @@
     toLine: w.fr ? 'AU MARIAGE DE' : undefined,
     welcomeLine: w.fr ? 'Nous sommes si heureux de vous avoir à nos côtés' : undefined
   });
+
+  // Save the dates: names, the date in numbers and words, and the town.
+  const std = (w, f) => {
+    const out = {
+      name1: w.name1, name2: w.name2, dateBig: w.dateNum, dateLine: w.dateLine,
+      place: w.town, initials: w.initialsSpace,
+      follow: w.fr ? 'INVITATION À SUIVRE' : undefined
+    };
+    if (f.weddingDate) {
+      const d = new Date(f.weddingDate + 'T12:00:00');
+      out.postDate = `${d.getDate()} ${roman(d.getMonth() + 1)} ${String(d.getFullYear()).slice(2)}`;
+    }
+    return out;
+  };
 
   // Which words go where, for each design.
   const MAP = {
@@ -131,7 +147,7 @@
       hosts: (f.hosts || '').trim() ? f.hosts.trim().toUpperCase() : undefined,
       name1: w.name1, name2: w.fullName2 || undefined, dateLine: w.dateLineNoComma || w.dateLine,
       yearTime: w.yearWords && (w.timeWords ? `${w.yearWords} ${w.fr ? 'À' : 'AT'} ${w.timeWords.toUpperCase()}` : w.yearWords),
-      venue: w.venue && (w.town ? `${w.venue}, ${w.town.charAt(0) + w.town.slice(1).toLowerCase()}` : w.venue),
+      venue: w.venue && (w.town ? `${w.venue}, ${titleTown(w.town)}` : w.venue),
       reception: w.reception, initials: w.initialsSpace
     }),
     'Suite-Invitation': (w, f) => {
@@ -146,14 +162,14 @@
       headTop: w.fr ? 'NOUS NOUS MARIONS' : 'WE ARE GETTING MARRIED',
       headSub: w.both ? 'We are getting married' : w.fr ? 'Avec nos familles' : 'Together with our families',
       name1: w.name1, name2: w.name2, dateCaps: w.dateCaps, timeLine: w.timePhrase,
-      venueLine: w.venue && (w.town ? `${w.venue} · ${w.town.charAt(0) + w.town.slice(1).toLowerCase()}` : w.venue),
+      venueLine: w.venue && (w.town ? `${w.venue} · ${titleTown(w.town)}` : w.venue),
       evening: w.fr ? 'Dîner & soirée dansante' : 'Dinner & dancing to follow'
     }),
     'Pin-BelleRose': (w) => ({
       headTop: w.fr ? 'NOUS NOUS MARIONS' : 'WE ARE GETTING MARRIED',
       headSub: w.both ? 'we are getting married' : w.fr ? 'avec nos familles' : 'together with our families',
       name1: w.name1, name2: w.name2, dateCaps: w.dateCaps, timeLine: w.timePhrase,
-      venueLine: w.venue && (w.town ? `${w.venue} · ${w.town.charAt(0) + w.town.slice(1).toLowerCase()}` : w.venue),
+      venueLine: w.venue && (w.town ? `${w.venue} · ${titleTown(w.town)}` : w.venue),
       evening: w.fr ? 'dîner, champagne & soirée dansante' : 'dinner, champagne & dancing'
     }),
     'C3-Opera': (w) => ({
@@ -174,7 +190,7 @@
       headTop: w.fr ? 'AVEC JOIE, NOUS VOUS INVITONS' : 'WITH JOY WE INVITE YOU',
       name1: w.name1, name2: w.name2, dateLine: w.dateLine,
       yearTime: w.yearWords && (w.timeWords ? `${w.yearWords} · ${w.timeWords.toUpperCase()}` : w.yearWords),
-      venueLine: w.venue && (w.town ? `${w.venue} · ${w.town.charAt(0) + w.town.slice(1).toLowerCase()}` : w.venue), initialsSpace: w.initialsSpace,
+      venueLine: w.venue && (w.town ? `${w.venue} · ${titleTown(w.town)}` : w.venue), initialsSpace: w.initialsSpace,
       ceremony: w.venue, ceremonyTime: w.timeWords,
       reception: w.reception, receptionTime: w.reception ? (w.fr ? 'à suivre' : 'to follow') : undefined
     }),
@@ -188,6 +204,15 @@
     'Fae-JardinDesFees': (w) => fae(w),
     'Fae-ForetEnchantee': (w) => fae(w),
     'Fae-LysLavande': (w) => fae(w),
+    'STD-Champagne': std,
+    'STD-ParAvion': std,
+    'STD-Bordeaux': std,
+    'STD-Riviera': std,
+    'STD-Lumieres': std,
+    'Mer-RivieraSoir': (w) => fae(w),
+    'Mer-CoteAzur': (w) => fae(w),
+    'Mer-Lumieres': (w) => fae(w),
+    'Mer-VoileBlanche': (w) => fae(w),
     'Welcome-Botanical': (w) => welcome(w, 96),
     'Welcome-Champagne': (w) => welcome(w, 76),
     'Suite-Details': (w) => ({ ...(w.details || {}) }),
@@ -198,7 +223,7 @@
       headTop: w.fr ? 'NOUS NOUS MARIONS' : 'WE ARE GETTING MARRIED',
       name1: w.name1, name2: w.name2, dateLine: w.fr ? w.dateLine : w.dateLineNoComma || w.dateLine,
       yearTime: w.yearWords && (w.timeWords ? `${w.yearWords} · ${w.timeWords.toUpperCase()}` : w.yearWords),
-      venueLine: w.venue && (w.town ? `${w.venue} · ${w.town.charAt(0) + w.town.slice(1).toLowerCase()}` : w.venue),
+      venueLine: w.venue && (w.town ? `${w.venue} · ${titleTown(w.town)}` : w.venue),
       initialsSpace: w.initialsSpace,
       photo: f.photo || undefined, labelDisplay: f.photo ? 'none' : undefined, photoPos: f.photo ? f.photoPos : undefined
     }),

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Save the date · champagne & bordeaux</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Monsieur+La+Doulaise&amp;family=Pinyon+Script&amp;family=Italiana&amp;family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width:500px;height:700px;position:relative;overflow:hidden;background:#EEE2D3;font-family:'Cormorant Garamond',Georgia,serif"><svg width="500" height="700" viewBox="0 0 500 700" aria-hidden="true" style="position:absolute;inset:0"><defs><filter id="wcS1" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation="0.35"/></filter>
+<filter id="txS1" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4"/><feColorMatrix type="matrix" values="0 0 0 0 0.35 0 0 0 0 0.3 0 0 0 0 0.22 0 0 0 0.09 0"/></filter>
+<filter id="blS1"><feGaussianBlur stdDeviation="14"/></filter>
+<filter id="dkS1" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="3" seed="21" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G"/></filter>
+<radialGradient id="fglow"><stop offset="0" stop-color="#F6DE9C" stop-opacity="0.95"/><stop offset="0.35" stop-color="#F6DE9C" stop-opacity="0.35"/><stop offset="1" stop-color="#F6DE9C" stop-opacity="0"/></radialGradient><filter id="emS1"><feGaussianBlur in="SourceAlpha" stdDeviation="1.2" result="b"/><feSpecularLighting in="b" surfaceScale="2" specularConstant="0.9" specularExponent="14" lighting-color="#FFFFFF" result="s"><feDistantLight azimuth="225" elevation="45"/></feSpecularLighting><feComposite in="s" in2="SourceAlpha" operator="in" result="s2"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="s2"/></feMerge></filter></defs><rect width="500" height="700" fill="{{paper}}"/><rect width="500" height="700" filter="url(#txS1)"/><path d="M70 640 L70 250 A180 180 0 0 1 430 250 L430 640Z" fill="none" stroke="#E0D1BC" stroke-width="7" filter="url(#emS1)"/><path d="M58 652 L58 250 A192 192 0 0 1 442 250 L442 652Z" fill="none" stroke="{{ink}}" stroke-width="0.8" opacity="0.6"/><path d="M215 640 C235 655 265 655 285 640 M235 650 L222 690 M265 650 L278 690" stroke="{{ink}}" stroke-width="5" fill="none" stroke-linecap="round"/><g transform="translate(250 640)"><path d="M34 0 L32.5 0.0 L35.9 6.3 L30.5 11.1 L31.6 18.2 L24.9 20.9 L23.5 28.0 L16.3 28.1 L12.5 34.3 L5.6 32.0 L0.0 36.5 L-5.6 32.0 L-12.5 34.3 L-16.2 28.1 L-23.5 28.0 L-24.9 20.9 L-31.6 18.3 L-30.5 11.1 L-35.9 6.3 L-32.5 0.0 L-35.9 -6.3 L-30.5 -11.1 L-31.6 -18.3 L-24.9 -20.9 L-23.5 -28.0 L-16.3 -28.1 L-12.5 -34.3 L-5.6 -32.0 L-0.0 -36.5 L5.6 -32.0 L12.5 -34.3 L16.2 -28.1 L23.5 -28.0 L24.9 -20.9 L31.6 -18.2 L30.5 -11.1 L35.9 -6.3Z" fill="{{ink}}"/><circle r="24.48" fill="none" stroke="#000" stroke-opacity="0.25" stroke-width="2"/><circle r="24.48" fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1" transform="translate(-1 -1)"/><text y="8.2" text-anchor="middle" font-family="Pinyon Script, cursive" font-size="21.1" fill="#F2E3CF" fill-opacity="0.85">{{initials}}</text><ellipse cx="-11.9" cy="-13.6" rx="10.2" ry="4.4" fill="#FFF" opacity="0.18" transform="rotate(-30 -11.9 -13.6)"/></g></svg><div style="position:absolute;left:0px;right:0px;top:270px;display:flex;flex-direction:column;align-items:center;text-align:center;color:#4A2A2E">
+<p style="margin:0;font-family:'Pinyon Script',cursive;font-size:70px;line-height:1;color:{{ink}}">{{saveWord}}</p>
+<p style="margin:16px 0 0;font-family:'Pinyon Script',cursive;font-size:42px;line-height:1.05;color:{{ink}}">{{name1}} <span style="font-family:'Monsieur La Doulaise',cursive;font-size:33px;color:#B08A55">&amp;</span> {{name2}}</p>
+<p style="margin:16px 0 0;font-family:'Italiana',serif;font-size:30px;letter-spacing:0.2em">{{dateBig}}</p>
+<p style="margin:8px 0 0;font-family:'Libre Caslon Text',serif;font-size:10px;letter-spacing:0.3em;color:#8C7356">{{place}}</p>
+<p style="margin:14px 0 0;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;letter-spacing:0.08em;color:#8C7356">{{follow}}</p></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"name1": {"editor": "text", "default": "Élise"}, "name2": {"editor": "text", "default": "Henri"}, "dateBig": {"editor": "text", "default": "14 · 08 · 2027"}, "dateLine": {"editor": "text", "default": "Saturday, the fourteenth of August"}, "place": {"editor": "text", "default": "PARIS, FRANCE"}, "follow": {"editor": "text", "default": "INVITATION TO FOLLOW"}, "initials": {"editor": "text", "default": "E H"}, "saveWord": {"editor": "text", "default": "Save the Date"}, "paper": {"editor": "color", "default": "#EEE2D3"}, "ink": {"editor": "color", "default": "#5A1E29"}, "$preview": {"width": 500, "height": 700}}'>
+class Component extends DCLogic {
+renderVals() {
+return {
+  name1: this.props.name1 ?? "Élise",
+  name2: this.props.name2 ?? "Henri",
+  dateBig: this.props.dateBig ?? "14 · 08 · 2027",
+  dateLine: this.props.dateLine ?? "Saturday, the fourteenth of August",
+  place: this.props.place ?? "PARIS, FRANCE",
+  follow: this.props.follow ?? "INVITATION TO FOLLOW",
+  initials: this.props.initials ?? "E H",
+  saveWord: this.props.saveWord ?? "Save the Date",
+  paper: this.props.paper ?? "#EEE2D3",
+  ink: this.props.ink ?? "#5A1E29"
+};
+}
+}
+</script>
+</body>
+</html>

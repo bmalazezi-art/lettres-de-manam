@@ -25,6 +25,11 @@ window.SHOP = {
   // Prices per piece, per guest. These are suggested starting prices: check them against
   // what your printer charges you (aim for about 3× your cost per piece).
   prices: {
+    savedate:   { std_arch: 2.90, std_avion: 2.60, std_gold: 2.90, std_riviera: 2.90, std_lumieres: 2.90 },   // per card
+    riviera:    { invitation: 5.90, details: 2.20, doily: 2.40, welcome: 1.40 },
+    cotedazur:  { invitation: 5.40, details: 2.20, doily: 2.40, welcome: 1.40 },
+    lumieres:   { invitation: 5.90, details: 2.20, doily: 2.40, welcome: 1.40 },
+    voile:      { invitation: 5.60, details: 2.20, doily: 2.40, welcome: 1.40 },
     jardin:     { invitation: 5.40, details: 2.20, doily: 2.40, welcome: 1.40 },
     foret:      { invitation: 5.90, details: 2.20, doily: 2.40, seal: 1.90, welcome: 1.40 },
     lys:        { invitation: 5.60, details: 2.20, doily: 2.40, pearls: 1.60, welcome: 1.40 },
@@ -44,7 +49,10 @@ window.SHOP = {
   // Digital files: the customer gets a print-ready PDF and a phone version (for WhatsApp, email,
   // Instagram) and prints it themselves. One price per design, however many guests.
   // Pieces not listed here (wax seals, ribbons, pearls) only exist in print.
-  digitalPrices: { invitation: 15, details: 7, rsvp: 7, doily: 7, vellum: 5, welcome: 7 },
+  // Products sold per card (each piece is a different design, customers pick one).
+  perCard: ['savedate'],
+
+  digitalPrices: { invitation: 15, details: 7, rsvp: 7, doily: 7, vellum: 5, welcome: 7, std_arch: 12, std_avion: 12, std_gold: 12, std_riviera: 12, std_lumieres: 12 },
   // Buying several digital designs together: this % off when at least `from` designs are chosen.
   // Suites whose digital files cost more than the standard prices above.
   digitalOverrides: { manam: { invitation: 29, vellum: 9 } },
@@ -53,8 +61,27 @@ window.SHOP = {
 
   // Shipping for printed orders: one price per order, added at checkout.
   shipping: {
-    price: 10,
+    price: 10,            // per order, to the countries in `europe`
+    outsideEurope: 25,    // per order, everywhere else
     deliveryDays: '3 to 7',
+    europe: [
+      'Kosovo',
+      'Albania',
+      'North Macedonia',
+      'Montenegro',
+      'Germany',
+      'Austria',
+      'Belgium',
+      'France',
+      'Switzerland',
+      'Sweden',
+      'Norway',
+      'Denmark',
+      'Croatia',
+      'Poland',
+      'Hungary',
+      'Italy'
+    ],
     countries: [
       'Kosovo',
       'Albania',

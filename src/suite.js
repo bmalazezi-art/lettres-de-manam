@@ -8,7 +8,7 @@
   const prices = P.pieces(suite);
   const minQty = P.minQty;
 
-  let view = 'suite';
+  let view = page.dataset.defaultView || 'suite';
   let colour = page.dataset.defaultColour;
   let qty = minQty;
   let guests = minQty * 2;
@@ -114,7 +114,8 @@
       fromEl.textContent = inv ? `Digital files from ${P.money(P.afterSale(inv))}` : 'Digital files: [YOUR PRICE]';
     } else {
       const full = P.fullSuite(suite);
-      if (!full) fromEl.textContent = 'From [YOUR PRICE] per suite';
+      if (P.isCards(suite)) fromEl.textContent = `From ${P.money(P.afterSale(P.cheapest(suite)))} per card`;
+      else if (!full) fromEl.textContent = 'From [YOUR PRICE] per suite';
       else if (P.sale) fromEl.innerHTML = `<s class="was">${P.money(full)}</s> <span class="now">${P.money(P.afterSale(full))}</span> per suite <span class="sale-tag">${P.sale.label} · −${P.sale.percentOff}%${P.saleEnds() ? ' until ' + P.saleEnds() : ''}</span>`;
       else fromEl.textContent = P.money(full) + ' per full suite';
     }
@@ -153,8 +154,8 @@
     const before = suiteRegular * n + welcomeRegular * guests * (welcomeOn ? 1 : 0);
     const saved = before - total;
     totalEl.innerHTML = saved > 0.005 ? `<s class="was">${P.money(before)}</s> ${P.money(total)}` : P.money(total);
-    const lines = [`<p class="per">Plus ${P.money(Number(P.shipping.price) || 0)} shipping per order, added at checkout.</p>`];
-    if (suiteOn) lines.push(`<p class="per">${P.money(each)} per invitation × ${qty}${saved > 0.005 ? ` · <b>you save ${P.money(saved)}</b>` : ''}</p>`);
+    const lines = [`<p class="per">Plus shipping per order: ${P.shippingText()}. Added at checkout.</p>`];
+    if (suiteOn) lines.push(`<p class="per">${P.money(each)} per ${P.isCards(suite) ? 'card' : 'invitation'} × ${qty}${saved > 0.005 ? ` · <b>you save ${P.money(saved)}</b>` : ''}</p>`);
     if (welcomeOn) lines.push(`<p class="per">Welcome cards: ${P.money(welcomeEach)} each × ${guests} guests</p>`);
     if (!suiteOn) { panel.innerHTML = lines.join(''); return; }
     const next = P.nextTier(qty);
@@ -168,7 +169,12 @@
     panel.innerHTML = lines.join('');
   }
 
-  tabs.forEach((t) => t.addEventListener('click', () => { view = t.dataset.tab; showStage(); }));
+  tabs.forEach((t) => t.addEventListener('click', () => {
+    view = t.dataset.tab;
+    showStage();
+    // On save-the-date pages each tab is a design: picking it chooses that card.
+    if (P.isCards(suite)) { boxes.forEach((b) => { if (!b.disabled) b.checked = b.dataset.piece === view; }); update(); }
+  }));
   swatches.forEach((s) => s.addEventListener('click', () => { colour = s.dataset.colourPick; showStage(); updateLinks(); }));
   boxes.forEach((b) => b.addEventListener('change', update));
   formatBox.addEventListener('change', (e) => { format = e.target.value; update(); });

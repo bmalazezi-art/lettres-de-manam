@@ -3,6 +3,11 @@
   const P = window.PRICES;
   if (!P) return;
   document.querySelectorAll('[data-price-suite]').forEach((el) => {
+    if (P.isCards(el.dataset.priceSuite)) {
+      const c = P.cheapest(el.dataset.priceSuite);
+      if (c) el.textContent = `FROM ${P.money(P.afterSale(c))} PER CARD`;
+      return;
+    }
     const full = P.fullSuite(el.dataset.priceSuite);
     if (!full) return;
     const best = P.tiers.length ? P.tiers[P.tiers.length - 1].percentOff : 0;
