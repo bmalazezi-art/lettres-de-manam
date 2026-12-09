@@ -1,0 +1,96 @@
+// Digital Letters page: live phone preview while the couple types, price, and the order.
+(function () {
+  const shop = window.SHOP || {};
+  const C = window.CATALOG;
+  const P = window.PRICES;
+  const $ = (id) => document.getElementById(id);
+  const form = $('letterForm');
+  const frame = $('livePreview');
+  const DRAFT = 'lettre-draft';
+
+  const price = (design) => P.afterSale(P.digital('l_' + design, 'lettre'));
+  const priceText = (d) => (price(d) ? P.money(price(d)) : 'Price coming soon');
+  document.querySelectorAll('[data-letter-price]').forEach((el) => { if (price('bordeaux')) el.textContent = `${P.money(price('bordeaux'))} · one price, as many guests as you like`; });
+
+  const countrySel = $('country');
+  ((shop.shipping && shop.shipping.countries) || []).forEach((c) => countrySel.add(new Option(c, c)));
+
+  // put back what they typed before (for example after coming back from payment)
+  try { const saved = JSON.parse(sessionStorage.getItem(DRAFT) || 'null'); if (saved) for (const [k, v] of Object.entries(saved)) { const el = form.elements[k]; if (el && k !== 'consent') { if (el instanceof RadioNodeList) el.value = v; else el.value = v; } } } catch (e) { /* ignore */ }
+
+  const fields = ['name1', 'name2', 'hosts', 'weddingDate', 'weddingTime', 'ceremony', 'town', 'venueAddress', 'rsvpBy', 'programme', 'story', 'details'];
+  const design = () => form.elements.design.value || 'bordeaux';
+  const letterData = () => {
+    const v = (k) => (form.elements[k] ? form.elements[k].value : '');
+    return { design: design(), w: { name1: v('name1'), name2: v('name2'), hosts: v('hosts'), date: v('weddingDate'), time: v('weddingTime'), venue: v('ceremony'), town: v('town'), address: v('venueAddress'), rsvpBy: v('rsvpBy'), programme: v('programme'), story: v('story'), details: v('details') } };
+  };
+
+  // The preview asks for the wording when it loads; we answer with what is in the form.
+  addEventListener('message', (e) => {
+    if (e.origin === location.origin && e.data && e.data.lettreReady && e.source === frame.contentWindow) frame.contentWindow.postMessage({ lettre: letterData() }, location.origin);
+  });
+  const load = (opened) => { frame.src = `lettre.html?preview${opened ? '&open' : ''}&d=${design()}&t=${Date.now()}`; };
+  let timer;
+  const refresh = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => load(true), 450);
+    $('letterTotal').textContent = priceText(design());
+    $('fullBtn').href = `lettre.html?d=${design()}`;
+    try { sessionStorage.setItem(DRAFT, JSON.stringify(Object.fromEntries(new FormData(form)))); } catch (e) { /* ignore */ }
+  };
+  form.addEventListener('input', (e) => { if (e.target.name === 'design' || fields.includes(e.target.name)) refresh(); });
+  form.addEventListener('change', (e) => { if (e.target.name === 'design') refresh(); });
+  $('replayBtn').addEventListener('click', () => load(false));
+  load(true);
+  $('letterTotal').textContent = priceText(design());
+  $('fullBtn').href = `lettre.html?d=${design()}`;
+  // choosing a design from the demo phones at the top
+  const hash = new URLSearchParams(location.hash.replace(/^#order\??/, ''));
+  if (['bordeaux', 'olive', 'avion', 'riviera'].includes(hash.get('d'))) { form.elements.design.value = hash.get('d'); refresh(); }
+
+  const err = $('formError');
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    let first = null;
+    form.querySelectorAll('[required]').forEach((el) => {
+      const bad = el.type === 'checkbox' ? !el.checked : !el.value.trim() || (el.type === 'email' && !/^\S+@\S+\.\S+$/.test(el.value));
+      (el.closest('.field') || el.closest('.consent')).classList.toggle('invalid', bad);
+      if (bad && !first) first = el;
+    });
+    if (first) { err.textContent = 'Please fill in the highlighted fields.'; err.hidden = false; first.focus(); return; }
+    err.hidden = true;
+    const data = Object.fromEntries(new FormData(form).entries());
+    const d = data.design; delete data.design; delete data.consent;
+    const order = {
+      ...data,
+      format: 'digital',
+      suiteId: 'lettre',
+      colourId: 'own',
+      pieceIds: ['l_' + d],
+      suite: C.lettre.name,
+      colourway: C.lettre.colours.own,
+      pieces: [C.lettre.pieces['l_' + d]],
+      quantity: 1,
+      initials: `${(data.name1 || ' ')[0]} & ${(data.name2 || ' ')[0]}`,
+      estimatedTotal: price(d) ? P.money(price(d)) : null,
+      approvedPreview: true,
+      submittedAt: new Date().toISOString()
+    };
+    const btn = $('submitBtn');
+    btn.disabled = true; btn.textContent = 'SENDING…';
+    try {
+      const res = await fetch(shop.orderEndpoint || '/api/order', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(order) });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(out.error || 'Status ' + res.status);
+      if (out.payUrl) { btn.textContent = 'OPENING SECURE PAYMENT…'; location.href = out.payUrl; return; }
+      $('orderId').textContent = out.id || '—';
+      $('thanksEmail').textContent = order.email;
+      document.querySelector('#order .order-layout').hidden = true;
+      $('thanks').hidden = false; $('thanks').focus();
+      $('order').scrollIntoView({ behavior: 'smooth' });
+    } catch (ex) {
+      err.textContent = 'Your order could not be sent (' + ex.message + '). Please try again, or email us directly.';
+      err.hidden = false; btn.disabled = false; btn.textContent = 'ORDER MY LETTER';
+    }
+  });
+})();

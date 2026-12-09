@@ -6,6 +6,7 @@ import { join, basename } from 'node:path';
 import { renderOrder, renderThankYou } from './render.mjs';
 import { loadCatalog } from '../build.mjs';
 import { sendMail, mailConfigured } from './mailer.mjs';
+import { isLettre, newLettreKey } from './lettre.mjs';
 
 export async function deliverOrder(root, env, orderId) {
   openDb(root);
@@ -15,6 +16,7 @@ export async function deliverOrder(root, env, orderId) {
   const outDir = join(root, 'orders', 'files', order.id);
   const digital = order.format === 'digital';
 
+  if (isLettre(order)) return deliverLettre(env, order, save);
   const files = await renderOrder(root, order, outDir, digital ? ['pdf', 'png'] : ['pdf']);
   // Every printed box gets a "Merci" card with the couple's names.
   if (!digital) files.push(...(await renderThankYou(root, order, outDir)));
@@ -78,4 +80,42 @@ export async function deliverOrder(root, env, orderId) {
   order.deliveredAt = new Date().toISOString();
   save();
   return { status: order.status, files: order.files, mail: mailConfigured(env) };
+}
+
+// Digital letters: no files to make. The couple gets their invitation link and a private page for the replies.
+async function deliverLettre(env, order, save) {
+  if (!order.lettreKey) order.lettreKey = newLettreKey();
+  const site = (env.SITE_URL || 'http://localhost:4321').replace(/\/$/, '');
+  const link = `${site}/lettre.html?id=${order.id}`;
+  const repliesLink = `${site}/lettre-replies.html?id=${order.id}&k=${order.lettreKey}`;
+  order.lettreLink = link;
+  const names = [order.name1, order.name2].filter(Boolean).join(' & ');
+  const wish = (loadCatalog().SHOP.thankYouCard || {}).message;
+  const result = await sendMail(env, {
+    to: order.email,
+    bcc: env.SHOP_EMAIL || undefined,
+    subject: `Your digital letter is ready · ${names} · ${order.id}`,
+    text: [
+      `Dear ${order.fullName || 'friend'},`,
+      '',
+      'Your digital letter is ready to send. This is the link for your guests:',
+      link,
+      '',
+      'To greet a guest by name on the envelope, add their name to the end of the link, for example:',
+      `${link}&to=Marie%20%26%20Luc`,
+      '',
+      'Your guests reply on the invitation itself. See every reply here (this page is only for you two, please keep it private):',
+      repliesLink,
+      '',
+      `Your order number is ${order.id}. If any wording needs changing, simply reply to this email and we will update your letter.`,
+      '',
+      ...(wish ? [`And from all of us: ${wish}`, ''] : []),
+      'With love,',
+      'Lettres de Manam'
+    ].join('\n')
+  });
+  order.status = result.sent ? 'delivered' : 'letter ready, email not sent (' + result.reason + ')';
+  order.deliveredAt = new Date().toISOString();
+  save();
+  return { status: order.status, link, repliesLink, mail: mailConfigured(env) };
 }

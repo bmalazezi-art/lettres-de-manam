@@ -26,6 +26,15 @@ window.CATALOG = {
     colours: { bordeaux: 'Bordeaux', navy: 'Navy', olive: 'Olive' },
     pieces: { std_arch: 'Save the date · Champagne arch & wax seal', std_avion: 'Save the date · Par avion postcard', std_gold: 'Save the date · Gold corners', std_riviera: 'Save the date · Riviera sunset', std_lumieres: 'Save the date · Lumières' }
   },
+  lettre: {
+    name: 'Digital Letters',
+    page: 'digital-letters.html',
+    // A wedding invitation that opens on the phone. Digital only; customers choose one design.
+    cards: true,
+    digitalOnly: true,
+    colours: { own: 'As shown' },
+    pieces: { l_bordeaux: 'La Lettre Bordeaux', l_olive: 'La Lettre Olive', l_avion: 'La Lettre Par Avion', l_riviera: 'La Lettre Riviera' }
+  },
   riviera: {
     name: 'Riviera Soir',
     page: 'suite-riviera-soir.html',

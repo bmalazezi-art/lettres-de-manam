@@ -2,6 +2,10 @@
 (function () {
   const P = window.PRICES;
   if (!P) return;
+  document.querySelectorAll('[data-price-letter]').forEach((el) => {
+    const n = P.digital('l_bordeaux', 'lettre');
+    if (n) el.textContent = `${P.money(P.afterSale(n))} · ALL YOUR GUESTS`;
+  });
   document.querySelectorAll('[data-price-suite]').forEach((el) => {
     if (P.isCards(el.dataset.priceSuite)) {
       const c = P.cheapest(el.dataset.priceSuite);

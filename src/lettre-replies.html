@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your replies · Lettres de Manam</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Pinyon+Script&amp;family=Italiana&amp;family=Libre+Caslon+Text&amp;display=swap">
+<style>
+body{margin:0;background:#F6F0E6;color:#3B2A26;font-family:'Cormorant Garamond',Georgia,serif}
+.wrap{max-width:900px;margin:0 auto;padding:46px 22px 80px}
+.k{font-family:'Libre Caslon Text',serif;font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:#8C7356;text-align:center}
+h1{font-family:'Pinyon Script',cursive;font-weight:400;font-size:56px;text-align:center;margin:10px 0 0;color:#5A1E29}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:34px 0}
+.stats div{background:#FBF8F3;border:1px solid #E0D3C1;padding:18px;text-align:center}
+.stats b{display:block;font-family:'Italiana',serif;font-weight:400;font-size:42px;line-height:1}
+.stats small{font-family:'Libre Caslon Text',serif;font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:#8C7356}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.bar input{font:inherit;font-size:17px;padding:10px 12px;border:1px solid #E0D3C1;background:#FBF8F3;flex:1 1 220px}
+.bar button{font-family:'Libre Caslon Text',serif;font-size:11px;letter-spacing:.2em;padding:12px 16px;background:#5A1E29;color:#F6F0E6;border:0;cursor:pointer}
+table{width:100%;border-collapse:collapse;background:#FBF8F3;border:1px solid #E0D3C1;font-size:17px}
+th{font-family:'Libre Caslon Text',serif;font-weight:400;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#8C7356;text-align:left;padding:12px 10px;border-bottom:1px solid #E0D3C1}
+td{padding:12px 10px;border-bottom:1px solid #EEE4D6;vertical-align:top}
+.yes{color:#3E5A35}.no{color:#9B2C2C}
+.note{font-style:italic;color:#6E6158}
+.empty{text-align:center;font-style:italic;color:#6E6158;padding:40px}
+@media(max-width:640px){thead{display:none}tr{display:block;border-bottom:1px solid #E0D3C1;padding:8px 0}td{display:block;border:0;padding:3px 12px}td::before{content:attr(data-l);font-family:'Libre Caslon Text',serif;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:#8C7356;margin-right:8px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="k">Your replies · private page</div>
+<h1 id="names">Your guests</h1>
+<div id="out"><p class="empty">Loading…</p></div>
+</div>
+<script>
+(async () => {
+  const q = new URLSearchParams(location.search), out = document.getElementById('out');
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  let data;
+  try {
+    const r = await fetch(`/api/lettre/replies?id=${encodeURIComponent(q.get('id') || '')}&k=${encodeURIComponent(q.get('k') || '')}`);
+    if (!r.ok) throw new Error();
+    data = await r.json();
+  } catch { out.innerHTML = '<p class="empty">This page could not be opened. Please use the exact link from your email.</p>'; return; }
+  document.getElementById('names').textContent = data.names || 'Your guests';
+  const rows = data.replies;
+  const yes = rows.filter((r) => r.attending), people = yes.reduce((s, r) => s + (r.guests || 1), 0);
+  const render = (list) => list.length ? `<table><thead><tr><th>Name</th><th>Reply</th><th>Guests</th><th>Dietary</th><th>Song</th><th>Note</th><th>Received</th></tr></thead><tbody>${list.map((r) => `<tr>
+    <td data-l="Name">${esc(r.name)}</td><td data-l="Reply" class="${r.attending ? 'yes' : 'no'}">${r.attending ? 'Coming' : 'Not coming'}</td>
+    <td data-l="Guests">${r.attending ? r.guests : '–'}</td><td data-l="Dietary">${esc(r.diet) || '–'}</td><td data-l="Song">${esc(r.song) || '–'}</td>
+    <td data-l="Note" class="note">${esc(r.note) || '–'}</td><td data-l="Received">${new Date(r.created_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</td></tr>`).join('')}</tbody></table>`
+    : '<p class="empty">No replies yet. They will appear here as soon as your guests answer.</p>';
+  out.innerHTML = `<div class="stats"><div><b>${rows.length}</b><small>Replies</small></div><div><b>${people}</b><small>Guests coming</small></div><div><b>${rows.length - yes.length}</b><small>Not coming</small></div><div><b>${rows.filter((r) => r.diet).length}</b><small>Dietary wishes</small></div></div>
+    <div class="bar"><input id="find" type="search" placeholder="Find a guest…" aria-label="Find a guest"><button id="csv" type="button">DOWNLOAD LIST</button></div><div id="tbl">${render(rows)}</div>`;
+  document.getElementById('find').addEventListener('input', (e) => { const t = e.target.value.toLowerCase(); document.getElementById('tbl').innerHTML = render(rows.filter((r) => r.name.toLowerCase().includes(t))); });
+  document.getElementById('csv').addEventListener('click', () => {
+    const cell = (v) => { let s = String(v == null ? '' : v); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+    const csv = [['Name', 'Reply', 'Guests', 'Dietary', 'Song', 'Note', 'Received'], ...rows.map((r) => [r.name, r.attending ? 'Coming' : 'Not coming', r.attending ? r.guests : 0, r.diet, r.song, r.note, r.created_at])].map((l) => l.map(cell).join(',')).join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' })); a.download = 'wedding-replies.csv'; a.click();
+  });
+})();
+</script>
+</body>
+</html>

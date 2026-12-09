@@ -9,6 +9,7 @@ import { payseraConfigured, paymentUrl, readCallback } from './server/paysera.mj
 import { deliverOrder } from './server/deliver.mjs';
 import { handleAdmin } from './server/admin.mjs';
 import { openDb, saveOrder, getOrder } from './server/db.mjs';
+import { handleLettre } from './server/lettre.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const distDir = join(root, 'dist');
@@ -51,7 +52,8 @@ function savePhoto(id, photo) {
 const port = Number(process.env.PORT) || 4321;
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
 const clients = new Set();
-const reloadScript = `<script>new EventSource('/__reload').onmessage = () => location.reload();</script>`;
+// Only the top page listens for changes: pages inside phone previews (iframes) would otherwise use up the browser's connections.
+const reloadScript = `<script>if (window === top) new EventSource('/__reload').onmessage = () => location.reload();</script>`;
 
 function rebuild() {
   try {
@@ -73,6 +75,7 @@ createServer((req, res) => {
   const url = decodeURIComponent(req.url.split('?')[0]);
   if (url.startsWith('/orders') || url.includes('.env')) { res.writeHead(404); res.end(); return; }
   if (handleAdmin(req, res, { env, root })) return;
+  if (handleLettre(req, res, { root })) return;
   if (url === '/__reload') {
     res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
     res.write('\n');

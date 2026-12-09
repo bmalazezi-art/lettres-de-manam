@@ -7,6 +7,11 @@ import { timingSafeEqual } from 'node:crypto';
 import { deliverOrder } from './deliver.mjs';
 import { openDb, listOrders, getOrder, saveOrder, backupDb } from './db.mjs';
 import { sendMail, mailConfigured } from './mailer.mjs';
+import { isLettre, replyCount } from './lettre.mjs';
+
+const LETTER_FIELDS = [['name1', 'Partner 1 (first name)', 40], ['name2', 'Partner 2 (first name)', 40], ['hosts', 'Line above the names', 90], ['weddingDate', 'Date (YYYY-MM-DD)', 10], ['weddingTime', 'Time (HH:MM)', 5],
+  ['ceremony', 'Venue', 80], ['town', 'Town & country', 80], ['venueAddress', 'Address for the map', 160], ['rsvpBy', 'Reply by (YYYY-MM-DD)', 10],
+  ['programme', 'Programme (one per line)', 1200], ['story', 'Story (one chapter per line)', 2000], ['details', 'Details (Topic: text, one per line)', 3000]];
 
 const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const safeId = (id) => String(id).replace(/[^\w-]/g, '');
@@ -87,6 +92,22 @@ function listPage(orders, filter) {
     : '<div class="empty">No orders here yet. New orders appear here as soon as a customer orders.</div>'}`);
 }
 
+function letterSection(o) {
+  const r = o._replies || { n: 0, g: 0 };
+  return `<h2>Digital letter</h2>
+  ${o.lettreKey ? `<dl><dt>Guests' link</dt><dd><a href="/lettre.html?id=${esc(o.id)}" target="_blank" rel="noopener">/lettre.html?id=${esc(o.id)}</a></dd>
+    <dt>Couple's replies page</dt><dd><a href="/lettre-replies.html?id=${esc(o.id)}&k=${esc(o.lettreKey)}" target="_blank" rel="noopener">open (private)</a></dd>
+    <dt>Replies</dt><dd>${r.n || 0} replies · ${r.g || 0} guests coming</dd></dl>`
+    : '<p class="note">Not active yet. It goes live by itself when the order is paid, or press the button below.</p>'}
+  <form method="post" action="/admin/order/${esc(o.id)}/files" style="margin:12px 0 18px"><button class="line" type="submit">${o.lettreKey ? 'Email the couple their links again' : 'Activate the letter and email the couple'}</button></form>
+  <form method="post" action="/admin/order/${esc(o.id)}/letter" class="letter-edit" style="display:flex;flex-direction:column;gap:10px;max-width:640px">
+    <p class="note">Change their wording here when they ask. Guests see the change at once; their link stays the same.</p>
+    ${LETTER_FIELDS.map(([k, label, n]) => `<label>${esc(label)}${n > 200 ? `<textarea name="${k}" rows="4" style="width:100%">${esc(o[k] || '')}</textarea>` : `<input name="${k}" value="${esc(o[k] || '')}" maxlength="${n}" style="width:100%">`}</label>`).join('')}
+    <label>Design<select name="design">${['bordeaux', 'olive', 'avion', 'riviera'].map((d) => `<option ${(o.pieceIds || [])[0] === 'l_' + d ? 'selected' : ''}>${d}</option>`).join('')}</select></label>
+    <button type="submit">Save the wording</button>
+  </form>`;
+}
+
 function detailPage(o, files, mailOn, message) {
   const row = (label, value) => (value ? `<dt>${label}</dt><dd>${esc(value)}</dd>` : '');
   const opts = STATUSES.map((s) => `<option ${o.status === s ? 'selected' : ''}>${s}</option>`).join('');
@@ -112,10 +133,11 @@ function detailPage(o, files, mailOn, message) {
     ${row('Date', o.weddingDate)}${row('Time', o.weddingTime)}${row('Ceremony', o.ceremony)}${row('Reception', o.reception)}
     ${row('Initials', o.initials)}${row('R.S.V.P. by', o.rsvpBy)}${row('Language', o.language)}${row('Details card', o.details)}${row('Notes', o.notes)}
   </dl>
+  ${isLettre(o) ? letterSection(o) : ''}
   ${o.photoFile ? `<h2>Their photo</h2><a href="/admin/photo/${esc(o.id)}" target="_blank" rel="noopener"><img src="/admin/photo/${esc(o.id)}" alt="Customer photo" style="max-width:260px;max-height:340px;border:1px solid var(--line)"></a>` : ''}
-  <h2>Files</h2>
+  ${isLettre(o) ? '' : `<h2>Files</h2>
   ${files.length ? `<ul class="files">${files.map((f) => `<li><a href="/admin/files/${esc(o.id)}/${encodeURIComponent(f)}" target="_blank" rel="noopener">${esc(f)}</a></li>`).join('')}</ul>` : '<p class="note">No files yet. They are made automatically when the order is paid.</p>'}
-  <form method="post" action="/admin/order/${esc(o.id)}/files" style="margin-top:12px"><button class="line" type="submit">${files.length ? 'Make the files again' : 'Make the files now'}${o.format === 'digital' && mailOn ? ' and email them' : ''}</button></form>
+  <form method="post" action="/admin/order/${esc(o.id)}/files" style="margin-top:12px"><button class="line" type="submit">${files.length ? 'Make the files again' : 'Make the files now'}${o.format === 'digital' && mailOn ? ' and email them' : ''}</button></form>`}
   <h2>Update</h2>
   <form class="inline" method="post" action="/admin/order/${esc(o.id)}/status">
     <label>Status<select name="status">${opts}</select></label>
@@ -224,10 +246,24 @@ export function handleAdmin(req, res, { env, root }) {
       });
       return true;
     }
+    if (req.method === 'POST' && parts[3] === 'letter' && isLettre(order)) {
+      let body = '';
+      req.on('data', (c) => { body += c; if (body.length > 20000) req.destroy(); });
+      req.on('end', () => {
+        const f = new URLSearchParams(body);
+        for (const [k, , n] of LETTER_FIELDS) if (f.has(k)) order[k] = String(f.get(k)).replace(/\r/g, '').slice(0, n);
+        const d = f.get('design');
+        if (['bordeaux', 'olive', 'avion', 'riviera'].includes(d)) { order.pieceIds = ['l_' + d]; order.design = d; }
+        saveOrder(order);
+        back('Wording saved. The letter shows it now.');
+      });
+      return true;
+    }
     if (req.method === 'POST' && parts[3] === 'files') {
       deliverOrder(root, env, id).then((r) => back('Files made. ' + r.status)).catch((e) => back('Could not make the files: ' + e.message));
       return true;
     }
+    if (isLettre(order)) order._replies = replyCount(root, order.id);
     send(200, detailPage(order, fileList(), mailConfigured(env), url.searchParams.get('msg')));
     return true;
   }

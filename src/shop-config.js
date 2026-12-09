@@ -52,7 +52,8 @@ window.SHOP = {
   // Products sold per card (each piece is a different design, customers pick one).
   perCard: ['savedate'],
 
-  digitalPrices: { invitation: 15, details: 7, rsvp: 7, doily: 7, vellum: 5, welcome: 7, std_arch: 12, std_avion: 12, std_gold: 12, std_riviera: 12, std_lumieres: 12 },
+
+  digitalPrices: { invitation: 15, details: 7, rsvp: 7, doily: 7, vellum: 5, welcome: 7, std_arch: 12, std_avion: 12, std_gold: 12, std_riviera: 12, std_lumieres: 12, l_bordeaux: 49, l_olive: 49, l_avion: 49, l_riviera: 49 },
   // Buying several digital designs together: this % off when at least `from` designs are chosen.
   // Suites whose digital files cost more than the standard prices above.
   digitalOverrides: { manam: { invitation: 29, vellum: 9 } },

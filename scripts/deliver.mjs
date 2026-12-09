@@ -16,5 +16,5 @@ if (existsSync(join(root, '.env'))) {
 const id = process.argv[2];
 if (!id) { console.log('Usage: npm run deliver -- <order number>'); process.exit(1); }
 deliverOrder(root, env, id)
-  .then((r) => { console.log(`${id}: ${r.status}`); for (const f of r.files) console.log('  ', f.file); })
+  .then((r) => { console.log(`${id}: ${r.status}`); for (const f of r.files || []) console.log('  ', f.file); if (r.link) console.log('   guests:', r.link, '\n   replies:', r.repliesLink); })
   .catch((e) => { console.error('Could not deliver:', e.message); process.exit(1); });

@@ -24,9 +24,10 @@
     note.textContent = 'Your payment was cancelled, so the order was not placed. You can check your details and try again.';
     document.querySelector('.order-head').appendChild(note);
   }
-  const startSuite = C[q.get('suite')] ? q.get('suite') : 'champagne';
+  if (q.get('suite') === 'lettre') { location.replace('digital-letters.html#order'); return; }
+  const startSuite = C[q.get('suite')] && !C[q.get('suite')].digitalOnly ? q.get('suite') : 'champagne';
   const startPieces = q.get('pieces') ? q.get('pieces').split(',') : null;
-  Object.entries(C).forEach(([id, s]) => suiteSel.add(new Option(s.name, id, false, id === startSuite)));
+  Object.entries(C).filter(([, s]) => !s.digitalOnly).forEach(([id, s]) => suiteSel.add(new Option(s.name, id, false, id === startSuite)));
 
   function fillSuite(keepColour, keepPieces) {
     const s = C[suiteSel.value];

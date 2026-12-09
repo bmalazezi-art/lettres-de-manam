@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digital Letters · wedding invitations that open on the phone · Lettres de Manam</title>
+<meta name="description" content="A wedding invitation your guests open on their phone: they tap the wax seal, the envelope opens and your invitation slides out, with a countdown, map, your story and RSVP.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&amp;family=EB+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Italiana&amp;family=Monsieur+La+Doulaise&amp;family=Pinyon+Script&amp;family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+<style>
+.dl-hero { text-align: center; padding: 50px 0 10px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.dl-hero h1 { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(40px, 6vw, 64px); line-height: 1.05; }
+.dl-hero p { margin: 0; max-width: 680px; font-size: 20px; line-height: 1.55; color: var(--soft-ink); }
+.phones { display: flex; flex-wrap: wrap; justify-content: center; gap: 34px; padding: 40px 0 30px; }
+.phones figure { margin: 0; text-align: center; }
+.phone { width: 280px; height: 580px; border-radius: 42px; background: #161414; padding: 11px; box-shadow: 0 30px 60px -25px rgba(40,25,20,.55); position: relative; }
+.phone::before { content: ""; position: absolute; top: 19px; left: 50%; width: 84px; height: 22px; margin-left: -42px; background: #161414; border-radius: 12px; z-index: 2; }
+.screen { width: 258px; height: 558px; border-radius: 32px; overflow: hidden; background: #000; }
+.screen iframe { width: 375px; height: 812px; border: 0; transform: scale(.688); transform-origin: 0 0; display: block; }
+.phones figcaption { margin-top: 14px; }
+.phones figcaption b { display: block; font-family: var(--script, 'Pinyon Script'), cursive; font-weight: 400; font-size: 32px; color: var(--bordeaux); }
+.phones figcaption span { display: block; font-style: italic; color: var(--soft-ink); font-size: 16px; }
+.phones figcaption a { display: inline-block; margin-top: 8px; font-size: 12px; letter-spacing: .2em; color: var(--ink); }
+.steps3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 28px; padding: 40px 0 70px; }
+.steps3 div { border-top: 1px solid #DCCFBD; padding-top: 18px; }
+.steps3 b { display: block; font-family: var(--display); font-weight: 400; font-size: 26px; margin-bottom: 6px; }
+.steps3 p { margin: 0; color: var(--soft-ink); font-size: 18px; line-height: 1.5; }
+.design-pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.design-pick label { display: flex; gap: 12px; align-items: center; border: 1px solid var(--line); padding: 12px 14px; cursor: pointer; }
+.design-pick label:has(input:checked) { border-color: var(--bordeaux); background: #FBF6F0; }
+.design-pick input { accent-color: var(--bordeaux); width: 18px; height: 18px; }
+.design-pick i { display: block; width: 30px; height: 30px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
+.design-pick span b { display: block; font-weight: 400; font-size: 17px; }
+.design-pick span small { color: var(--soft-ink); font-style: italic; font-size: 14px; }
+.live { flex: 0 1 330px; width: 330px; max-width: 100%; position: sticky; top: 20px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.live .phone { width: 300px; height: 620px; }
+.live .screen { width: 278px; height: 598px; }
+.live .screen iframe { transform: scale(.7413); }
+.live-buttons { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.live-buttons button { font: inherit; font-size: 12px; letter-spacing: .18em; padding: 10px 14px; background: transparent; border: 1px solid var(--bordeaux); color: var(--bordeaux); cursor: pointer; }
+.price-box { width: 100%; background: #FBF8F3; border: 1px solid #DCCFBD; padding: 18px 22px; display: flex; flex-direction: column; gap: 6px; }
+.price-box .sum-total { margin: 0; border: 0; padding: 0; }
+@media (max-width: 900px) { .live { position: static; width: 100%; flex-basis: 100%; order: -1; } }
+</style>
+</head>
+<body>
+<div class="announce">WEDDING STATIONERY INSPIRED BY PARIS &amp; LONDON</div>
+<header class="wrap site-header">
+<a href="index.html" class="logo"><b>LETTRES DE MANAM</b><small>PARIS · LONDON</small></a>
+<nav class="nav" aria-label="Main">
+<a href="index.html#collections">COLLECTIONS</a>
+<a href="index.html#how">HOW IT WORKS</a>
+<a href="index.html#bespoke">BESPOKE</a>
+<a href="index.html#about">ABOUT</a>
+<a href="#order" class="btn btn-dark">DESIGN YOURS</a>
+</nav>
+</header>
+
+<main>
+<nav class="wrap breadcrumb" aria-label="Breadcrumb"><a href="index.html#collections">COLLECTIONS</a> / DIGITAL LETTERS</nav>
+
+<section class="wrap dl-hero">
+<p class="eyebrow">NEW · AN INVITATION THAT OPENS ON THE PHONE</p>
+<h1>Digital Letters</h1>
+<p>Your guests receive a link. They tap the wax seal, the envelope opens and your invitation slides out, followed by a live countdown, the programme, the map, your story and a reply card. Every reply comes straight to you.</p>
+<p style="font-size:22px;color:var(--ink)" data-letter-price>One price, as many guests as you like</p>
+</section>
+
+<section class="wrap phones" aria-label="The four designs: tap a seal to try one">
+<figure><div class="phone"><div class="screen"><iframe src="lettre.html?d=bordeaux&amp;to=Marie%20%26%20Luc" title="La Lettre Bordeaux, live demo" loading="lazy"></iframe></div></div>
+<figcaption><b>La Lettre Bordeaux</b><span>burgundy, eyelet trim, ivory wax seal</span><a href="lettre.html?d=bordeaux&amp;to=Marie%20%26%20Luc" target="_blank" rel="noopener">OPEN FULL SCREEN</a></figcaption></figure>
+<figure><div class="phone"><div class="screen"><iframe src="lettre.html?d=olive" title="La Lettre Olive, live demo" loading="lazy"></iframe></div></div>
+<figcaption><b>La Lettre Olive</b><span>olive green, gold foil, olive garland</span><a href="lettre.html?d=olive" target="_blank" rel="noopener">OPEN FULL SCREEN</a></figcaption></figure>
+<figure><div class="phone"><div class="screen"><iframe src="lettre.html?d=avion" title="La Lettre Par Avion, live demo" loading="lazy"></iframe></div></div>
+<figcaption><b>Par Avion</b><span>airmail stripes, red seal, stamp &amp; postmark</span><a href="lettre.html?d=avion" target="_blank" rel="noopener">OPEN FULL SCREEN</a></figcaption></figure>
+<figure><div class="phone"><div class="screen"><iframe src="lettre.html?d=riviera" title="La Lettre Riviera, live demo" loading="lazy"></iframe></div></div>
+<figcaption><b>La Lettre Riviera</b><span>dusk blue, string lights, sunset &amp; palms</span><a href="lettre.html?d=riviera" target="_blank" rel="noopener">OPEN FULL SCREEN</a></figcaption></figure>
+</section>
+
+<section class="wrap steps3" aria-label="How it works">
+<div><b>1 · You write it</b><p>Choose a design and fill in your names, date, venue, programme and story below. Watch your letter change as you type.</p></div>
+<div><b>2 · We set it</b><p>After payment you receive your link by email, ready to send on WhatsApp, Instagram or by email. Add a guest's name to the link and it appears on their envelope.</p></div>
+<div><b>3 · They reply</b><p>Guests answer on the letter itself. You see every reply, with dietary wishes and song requests, on your own private page.</p></div>
+</section>
+
+<section class="wrap" id="order" style="padding-bottom:90px">
+<div class="order-layout">
+<form id="letterForm" class="order-form" novalidate>
+<fieldset class="step">
+<legend><span class="step-num">I.</span> Your design</legend>
+<div class="design-pick" role="radiogroup" aria-label="Design">
+<label><input type="radio" name="design" value="bordeaux" checked><i style="background:linear-gradient(135deg,#6E1F2B 0 60%,#EEE3CF 60%)"></i><span><b>La Lettre Bordeaux</b><small>burgundy &amp; ivory</small></span></label>
+<label><input type="radio" name="design" value="olive"><i style="background:linear-gradient(135deg,#5B6340 0 60%,#D9B86E 60%)"></i><span><b>La Lettre Olive</b><small>olive &amp; gold</small></span></label>
+<label><input type="radio" name="design" value="avion"><i style="background:repeating-linear-gradient(135deg,#B23A3A 0 5px,#F3EDE1 5px 10px,#2B3A63 10px 15px,#F3EDE1 15px 20px)"></i><span><b>Par Avion</b><small>airmail &amp; red seal</small></span></label>
+<label><input type="radio" name="design" value="riviera"><i style="background:linear-gradient(#26315A,#D9826A 70%,#F4BE84)"></i><span><b>La Lettre Riviera</b><small>sunset &amp; lights</small></span></label>
+</div>
+</fieldset>
+
+<fieldset class="step">
+<legend><span class="step-num">II.</span> Your wording</legend>
+<div class="row2">
+<div class="field"><label for="name1">First partner's first name <b aria-hidden="true">*</b></label><input id="name1" name="name1" required maxlength="40" placeholder="e.g. Inès"></div>
+<div class="field"><label for="name2">Second partner's first name <b aria-hidden="true">*</b></label><input id="name2" name="name2" required maxlength="40" placeholder="e.g. Gabriel"></div>
+</div>
+<div class="field"><label for="hosts">Line above your names</label><input id="hosts" name="hosts" maxlength="90" placeholder="Together with their families"></div>
+<div class="row2">
+<div class="field"><label for="weddingDate">Wedding date <b aria-hidden="true">*</b></label><input id="weddingDate" name="weddingDate" type="date" required></div>
+<div class="field"><label for="weddingTime">Time <b aria-hidden="true">*</b></label><input id="weddingTime" name="weddingTime" type="time" required><span class="hint">Your countdown counts to this moment.</span></div>
+</div>
+<div class="row2">
+<div class="field"><label for="ceremony">Venue <b aria-hidden="true">*</b></label><input id="ceremony" name="ceremony" required maxlength="80" placeholder="e.g. Château de Valmont"></div>
+<div class="field"><label for="town">Town &amp; country <b aria-hidden="true">*</b></label><input id="town" name="town" required maxlength="80" placeholder="e.g. Paris, France"></div>
+</div>
+<div class="field"><label for="venueAddress">Address for the map</label><input id="venueAddress" name="venueAddress" maxlength="160" placeholder="Street, town: the &quot;Open the map&quot; button takes guests here"></div>
+<div class="field"><label for="rsvpBy">Reply by</label><input id="rsvpBy" name="rsvpBy" type="date"></div>
+<div class="field"><label for="programme">Programme</label><textarea id="programme" name="programme" rows="4" placeholder="One line each, e.g.&#10;16:00 Ceremony - in the gardens&#10;17:30 Champagne - on the terrace&#10;19:30 Dinner&#10;22:00 Dancing"></textarea><span class="hint">Time, then what happens, then where (after a dash). Leave empty to hide.</span></div>
+<div class="field"><label for="story">Your story</label><textarea id="story" name="story" rows="4" placeholder="One chapter per line, e.g.&#10;2019 - The first hello - A borrowed umbrella on a rainy Tuesday.&#10;2026 - The question - A quiet morning and a small box."></textarea><span class="hint">Year - title - a sentence or two. Leave empty to hide.</span></div>
+<div class="field"><label for="details">Details for guests</label><textarea id="details" name="details" rows="4" placeholder="One topic per line, e.g.&#10;Dress code: Black tie optional&#10;Where to stay: Rooms are held at Hotel Emerald&#10;Children: An adults-only evening"></textarea></div>
+</fieldset>
+
+<fieldset class="step">
+<legend><span class="step-num">III.</span> Your details</legend>
+<div class="row2">
+<div class="field"><label for="fullName">Your name <b aria-hidden="true">*</b></label><input id="fullName" name="fullName" autocomplete="name" required></div>
+<div class="field"><label for="email">Email <b aria-hidden="true">*</b></label><input id="email" name="email" type="email" autocomplete="email" required><span class="hint">Your link and your private replies page arrive here.</span></div>
+</div>
+<div class="row2">
+<div class="field"><label for="phone">Phone (optional)</label><input id="phone" name="phone" type="tel" autocomplete="tel"></div>
+<div class="field"><label for="country">Country</label><select id="country" name="country" autocomplete="country-name"><option value="">Choose your country</option></select></div>
+</div>
+<div class="field"><label for="notes">Anything else we should know</label><textarea id="notes" name="notes" rows="3" placeholder="French wording, a second language, a special request…"></textarea></div>
+</fieldset>
+
+<div class="submit-row">
+<label class="consent" for="consent"><input id="consent" name="consent" type="checkbox" required> I have checked my letter in the preview, including the spelling of every name, date and place.</label>
+<p class="form-error" id="formError" role="alert" hidden></p>
+<button type="submit" class="btn btn-dark" id="submitBtn">ORDER MY LETTER</button>
+<p class="hint">Need a change after it goes out? Reply to your email and we update the letter. Your guests' link stays the same.</p>
+</div>
+</form>
+
+<aside class="live" aria-label="Your letter, live preview">
+<div class="phone"><div class="screen"><iframe id="livePreview" title="Your letter, live preview"></iframe></div></div>
+<div class="live-buttons"><button type="button" id="replayBtn">SEE IT OPEN</button><a class="btn btn-line" style="padding:10px 14px;font-size:12px" id="fullBtn" href="#" target="_blank" rel="noopener">FULL SCREEN</a></div>
+<div class="price-box"><div class="sum-total"><span>Your letter</span><strong id="letterTotal"></strong></div><p class="hint">One price for any number of guests. Link, RSVP and your private replies page included.</p></div>
+</aside>
+</div>
+
+<section class="thanks" id="thanks" hidden tabindex="-1">
+<h2>Merci</h2>
+<p class="muted">Order number <b id="orderId"></b>. We set your letter and send your link to <b id="thanksEmail"></b>, together with your private page for the replies.</p>
+</section>
+</section>
+
+<section class="wrap" style="padding-bottom:90px;display:flex;flex-direction:column;gap:34px">
+<h2 style="margin:0;text-align:center;font-family:var(--display);font-weight:400;font-size:42px">Questions</h2>
+<div class="faq">
+<details><summary>How do my guests receive it?</summary><p>You get one link. Send it however you like: WhatsApp, Instagram, email or a text message. It opens on any phone or computer, no app needed.</p></details>
+<details><summary>Can each guest see their own name?</summary><p>Yes. Add their name to the end of your link (we show you how in your email) and it appears on their envelope: "A letter for Marie &amp; Luc".</p></details>
+<details><summary>How do I see who is coming?</summary><p>Every reply arrives on your private page: who is coming, how many, dietary wishes, song requests and the notes your guests leave you. You can download the list for your seating plan.</p></details>
+<details><summary>Can we change something after sending it?</summary><p>Yes. Reply to your email with the change and we update your letter. The link your guests have stays the same.</p></details>
+<details><summary>Can it match our printed invitations?</summary><p>Yes. Many couples send the digital letter as a save the date or to guests abroad, and the printed suite to family. Ask us and we match the colours.</p></details>
+</div>
+</section>
+</main>
+
+<footer style="border-top:1px solid #DCCFBD">
+<div class="wrap site-footer" id="contact">
+<div class="col"><span style="font-family:var(--display);font-size:24px;letter-spacing:0.3em">LETTRES DE MANAM</span><span class="muted">Wedding stationery inspired by Paris &amp; London</span></div>
+<div class="col"><span class="label">CONTACT</span><span data-email><a href="mailto:lettresdemanam@gmail.com">lettresdemanam@gmail.com</a></span><span data-social></span></div>
+</div>
+</footer>
+<script src="shop-config.js"></script>
+<script src="catalog.js"></script>
+<script src="social.js"></script>
+<script src="prices.js"></script>
+<script src="digital-letters.js"></script>
+</body>
+</html>
