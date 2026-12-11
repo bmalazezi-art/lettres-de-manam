@@ -23,3 +23,38 @@
     }
   });
 })();
+
+// "See every suite with your names": what the couple types redraws every invitation on the page,
+// and is remembered so the order pages start with it filled in.
+(function () {
+  const form = document.getElementById('names');
+  if (!form || !window.Preview) return;
+  const KEY = 'mv-names';
+  const cards = [...document.querySelectorAll('.grid-suites .art.live')];
+  const read = () => ({ name1: form.name1.value.trim(), name2: form.name2.value.trim(), weddingDate: form.weddingDate.value, language: 'English' });
+  function draw(animate) {
+    const f = read();
+    cards.forEach((el) => {
+      try { window.Preview.draw(el, f); } catch (e) { return; }
+      if (animate) { el.classList.remove('redraw'); void el.offsetWidth; el.classList.add('redraw'); }
+    });
+  }
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (saved) { for (const k of ['name1', 'name2', 'weddingDate']) if (saved[k]) form[k].value = saved[k]; draw(false); }
+  } catch (e) { /* storage not available */ }
+  let t;
+  form.addEventListener('input', () => {
+    clearTimeout(t);
+    t = setTimeout(() => {
+      draw(true);
+      try { const f = read(); localStorage.setItem(KEY, JSON.stringify({ name1: f.name1, name2: f.name2, weddingDate: f.weddingDate })); } catch (e) { /* ignore */ }
+    }, 220);
+  });
+  const jump = document.querySelector('[data-names-jump]');
+  if (jump) jump.addEventListener('click', (e) => {
+    e.preventDefault();
+    form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(() => { form.name1.focus({ preventScroll: true }); form.classList.remove('glow'); void form.offsetWidth; form.classList.add('glow'); }, 600);
+  });
+})();

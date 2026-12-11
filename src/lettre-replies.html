@@ -25,6 +25,22 @@ td{padding:12px 10px;border-bottom:1px solid #EEE4D6;vertical-align:top}
 .yes{color:#3E5A35}.no{color:#9B2C2C}
 .note{font-style:italic;color:#6E6158}
 .empty{text-align:center;font-style:italic;color:#6E6158;padding:40px}
+.after{margin-top:56px;background:#FBF8F3;border:1px solid #E0D3C1;padding:30px 24px}
+.after h2{font-family:'Pinyon Script',cursive;font-weight:400;font-size:40px;color:#5A1E29;text-align:center;margin:6px 0 4px}
+.after .lead{text-align:center;font-style:italic;color:#6E6158;margin:0 auto 22px;max-width:34em;font-size:18px}
+.after label{display:block;font-family:'Libre Caslon Text',serif;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#8C7356;margin:18px 0 6px}
+.after textarea,.after input[type=url]{width:100%;box-sizing:border-box;font:inherit;font-size:18px;padding:10px 12px;border:1px solid #E0D3C1;background:#fff}
+.after textarea{min-height:120px}
+.after .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.after button,.after .pick{font-family:'Libre Caslon Text',serif;font-size:11px;letter-spacing:.2em;padding:12px 16px;background:#5A1E29;color:#F6F0E6;border:0;cursor:pointer;display:inline-block}
+.after .pick input{display:none}
+.after .msg{font-style:italic;color:#6E6158}
+.after .msg.bad{color:#9B2C2C}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:14px}
+.thumbs figure{margin:0;position:relative;background:#fff;padding:5px;box-shadow:0 3px 10px rgba(0,0,0,.1)}
+.thumbs img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}
+.thumbs button{position:absolute;top:8px;right:8px;padding:2px 8px!important;font-size:16px!important;letter-spacing:0!important;background:rgba(58,18,25,.85)!important}
+.after .hint{font-size:15px;color:#8C7356;font-style:italic;margin:6px 0 0}
 @media(max-width:640px){thead{display:none}tr{display:block;border-bottom:1px solid #E0D3C1;padding:8px 0}td{display:block;border:0;padding:3px 12px}td::before{content:attr(data-l);font-family:'Libre Caslon Text',serif;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:#8C7356;margin-right:8px}}
 </style>
 </head>
@@ -59,6 +75,55 @@ td{padding:12px 10px;border-bottom:1px solid #EEE4D6;vertical-align:top}
     const cell = (v) => { let s = String(v == null ? '' : v); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
     const csv = [['Name', 'Reply', 'Guests', 'Dietary', 'Song', 'Note', 'Received'], ...rows.map((r) => [r.name, r.attending ? 'Coming' : 'Not coming', r.attending ? r.guests : 0, r.diet, r.song, r.note, r.created_at])].map((l) => l.map(cell).join(',')).join('\r\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' })); a.download = 'wedding-replies.csv'; a.click();
+  });
+
+  // After the wedding: the same link becomes a thank-you letter with their note and photos.
+  const id = q.get('id') || '', k = q.get('k') || '';
+  const after = document.createElement('section');
+  after.className = 'after';
+  after.innerHTML = `<div class="k">After the wedding</div><h2>Your thank-you letter</h2>
+    <p class="lead">The day after your wedding, your invitation link turns into a thank-you from you both: your note, your favourite photos and your film. Your guests open the same link they already have.</p>
+    <label for="th">Your thank-you note</label><textarea id="th" maxlength="2400" placeholder="Thank you for dancing, laughing and crying happy tears with us…">${esc(data.thanks)}</textarea>
+    <label for="ga">Link to all your photos (optional)</label><input id="ga" type="url" placeholder="https://… your photographer's gallery" value="${esc(data.gallery)}">
+    <label for="vi">A video message or your wedding film (optional)</label><input id="vi" type="url" placeholder="https://youtu.be/… or https://vimeo.com/…" value="${esc(data.video)}">
+    <p class="hint">YouTube or Vimeo. Before the wedding it plays inside your invitation; afterwards, inside your thank-you.</p>
+    <div class="row"><button type="button" id="save">SAVE</button><span class="msg" id="sm"></span></div>
+    <label>Your favourite photos (up to 24)</label>
+    <div class="row"><span class="pick">ADD PHOTOS<input id="ph" type="file" accept="image/jpeg,image/png,image/webp" multiple></span><span class="msg" id="pm"></span></div>
+    <div class="thumbs" id="tb"></div>
+    <div class="row"><a href="/lettre.html?id=${encodeURIComponent(id)}" target="_blank" rel="noopener" style="color:#5A1E29">See your letter as guests see it →</a></div>`;
+  out.after(after);
+  let count = data.photos || 0;
+  const thumbs = () => { document.getElementById('tb').innerHTML = Array.from({ length: count }, (_, i) => `<figure><img src="/api/lettre/photo?id=${encodeURIComponent(id)}&n=${i}&v=${count}" alt="Photo ${i + 1}" loading="lazy"><button type="button" data-n="${i}" aria-label="Remove photo ${i + 1}">×</button></figure>`).join(''); };
+  thumbs();
+  const post = async (path, body) => { const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, k, ...body }) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Something went wrong.'); return j; };
+  const say = (el, t, bad) => { el.textContent = t; el.classList.toggle('bad', !!bad); };
+  document.getElementById('save').addEventListener('click', async () => {
+    const sm = document.getElementById('sm');
+    say(sm, 'Saving…');
+    try { await post('/api/lettre/couple', { thanks: document.getElementById('th').value, gallery: document.getElementById('ga').value, video: document.getElementById('vi').value }); say(sm, 'Saved.'); }
+    catch (e) { say(sm, e.message, true); }
+  });
+  // Photos are made smaller on the phone first (faster, and the hidden location data in photos is left behind).
+  const shrink = (file) => new Promise((ok, no) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => { const s = Math.min(1, 1800 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg', 0.86)); };
+    img.onerror = () => no(new Error('This photo could not be read.'));
+    img.src = url;
+  });
+  document.getElementById('ph').addEventListener('change', async (e) => {
+    const pm = document.getElementById('pm'), files = [...e.target.files];
+    for (let i = 0; i < files.length; i++) {
+      say(pm, `Adding photo ${i + 1} of ${files.length}…`);
+      try { const j = await post('/api/lettre/couple/photo', { photo: await shrink(files[i]) }); count = j.photos; thumbs(); }
+      catch (x) { say(pm, x.message, true); e.target.value = ''; return; }
+    }
+    say(pm, files.length === 1 ? 'Photo added.' : `${files.length} photos added.`);
+    e.target.value = '';
+  });
+  document.getElementById('tb').addEventListener('click', async (e) => {
+    const b = e.target.closest('button[data-n]'); if (!b || !confirm('Remove this photo?')) return;
+    try { const j = await post('/api/lettre/couple/photo-remove', { n: Number(b.dataset.n) }); count = j.photos; thumbs(); } catch (x) { say(document.getElementById('pm'), x.message, true); }
   });
 })();
 </script>

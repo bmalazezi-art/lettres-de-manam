@@ -11,7 +11,9 @@
     "social": "node scripts/make-social.mjs",
     "tiktok": "node scripts/make-tiktok.mjs",
     "backup": "node scripts/backup.mjs",
-    "tiktok:fae": "node scripts/make-fae-tiktok.mjs"
+    "tiktok:fae": "node scripts/make-fae-tiktok.mjs",
+    "tiktok:table": "node scripts/make-table-tiktok.mjs",
+    "tiktok:letter": "node scripts/make-letter-tiktok.mjs"
   },
   "dependencies": {
     "nodemailer": "^6.9.16",

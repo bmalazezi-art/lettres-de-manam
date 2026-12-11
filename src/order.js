@@ -231,6 +231,15 @@
       drawPreview();
     }
   } catch (e) { /* storage not available */ }
+  // Names typed on the home page start the form off.
+  try {
+    const names = JSON.parse(localStorage.getItem('mv-names') || 'null');
+    if (names && !q.get('cancelled')) {
+      let any = false;
+      for (const k of ['name1', 'name2', 'weddingDate']) { const el = form.elements[k]; if (el && !el.value && names[k]) { el.value = names[k]; any = true; } }
+      if (any) drawPreview();
+    }
+  } catch (e) { /* storage not available */ }
 
   // Checking and sending.
   function check() {

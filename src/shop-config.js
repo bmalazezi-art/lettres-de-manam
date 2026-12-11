@@ -43,6 +43,9 @@ window.SHOP = {
     kensington: { invitation: 5.90, details: 2.90, doily: 2.40, seal: 1.90, welcome: 1.40 },   // gold foil costs more
     ashcombe:   { invitation: 4.50, details: 2.20, doily: 2.40, seal: 1.90, welcome: 1.40 },
     rose:       { invitation: 5.20, details: 2.20, doily: 2.40, pearls: 1.60, welcome: 1.40 },
+    hartwell:   { invitation: 5.90, details: 2.40, rsvp: 2.20 },               // letterpress-style print
+    oliveraie:  { invitation: 6.40, details: 2.40, rsvp: 2.20, seal: 1.90 },   // gold-effect print + real wax seal
+    valmont:    { invitation: 5.50, vellum: 1.60, details: 2.40, rsvp: 2.20, seal: 1.90 },
     belle:      { invitation: 4.50, details: 2.20, doily: 2.40, seal: 1.90, welcome: 1.40 }
   },
 

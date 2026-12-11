@@ -120,6 +120,24 @@ window.CATALOG = {
     colours: { rose: 'Blush & Rose', bordeaux: 'Blush & Bordeaux', champagne: 'Ivory & Champagne' },
     pieces: { invitation: 'Invitation with satin bow', details: 'Details card', doily: 'Locations doily', pearls: 'Pearl strand detail', welcome: 'Welcome card (one per guest)' }
   },
+  hartwell: {
+    name: 'Hartwell',
+    page: 'suite-hartwell.html',
+    colours: { bordeaux: 'Bordeaux on Ivory', olive: 'Olive on Ivory', taupe: 'Taupe on Ivory' },
+    pieces: { invitation: 'Invitation with crest', details: 'Details card', rsvp: 'Reply card' }
+  },
+  oliveraie: {
+    name: 'Oliveraie',
+    page: 'suite-oliveraie.html',
+    colours: { olive: 'Olive & Gold', bordeaux: 'Bordeaux & Gold', navy: 'Midnight & Gold' },
+    pieces: { invitation: 'Invitation, gold-effect on coloured card', details: 'Details card', rsvp: 'Reply card', seal: 'Gold wax seal for the envelope' }
+  },
+  valmont: {
+    name: 'Valmont',
+    page: 'suite-valmont.html',
+    colours: { bordeaux: 'Ivory & Bordeaux', olive: 'Ivory & Olive', taupe: 'Champagne & Taupe' },
+    pieces: { invitation: 'Invitation', vellum: 'Vellum band', details: 'Details card', rsvp: 'Reply card', seal: 'Wax seal on the band' }
+  },
   belle: {
     name: 'Belle Époque',
     page: 'suite-belle-epoque.html',
@@ -166,6 +184,21 @@ window.DESIGNS = {
     colours: { navy: { ink: '#1F2A44', card: '#1F2A44' }, bordeaux: { ink: '#5A1E29', card: '#5A1E29' }, forest: { ink: '#3E4A2E', card: '#3E4A2E' } } },
   ashcombe: { doilyPaper: '#F6F1E6', pieces: { invitation: 'Suite-Invitation', details: 'Suite-Details', doily: 'Suite-Doily', welcome: 'Welcome-Botanical' },
     colours: { olive: { paper: '#EFE9DC', ink: '#3C1F24', card: '#5A1E29' }, sage: { paper: '#EFE9DC', ink: '#3E4A2E', card: '#4A5236' }, taupe: { paper: '#F6F2EA', ink: '#4E443B', card: '#8C7356' } } },
+  hartwell: { pieces: { invitation: 'Hartwell-Invitation', details: 'Hartwell-Details', rsvp: 'Hartwell-RSVP' },
+    colours: {
+      bordeaux: { paper: '#F7F3EA', ink: '#5B1E2A', card: '#5B1E2A', cream: '#F1E6D6', env: '#5D6446' },
+      olive: { paper: '#F7F3EA', ink: '#3E4A2E', card: '#4A5236', cream: '#F1EBDB', env: '#5B1E2A' },
+      taupe: { paper: '#F8F4EC', ink: '#4E443B', card: '#8C7356', cream: '#F6F0E4', env: '#A99A82' } } },
+  oliveraie: { pieces: { invitation: 'Oliveraie-Invitation', details: 'Oliveraie-Details', rsvp: 'Oliveraie-RSVP' },
+    colours: {
+      olive: { board: '#4B5236', edgeDark: '#2E3320', edgeLight: '#9AA07A', paper: '#F4EFE3' },
+      bordeaux: { board: '#5A1E29', edgeDark: '#33101A', edgeLight: '#A0606C', paper: '#F4EFE3' },
+      navy: { board: '#1F2A44', edgeDark: '#0F1526', edgeLight: '#5D6B8C', paper: '#F3F0E8' } } },
+  valmont: { pieces: { invitation: 'Valmont-Invitation', vellum: 'Valmont-Vellum', details: 'Valmont-Details', rsvp: 'Valmont-RSVP' },
+    colours: {
+      bordeaux: { paper: '#F4EEE3', ink: '#4A1C24', card: '#4A1C24', cream: '#F2E8DA', waxHi: '#7A2533', wax: '#5A1A26', waxLo: '#360E15', waxInk: '#7A2533' },
+      olive: { paper: '#F4EEE3', ink: '#3E4A2E', card: '#4A5236', cream: '#F1EBDB', waxHi: '#6E7A50', wax: '#4A5236', waxLo: '#2A2F1C', waxInk: '#6E7A50' },
+      taupe: { paper: '#F7F2E9', ink: '#4E443B', card: '#8C7356', cream: '#F6F0E4', waxHi: '#D9BE84', wax: '#B8954F', waxLo: '#8C6A2C', waxInk: '#C9A866' } } },
   belle: { doilyPaper: '#F6F2E8', pieces: { invitation: 'Paris-Nouveau', details: 'Suite-Details', doily: 'Suite-Doily', welcome: 'Welcome-Botanical' },
     colours: { sage: { ink: '#3F4B3B', card: '#3F4B3B' }, gold: { ink: '#8C7356', card: '#8C7356' }, blue: { ink: '#2E3A55', card: '#2E3A55' } } },
   rose: { doilyPaper: '#FBF3EF', pieces: { invitation: 'Pin-BelleRose', details: 'Suite-Details', doily: 'Suite-Doily', welcome: 'Welcome-Champagne' },

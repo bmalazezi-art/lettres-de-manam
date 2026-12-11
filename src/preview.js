@@ -231,11 +231,72 @@
       ceremony: w.venue, ceremonyTime: w.timeWords,
       reception: w.reception, receptionTime: w.reception ? (w.fr ? 'à suivre' : 'to follow') : undefined
     }),
+    'Champ-Flatlay': (w, f) => ({ ...MAP['Champ-Invitation'](w, f), ...MAP['Champ-Vellum'](w, f), ...MAP['Champ-RSVP'](w, f) }),
+    'Ivoire-Flatlay': (w, f) => ({ ...MAP['Ivoire-Invitation'](w, f) }),
+    'Ken-Flatlay': (w, f) => ({ ...MAP['Ken-Invitation'](w, f) }),
+    'Suite-Flatlay': (w, f) => ({ ...MAP['Suite-Doily'](w, f), ...MAP['Suite-Invitation'](w, f) }),
     'Champ-Vellum': (w) => ({
       initials: w.initialsAmp,
       place: w.year ? `${w.town || 'PARIS'} · ${roman(w.year)}` : undefined
     })
   };
+
+  // The real-paper suites: long words shrink to fit instead of running off the card.
+  const fit = (t, base, max) => (t && t.length > max ? String(Math.max(base * 0.6, (base * max) / t.length).toFixed(1)) : undefined);
+  const capsDate = (w) => (w.fr ? w.dateLine : w.dateLineNoComma || w.dateLine);
+  const rsvpCaps = (w) => { const t = w.rsvpLine && w.rsvpLine.toUpperCase(); return { rsvpCaps: t, rsvpSize: fit(t, 11.5, 30) }; };
+  const detailsFit = (w) => {
+    const d = { ...(w.details || {}) };
+    for (let i = 1; i <= 4; i++) { const t = d['d' + i + 't']; if (t && t !== '\u00a0') d['d' + i + 's'] = fit(t, 17, 36); }
+    return d;
+  };
+  const romanDate = (f) => {
+    if (!f.weddingDate) return {};
+    const d = new Date(f.weddingDate + 'T12:00:00');
+    return { dateRoman: `${d.getDate()} · ${roman(d.getMonth() + 1)}`, yearRoman: roman(d.getFullYear()) };
+  };
+  Object.assign(MAP, {
+    'Hartwell-Invitation': (w) => {
+      const dc = capsDate(w) && capsDate(w).toUpperCase();
+      const yt = w.yearWords && (w.timeWords ? `${w.yearWords} · ${w.fr ? 'À' : 'AT'} ${w.timeWords.toUpperCase()}` : w.yearWords);
+      const rec = w.reception ? (w.fr ? `puis à ${w.reception}` : `and afterwards at ${w.reception}`) : w.venue ? ' ' : undefined;
+      return {
+        headTop: w.fr ? 'AVEC LEURS FAMILLES' : undefined, andWord: w.fr ? 'et' : undefined,
+        reqA: w.fr ? 'vous prient de leur faire l’honneur' : undefined, reqB: w.fr ? 'd’assister à leur mariage' : undefined,
+        name1: w.name1, name2: w.name2, name1Size: fit(w.name1, 74, 9), name2Size: fit(w.name2, 74, 9), initialsSpace: w.initialsSpace,
+        dateCaps: dc, dateSize: fit(dc, 13.5, 32), yearTime: yt, yearSize: fit(yt, 10.5, 50),
+        venue: w.venue, venueSize: fit(w.venue, 17, 42), reception: rec, receptionSize: fit(rec, 17, 42), town: w.town
+      };
+    },
+    'Hartwell-Details': (w) => detailsFit(w),
+    'Hartwell-RSVP': (w) => rsvpCaps(w),
+    'Oliveraie-Invitation': (w) => ({
+      headTop: w.fr ? 'NOUS NOUS MARIONS' : undefined,
+      name1: w.name1, name2: w.name2, name1Size: fit(w.name1, 88, 8), name2Size: fit(w.name2, 88, 8),
+      dateLine: w.dateLine, dateSize: fit(w.dateLine, 20, 36), yearWords: w.yearWords,
+      timeCaps: w.timeWords && `${w.fr ? 'À' : 'AT'} ${w.timeWords.toUpperCase()}`,
+      venue: w.venue, venueSize: fit(w.venue, 22, 32), town: w.town, evening: w.fr ? 'dîner & soirée dansante' : undefined
+    }),
+    'Oliveraie-Details': (w) => detailsFit(w),
+    'Oliveraie-RSVP': (w) => rsvpCaps(w),
+    'Valmont-Invitation': (w) => {
+      const dc = capsDate(w) && (w.timeWords ? `${capsDate(w)} · ${w.fr ? 'à' : 'at'} ${w.timeWords}` : capsDate(w)).toUpperCase();
+      const rec = w.reception ? (w.fr ? `puis dîner et soirée dansante à ${w.reception}` : `and afterwards for dinner and dancing at ${w.reception}`) : w.venue ? ' ' : undefined;
+      return {
+        headTop: w.fr ? 'AVEC LEURS FAMILLES' : undefined,
+        request: w.fr ? 'vous prient d’assister à leur mariage' : undefined,
+        name1: w.name1, name2: w.name2, name1Size: fit(w.name1, 82, 9), name2Size: fit(w.name2, 82, 9),
+        dateCaps: dc, dateSize: fit(dc, 11, 42), venue: w.venue, venueSize: fit(w.venue, 21, 34),
+        reception: rec, receptionSize: fit(rec, 15.5, 52), town: w.town
+      };
+    },
+    'Valmont-Vellum': (w, f) => romanDate(f),
+    'Valmont-Details': (w) => detailsFit(w),
+    'Valmont-RSVP': (w) => rsvpCaps(w),
+    'Hartwell-Flatlay': (w, f) => ({ ...MAP['Hartwell-Details'](w, f), ...MAP['Hartwell-RSVP'](w, f), ...MAP['Hartwell-Invitation'](w, f) }),
+    'Oliveraie-Flatlay': (w, f) => ({ ...MAP['Oliveraie-Details'](w, f), ...MAP['Oliveraie-RSVP'](w, f), ...MAP['Oliveraie-Invitation'](w, f), initials: w.initialsSpace }),
+    'Valmont-Flatlay': (w, f) => ({ ...MAP['Valmont-Details'](w, f), ...MAP['Valmont-RSVP'](w, f), ...MAP['Valmont-Vellum'](w, f), ...MAP['Valmont-Invitation'](w, f), initials: w.initialsSpace })
+  });
 
   const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 

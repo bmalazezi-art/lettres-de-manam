@@ -172,3 +172,34 @@ footer .by a{color:inherit}
 
 .seal.still{position:relative;left:auto;top:auto;margin:20px auto 0;width:96px;height:96px;animation:none;cursor:default}
 .seal.still .ring{display:none}
+
+/* sealed until a date */
+.stage.sealed .hint span{animation:none;line-height:1.9}
+.hint .lockcount{display:inline-block;font-family:var(--serif,Georgia),serif;font-weight:400;font-size:18px;letter-spacing:.14em;margin-top:4px}
+.hint.nudge span{animation:nudge .5s ease}
+.seal.locked{animation:locked .55s ease}
+@keyframes locked{20%{transform:rotate(-7deg)}40%{transform:rotate(6deg)}60%{transform:rotate(-4deg)}80%{transform:rotate(2deg)}}
+@keyframes nudge{30%{transform:scale(1.08)}}
+
+/* video message */
+.video{position:relative;max-width:520px;margin:26px auto 0;aspect-ratio:16/9;background:var(--ink);box-shadow:0 14px 30px rgba(0,0,0,.18);border:6px solid var(--paper);outline:1px solid color-mix(in srgb,var(--accent) 50%,transparent)}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video-demo{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--paper);font-family:var(--caps);font-size:10px;letter-spacing:.3em;text-transform:uppercase;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--env) 80%,#fff 8%),var(--env2))}
+.video-demo .play{width:58px;height:58px;border-radius:50%;border:1px solid currentColor;position:relative}
+.video-demo .play::after{content:"";position:absolute;left:23px;top:18px;border:11px solid transparent;border-left:17px solid currentColor;border-right:0}
+
+/* after the wedding: thank-you */
+.thanks-hero .names.merci{font-size:clamp(72px,24vw,120px)}
+.note{max-width:420px;margin:22px auto 0}
+.note p{font-family:var(--serif,Georgia),serif;font-style:italic;font-size:19px;line-height:1.6;color:var(--ink);margin:0 0 14px}
+.photos{display:grid;grid-template-columns:repeat(2,1fr);gap:22px 16px;max-width:460px;margin:28px auto 6px}
+.ph{margin:0;background:#fff;padding:8px 8px 10px;box-shadow:0 8px 20px rgba(0,0,0,.14);transform:rotate(var(--r))}
+.ph .pic{display:block;width:100%;aspect-ratio:4/5;overflow:hidden;background:var(--paper2);border:0;padding:0;cursor:zoom-in}
+.ph .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.ph.demo .pic{display:flex;align-items:center;justify-content:center;color:var(--accent);cursor:default}
+.ph.demo .pic svg{width:100%;height:auto;max-height:100%}
+.ph figcaption{font-family:var(--script);font-size:20px;color:var(--soft);margin-top:4px}
+.lightbox{position:fixed;inset:0;z-index:50;background:rgba(10,6,6,.92);display:flex;align-items:center;justify-content:center}
+.lightbox img{max-width:94vw;max-height:86vh;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.lightbox button{position:absolute;background:none;border:0;color:#fff;font-size:40px;line-height:1;padding:14px;cursor:pointer;opacity:.8}
+.lightbox .x{top:8px;right:10px}.lightbox .pv{left:4px;top:50%;margin-top:-34px}.lightbox .nx{right:4px;top:50%;margin-top:-34px}

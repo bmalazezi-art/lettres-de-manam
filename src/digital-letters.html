@@ -42,6 +42,13 @@
 .price-box { width: 100%; background: #FBF8F3; border: 1px solid #DCCFBD; padding: 18px 22px; display: flex; flex-direction: column; gap: 6px; }
 .price-box .sum-total { margin: 0; border: 0; padding: 0; }
 @media (max-width: 900px) { .live { position: static; width: 100%; flex-basis: 100%; order: -1; } }
+.extras { padding-block: 10px 70px; }
+.extras-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin-top: 22px; }
+.extras-grid a { display: flex; flex-direction: column; gap: 8px; padding: 24px 22px; border: 1px solid var(--line); background: var(--linen); text-decoration: none; color: var(--ink); transition: transform .3s, box-shadow .3s; }
+.extras-grid a:hover { transform: translateY(-3px); box-shadow: 0 12px 26px rgba(70,50,35,0.14); }
+.extras-grid b { font-family: var(--display); font-weight: 500; font-size: 24px; line-height: 1.15; }
+.extras-grid span { font-size: 16px; color: var(--soft-ink); }
+.extras-grid em { font-style: normal; font-size: 12px; letter-spacing: 0.2em; color: var(--bordeaux); margin-top: auto; padding-top: 6px; }
 </style>
 </head>
 <body>
@@ -84,6 +91,15 @@
 <div><b>3 · They reply</b><p>Guests answer on the letter itself. You see every reply, with dietary wishes and song requests, on your own private page.</p></div>
 </section>
 
+<section class="wrap extras" aria-label="Also inside every letter">
+<p class="script" style="margin:0;font-size:44px;color:var(--bordeaux);text-align:center">Also inside</p>
+<div class="extras-grid">
+<a href="lettre.html?d=olive&amp;sealed=demo" target="_blank" rel="noopener"><b>Sealed until the day</b><span>Send it early and keep it a secret: the seal will not break before the date you choose, with a countdown on the envelope.</span><em>TRY TO OPEN IT →</em></a>
+<a href="lettre.html?d=riviera&amp;video&amp;open" target="_blank" rel="noopener"><b>A video message</b><span>Record a few words to your guests and add the link. It plays right inside your letter.</span><em>SEE WHERE IT PLAYS →</em></a>
+<a href="lettre.html?d=bordeaux&amp;thanks" target="_blank" rel="noopener"><b>After the wedding, a thank-you</b><span>The day after, the same link becomes a thank-you from you both, with your note and favourite photos. Nothing new to send.</span><em>OPEN THE THANK-YOU →</em></a>
+</div>
+</section>
+
 <section class="wrap" id="order" style="padding-bottom:90px">
 <div class="order-layout">
 <form id="letterForm" class="order-form" novalidate>
@@ -117,6 +133,10 @@
 <div class="field"><label for="programme">Programme</label><textarea id="programme" name="programme" rows="4" placeholder="One line each, e.g.&#10;16:00 Ceremony - in the gardens&#10;17:30 Champagne - on the terrace&#10;19:30 Dinner&#10;22:00 Dancing"></textarea><span class="hint">Time, then what happens, then where (after a dash). Leave empty to hide.</span></div>
 <div class="field"><label for="story">Your story</label><textarea id="story" name="story" rows="4" placeholder="One chapter per line, e.g.&#10;2019 - The first hello - A borrowed umbrella on a rainy Tuesday.&#10;2026 - The question - A quiet morning and a small box."></textarea><span class="hint">Year - title - a sentence or two. Leave empty to hide.</span></div>
 <div class="field"><label for="details">Details for guests</label><textarea id="details" name="details" rows="4" placeholder="One topic per line, e.g.&#10;Dress code: Black tie optional&#10;Where to stay: Rooms are held at Hotel Emerald&#10;Children: An adults-only evening"></textarea></div>
+<div class="row2">
+<div class="field"><label for="video">A video message <small>(optional)</small></label><input id="video" name="video" type="url" maxlength="300" placeholder="https://youtu.be/…"><span class="hint">A YouTube or Vimeo link. It plays inside your letter.</span></div>
+<div class="field"><label for="opensOn">Keep it sealed until <small>(optional)</small></label><input id="opensOn" name="opensOn" type="date"><span class="hint">Send it early: guests see a countdown on the seal until that day.</span></div>
+</div>
 </fieldset>
 
 <fieldset class="step">

@@ -24,10 +24,10 @@ const CARD_AREA = {
   'C3-Sage': [124, 128, 352, 600]
 };
 // Printed width of each piece, in inches. Height follows the design's proportions.
-const PRINT_WIDTH_IN = { invitation: 5, details: 4.25, rsvp: 4.25, doily: 3.75, vellum: 5, welcome: 5, std_arch: 5, std_avion: 7, std_gold: 7, std_riviera: 7, std_lumieres: 5 };
+const PRINT_WIDTH_IN = { invitation: 5, details: 4.25, rsvp: 4.25, doily: 3.75, vellum: 5.4, welcome: 5, std_arch: 5, std_avion: 7, std_gold: 7, std_riviera: 7, std_lumieres: 5 };
 const PHONE_WIDTH_PX = 1080;
 
-const FONTS = 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Italiana&family=Monsieur+La+Doulaise&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Parisienne&family=Pinyon+Script&family=Bodoni+Moda:ital,wght@0,400;0,500;1,400&display=swap';
+const FONTS = 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Italiana&family=Monsieur+La+Doulaise&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Parisienne&family=Pinyon+Script&family=Bodoni+Moda:ital,wght@0,400;0,500;1,400&family=Cormorant+SC:wght@500&display=swap';
 
 function pageHtml(root, design, props) {
   const t = liveTemplate(design, props);
@@ -36,7 +36,7 @@ function pageHtml(root, design, props) {
     width: t.width,
     height: t.height,
     html: `<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="${FONTS}">
-<style>html,body{margin:0;padding:0;background:transparent}body.print .decor{display:none!important}#frame{position:relative;overflow:hidden}#mover{transform-origin:0 0}</style>
+<style>html,body{margin:0;padding:0;background:transparent}body.print .decor{display:none!important}body.print .fx{filter:none!important}body.print .fxclip{clip-path:none!important}body.print .vface{background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}#frame{position:relative;overflow:hidden}#mover{transform-origin:0 0}</style>
 </head><body><div id="frame"><div id="mover"><div class="art live" data-live="${design}"><div class="art-inner" style="width:${t.width}px;height:${t.height}px"></div>
 <template>${t.template}</template><script type="application/json">${JSON.stringify(t.defaults).replace(/</g, '\\u003c')}</script></div></div></div>
 <script>${previewJs}</script></body></html>`

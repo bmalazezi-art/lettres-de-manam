@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Valmont invitation</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pinyon+Script&amp;family=Monsieur+La+Doulaise&amp;family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Cormorant+SC:wght@500&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width:500px;height:700px;position:relative">
+<svg width="500" height="700" viewBox="0 0 500 700" aria-hidden="true" style="position:absolute;inset:0;overflow:visible">
+<defs><filter id="paper" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="1.05" numOctaves="4" seed="3" result="n"></feTurbulence><feDiffuseLighting in="n" surfaceScale="1.05" diffuseConstant="1" lighting-color="#fff" result="lit"><feDistantLight azimuth="225" elevation="48"></feDistantLight></feDiffuseLighting><feColorMatrix in="lit" type="matrix" values="0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0 0 0 0 1" result="g"></feColorMatrix><feComponentTransfer in="g" result="g2"><feFuncR type="linear" slope="0.5" intercept="0.62"></feFuncR><feFuncG type="linear" slope="0.5" intercept="0.62"></feFuncG><feFuncB type="linear" slope="0.5" intercept="0.62"></feFuncB></feComponentTransfer><feBlend in="SourceGraphic" in2="g2" mode="multiply" result="m"></feBlend><feComposite in="m" in2="SourceAlpha" operator="in"></feComposite></filter><filter id="tooth" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="1.05" numOctaves="4" seed="3"></feTurbulence><feDiffuseLighting surfaceScale="1.05" diffuseConstant="1" lighting-color="#fff"><feDistantLight azimuth="225" elevation="48"></feDistantLight></feDiffuseLighting><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -0.33 -0.33 -0.33 0 0.62"></feColorMatrix></filter><filter id="press" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="7" result="grain"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="grain" scale="1" xChannelSelector="R" yChannelSelector="G" result="ink"></feDisplacementMap><feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="2" seed="11" result="blot"></feTurbulence><feColorMatrix in="blot" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.9 1.15" result="dens"></feColorMatrix><feComposite in="ink" in2="dens" operator="in" result="mott"></feComposite><feMerge result="inkd"><feMergeNode in="mott"></feMergeNode><feMergeNode in="mott"></feMergeNode></feMerge><feGaussianBlur in="SourceAlpha" stdDeviation="0.5" result="ab"></feGaussianBlur><feOffset in="ab" dx="-0.7" dy="-0.8" result="o1"></feOffset><feComposite in="SourceAlpha" in2="o1" operator="out" result="inner"></feComposite><feFlood flood-color="#000" flood-opacity="0.26"></feFlood><feComposite in2="inner" operator="in" result="shade"></feComposite><feOffset in="ab" dx="0.7" dy="0.8" result="o2"></feOffset><feComposite in="o2" in2="SourceAlpha" operator="out" result="lipA"></feComposite><feFlood flood-color="#fff" flood-opacity="0.22"></feFlood><feComposite in2="lipA" operator="in" result="lip"></feComposite><feMerge><feMergeNode in="lip"></feMergeNode><feMergeNode in="inkd"></feMergeNode><feMergeNode in="shade"></feMergeNode></feMerge></filter><linearGradient id="bend" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"></stop><stop offset=".5" stop-color="#fff" stop-opacity="0"></stop><stop offset="1" stop-color="#6b5640" stop-opacity=".10"></stop></linearGradient><clipPath id="cl"><path d="M2 0H498Q500 0 500 2V698Q500 700 498 700H2Q0 700 0 698V2Q0 0 2 0Z"></path></clipPath></defs>
+<g class="fxclip" clip-path="url(#cl)">
+<rect width="500" height="700" fill="{{paper}}" class="fx" filter="url(#paper)"></rect>
+<g fill="{{ink}}" class="fx" filter="url(#press)">
+<text x="250" y="92" text-anchor="middle" font-family="'Cormorant SC', 'Cormorant Garamond', Georgia, serif" font-size="12" letter-spacing="4">{{headTop}}</text>
+<text x="250" y="192" text-anchor="middle" font-family="'Monsieur La Doulaise', 'Pinyon Script', cursive" font-size="{{name1Size}}" >{{name1}}</text>
+<text x="250" y="240" text-anchor="middle" font-family="'Monsieur La Doulaise', 'Pinyon Script', cursive" font-size="40" >&amp;</text>
+<text x="250" y="316" text-anchor="middle" font-family="'Monsieur La Doulaise', 'Pinyon Script', cursive" font-size="{{name2Size}}" >{{name2}}</text>
+<text x="250" y="532" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-size="16" font-style="italic">{{request}}</text>
+<text x="250" y="572" text-anchor="middle" font-family="'Cormorant SC', 'Cormorant Garamond', Georgia, serif" font-size="{{dateSize}}" letter-spacing="2.2">{{dateCaps}}</text>
+<text x="250" y="614" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-size="{{venueSize}}" >{{venue}}</text>
+<text x="250" y="638" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-size="{{receptionSize}}" font-style="italic">{{reception}}</text>
+<text x="250" y="670" text-anchor="middle" font-family="'Cormorant SC', 'Cormorant Garamond', Georgia, serif" font-size="10.5" letter-spacing="4">{{town}}</text>
+</g>
+<rect width="500" height="700" fill="#000" class="fx decor" filter="url(#tooth)" opacity=".5"></rect>
+<rect width="500" height="700" fill="url(#bend)" class="decor"></rect>
+</g>
+
+
+</svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"paper":{"editor":"color","default":"#F4EEE3"},"ink":{"editor":"color","default":"#4A1C24"},"headTop":{"editor":"text","default":"TOGETHER WITH THEIR FAMILIES"},"name1":{"editor":"text","default":"Charlotte"},"name2":{"editor":"text","default":"Edward"},"name1Size":{"editor":"text","default":"82"},"name2Size":{"editor":"text","default":"82"},"request":{"editor":"text","default":"request the honour of your presence at their marriage"},"dateCaps":{"editor":"text","default":"SATURDAY THE FOURTEENTH OF AUGUST · AT FOUR O’CLOCK"},"dateSize":{"editor":"text","default":"11"},"venue":{"editor":"text","default":"Château de Valmont"},"venueSize":{"editor":"text","default":"21"},"reception":{"editor":"text","default":"and afterwards for dinner and dancing"},"receptionSize":{"editor":"text","default":"15.5"},"town":{"editor":"text","default":"ÎLE-DE-FRANCE"},"$preview":{"width":500,"height":700}}'>
+class Component extends DCLogic {}
+</script>
+</body>
+</html>

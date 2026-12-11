@@ -31,6 +31,7 @@ const W = {
     ['Gifts', 'Your presence is the greatest gift. If you wish to give something, a contribution to our honeymoon would be treasured.'],
   ],
 };
+Object.assign(W, { thanks: [], photos: 0, video: '', gallery: '', opensOn: '' });
 const THEMES = {
   bordeaux: {
     title: 'La Lettre Bordeaux',
@@ -88,6 +89,11 @@ function fromDetails(d, keepDemo) {
   if (story.length || !keepDemo) out.story = story;
   const faq = lines(d.details, 8).map((l) => { const i = l.indexOf(':'); return i > 0 ? [str(l.slice(0, i), 50), str(l.slice(i + 1), 400)] : ['Good to know', str(l, 400)]; });
   if (faq.length || !keepDemo) out.faq = faq;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(d.opensOn || '')) out.opensOn = d.opensOn;
+  out.video = /^https:\/\/(www\.youtube-nocookie\.com\/embed\/|player\.vimeo\.com\/video\/)/.test(d.video || '') ? d.video : '';
+  out.thanks = lines(d.thanks, 6).map((x) => str(x, 600));
+  out.gallery = /^https:\/\//.test(d.gallery || '') ? str(d.gallery, 300) : '';
+  out.photos = Math.max(0, Math.min(24, Number(d.photos) || 0));
   return out;
 }
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -122,6 +128,20 @@ if (orderId) {
 if (live) { if (THEMES[live.design]) key = live.design; Object.assign(W, fromDetails(live.w || {}, isPreview && !(live.w && (live.w.name1 || live.w.name2)))); }
 else if (key === 'riviera') Object.assign(W, { when: '2027-08-14T18:00:00', timeLine: 'at six o’clock in the evening', venue: 'Villa Belle Rive', town: 'Nice, France', address: 'Villa Belle Rive, Nice, France',
   programme: [['rings', '18:00', 'The ceremony', 'on the terrace above the sea'], ['glasses', '19:00', 'Aperitivo', 'as the sun goes down'], ['candle', '20:30', 'Dinner', 'under the string lights'], ['music', '22:30', 'Dancing', 'until the stars give up']] });
+// demo extras for the shop page: ?sealed=YYYY-MM-DD, ?thanks, ?video
+if (!live && !isPreview) {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(q.get('sealed') || '')) W.opensOn = q.get('sealed');
+  else if (q.get('sealed') === 'demo') { const d = new Date(Date.now() + 40 * 86400e3); W.opensOn = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+  if (q.has('video')) W.video = 'demo';
+  if (q.has('thanks')) Object.assign(W, { demoThanks: true, thanks: ['Thank you for dancing, laughing and crying happy tears with us. Our wedding was more beautiful than we ever imagined, because you were there.', 'Here are a few of our favourite moments. With all our love.'], photos: 6 });
+}
+if (isPreview && live && live.w && /^\d{4}-\d{2}-\d{2}$/.test(live.w.opensOn || '')) W.opensOn = live.w.opensOn;
+if (isPreview && live && live.w && live.w.video) W.video = 'demo';
+const sealedUntil = live && live.sealed ? new Date(live.w.opensOn + 'T00:00:00').getTime()
+  : W.opensOn && !isPreview ? new Date(W.opensOn + 'T00:00:00').getTime() : 0;
+const isSealed = sealedUntil > Date.now();
+const afterWedding = Date.now() > new Date(W.when).getTime() + 20 * 3600e3;
+const thanksMode = !isSealed && (W.demoThanks || (afterWedding && (W.thanks.length || W.photos)));
 const T = THEMES[key];
 const guest = (q.get('to') || '').trim().slice(0, 60);
 const root = document.documentElement;
@@ -349,13 +369,13 @@ const miniArt = key === 'riviera' ? `<div style="position:absolute;left:0;right:
 coverEl.innerHTML = `<div class="stage">
   <div class="env">
     <div class="back"></div>
-    <div class="card z-card">${miniArt}<div class="grain"></div><div class="mini" ${key === 'riviera' ? 'style="padding-top:46%"' : ''}><div class="k">${esc(W.hosts).toUpperCase()}</div><div class="n">${n1} &amp; ${n2}</div><div class="d">${esc(W.dateBig)}</div></div></div>
+    <div class="card z-card">${miniArt}<div class="grain"></div><div class="mini" ${key === 'riviera' ? 'style="padding-top:46%"' : ''}><div class="k">${esc(W.hosts).toUpperCase()}</div><div class="n">${n1} &amp; ${n2}</div><div class="d">${thanksMode ? 'Merci' : esc(W.dateBig)}</div></div></div>
     <div class="front z-front"></div>
     <div class="flap"><div class="ff" style="position:absolute;inset:0;backface-visibility:hidden"></div><div class="fb" style="position:absolute;inset:0;transform:rotateX(180deg);backface-visibility:hidden"></div></div>
   </div>
-  <div class="cover-text"><div class="to">${guest ? `A letter for ${esc(guest)}` : 'A love letter from'}</div><div class="names">${n1} <span class="amp">&amp;</span> ${n2}</div></div>
+  <div class="cover-text"><div class="to">${thanksMode ? (guest ? `A thank-you for ${esc(guest)}` : 'A thank-you from') : guest ? `A letter for ${esc(guest)}` : 'A love letter from'}</div><div class="names">${n1} <span class="amp">&amp;</span> ${n2}</div></div>
   <button class="seal" aria-label="Open the invitation">${sealSVG(T.seal, W.initials)}</button>
-  <div class="hint"><span>Tap the seal to open</span></div>
+  <div class="hint"><span>${isSealed ? '' : 'Tap the seal to open'}</span></div>
   <div class="grain"></div><div class="fibres"></div>
 </div>`;
 const stage = coverEl.querySelector('.stage');
@@ -371,7 +391,31 @@ const heroTop = {
   riviera: '',
 }[key];
 const L = document.getElementById('letter');
+const videoHTML = W.video ? `<section class="rv"><div class="kicker">A message from us</div><h2>${thanksMode ? 'Our film' : 'Press play'}</h2>${flourish}
+  <div class="video">${W.video === 'demo' ? `<div class="video-demo"><span class="play"></span><span>Your video message plays here</span></div>`
+    : `<iframe src="${esc(W.video)}" title="A video message from ${n1} and ${n2}" loading="lazy" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`}</div></section>` : '';
+const DEMO_SCENES = [() => manorSVG(), () => sunsetSVG(320, 240, true), () => monoSVG(), () => villaSVG(), () => garland('#7F8452', '#4E5530'), () => `<svg viewBox="-40 -40 80 70" aria-hidden="true"><g transform="scale(1.4)">${MOTIF.sprig('currentColor')}</g></svg>`];
+const photoSrc = (i) => `/api/lettre/photo?id=${encodeURIComponent(orderId)}&n=${i}`;
 const mapUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(W.address);
+if (thanksMode) {
+  L.innerHTML = `
+<section class="hero thanks-hero"><div class="inner"><div class="grain"></div><div class="frame"></div>
+  ${key === 'avion' ? `<div style="position:absolute;top:30px;right:30px;transform:rotate(4deg)">${stampSVG()}</div><div style="height:70px"></div>` : heroTop || ''}
+  <div class="kicker">With all our love</div>
+  <div class="names merci">Merci</div>
+  <div class="req">from ${n1} &amp; ${n2}</div>
+  <div class="dl">We married on ${esc(W.dateLine)}<br>${esc(W.venue)}${W.town ? ', ' + esc(W.town) : ''}</div>
+  <div class="scroll">Scroll<i></i></div></div></section>
+${W.thanks.length ? `<section class="alt rv"><div class="kicker">A note for you</div><h2>Thank you</h2>${flourish}<div class="note">${W.thanks.map((p) => `<p>${esc(p)}</p>`).join('')}</div></section>` : ''}
+${W.photos ? `<section class="rv"><div class="kicker">Our favourite moments</div><h2>The day</h2>${flourish}
+  <div class="photos">${Array.from({ length: W.photos }, (_, i) => W.demoThanks
+    ? `<figure class="ph demo" style="--r:${[-3, 2, -1.5, 3, -2.5, 1.5][i % 6]}deg"><div class="pic">${DEMO_SCENES[i % DEMO_SCENES.length]()}</div><figcaption>${['the vows', 'golden hour', 'our names', 'the terrace', 'the tables', 'the first dance'][i % 6]}</figcaption></figure>`
+    : `<figure class="ph" style="--r:${[-3, 2, -1.5, 3, -2.5, 1.5][i % 6]}deg"><button class="pic" data-n="${i}" aria-label="Open photo ${i + 1}"><img src="${photoSrc(i)}" alt="Photo ${i + 1} from the wedding" loading="lazy"></button></figure>`).join('')}</div>
+  ${W.gallery ? `<div class="btns"><a class="btn solid" href="${esc(W.gallery)}" target="_blank" rel="noopener">See all our photos</a></div>` : ''}</section>`
+  : W.gallery ? `<section class="rv"><div class="kicker">Our favourite moments</div><h2>The photos</h2><div class="btns"><a class="btn solid" href="${esc(W.gallery)}" target="_blank" rel="noopener">See all our photos</a></div></section>` : ''}
+${videoHTML}
+<footer>${monoSVG()}<div class="wl">With love, ${n1} &amp; ${n2}</div><div class="by">Made by <a href="index.html">Lettres de Manam</a></div></footer>`;
+} else {
 L.innerHTML = `
 <section class="hero">
   ${key === 'riviera' ? `<div style="height:42vh;min-height:250px;position:relative">${sunsetSVG(480, 330)}</div>` : ''}
@@ -386,6 +430,7 @@ L.innerHTML = `
     ${key === 'riviera' ? '' : '<div class="scroll">Scroll<i></i></div>'}
   </div>
 </section>
+${videoHTML}
 <section class="alt rv"><div class="kicker">Counting down</div><h2>Until we say oui</h2><div class="count" id="count"></div></section>
 ${W.programme.length ? `<section class="rv"><div class="kicker">The day</div><h2>Programme</h2>${flourish}
   <ol class="timeline">${W.programme.map(([ic, t, w, p]) => `<li><div class="ic">${icon(ic)}</div>${t ? `<div class="t">${esc(t)}</div>` : ''}<div class="w">${esc(w)}</div>${p ? `<div class="p">${esc(p)}</div>` : ''}</li>`).join('')}</ol></section>` : ''}
@@ -407,10 +452,27 @@ ${W.faq.length ? `<section class="alt rv"><div class="kicker">Good to know</div>
     <button class="btn solid" type="submit">Send my reply</button><div class="err" id="re" role="alert"></div>
   </form></div></section>
 <footer>${monoSVG()}<div class="wl">With love, ${n1} &amp; ${n2}</div><div class="by">Made by <a href="index.html">Lettres de Manam</a></div></footer>`;
+}
+if (live && live.sealed) L.innerHTML = ''; // nothing inside until the day it opens
+
+/* photos open full screen */
+L.addEventListener('click', (e) => {
+  const b = e.target.closest('.ph button.pic'); if (!b) return;
+  const box = document.createElement('div'); box.className = 'lightbox'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Photo');
+  let n = Number(b.dataset.n);
+  const show = () => { box.innerHTML = `<img src="${photoSrc(n)}" alt="Photo ${n + 1}"><button class="x" aria-label="Close">×</button>${W.photos > 1 ? '<button class="pv" aria-label="Previous">‹</button><button class="nx" aria-label="Next">›</button>' : ''}`; };
+  show(); document.body.appendChild(box);
+  box.addEventListener('click', (ev) => {
+    if (ev.target.closest('.pv')) { n = (n + W.photos - 1) % W.photos; show(); }
+    else if (ev.target.closest('.nx')) { n = (n + 1) % W.photos; show(); }
+    else box.remove();
+  });
+});
 
 /* countdown */
 const target = new Date(W.when).getTime(), cEl = document.getElementById('count');
 function tick() {
+  if (!cEl) return;
   let s = Math.max(0, Math.floor((target - Date.now()) / 1000));
   const d = Math.floor(s / 86400); s -= d * 86400; const h = Math.floor(s / 3600); s -= h * 3600; const m = Math.floor(s / 60); s -= m * 60;
   cEl.innerHTML = [[d, 'Days'], [h, 'Hours'], [m, 'Minutes'], [s, 'Seconds']].map(([v, l]) => `<div><b>${String(v).padStart(2, '0')}</b><small>${l}</small></div>`).join('');
@@ -418,7 +480,7 @@ function tick() {
 tick(); setInterval(tick, 1000);
 
 /* calendar file */
-document.getElementById('ics').addEventListener('click', (e) => {
+document.getElementById('ics')?.addEventListener('click', (e) => {
   e.preventDefault();
   const st = new Date(W.when), en = new Date(st.getTime() + 10 * 3600e3), f = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
   const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Lettres de Manam//Invitation//EN', 'BEGIN:VEVENT', `UID:${f(st)}-${W.initials.join('')}@lettresdemanam`, `DTSTAMP:${f(new Date())}`,
@@ -428,7 +490,7 @@ document.getElementById('ics').addEventListener('click', (e) => {
 
 /* RSVP: a real invitation sends it to the couple; the demo keeps it in this browser */
 const form = document.getElementById('rf');
-form.addEventListener('submit', async (e) => {
+form?.addEventListener('submit', async (e) => {
   e.preventDefault();
   const data = Object.fromEntries(new FormData(form));
   const err = document.getElementById('re');
@@ -459,9 +521,23 @@ function open() {
   setTimeout(() => { stage.classList.add('s4'); document.body.classList.add('opened'); scrollTo(0, 0); }, 3650);
   setTimeout(() => { coverEl.remove(); }, 4700);
 }
-seal.addEventListener('click', open);
-stage.querySelector('.env').addEventListener('click', open);
-if (q.has('open')) { coverEl.remove(); document.body.classList.add('opened'); }
+const hintEl = stage.querySelector('.hint span');
+function sealedText() {
+  let s = Math.max(0, Math.floor((sealedUntil - Date.now()) / 1000));
+  if (!s) { location.reload(); return; }
+  const d = Math.floor(s / 86400); s -= d * 86400; const h = Math.floor(s / 3600); s -= h * 3600; const m = Math.floor(s / 60); s -= m * 60;
+  const od = new Date(sealedUntil);
+  hintEl.innerHTML = `Opens on ${od.getDate()} ${MONTHS[od.getMonth()]}<br><b class="lockcount">${d ? d + ' days · ' : ''}${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}</b>`;
+}
+function tryOpen() {
+  if (!isSealed) return open();
+  seal.classList.remove('locked'); void seal.offsetWidth; seal.classList.add('locked');
+  stage.querySelector('.hint').classList.remove('nudge'); void stage.offsetWidth; stage.querySelector('.hint').classList.add('nudge');
+}
+if (isSealed) { stage.classList.add('sealed'); sealedText(); setInterval(sealedText, 1000); seal.setAttribute('aria-label', 'This letter is still sealed'); }
+seal.addEventListener('click', tryOpen);
+stage.querySelector('.env').addEventListener('click', tryOpen);
+if (q.has('open') && !isSealed) { coverEl.remove(); document.body.classList.add('opened'); }
 
 /* gentle reveal while scrolling */
 const io = new IntersectionObserver((es) => es.forEach((x) => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }), { threshold: 0.12 });

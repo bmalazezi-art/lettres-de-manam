@@ -11,7 +11,8 @@ import { isLettre, replyCount } from './lettre.mjs';
 
 const LETTER_FIELDS = [['name1', 'Partner 1 (first name)', 40], ['name2', 'Partner 2 (first name)', 40], ['hosts', 'Line above the names', 90], ['weddingDate', 'Date (YYYY-MM-DD)', 10], ['weddingTime', 'Time (HH:MM)', 5],
   ['ceremony', 'Venue', 80], ['town', 'Town & country', 80], ['venueAddress', 'Address for the map', 160], ['rsvpBy', 'Reply by (YYYY-MM-DD)', 10],
-  ['programme', 'Programme (one per line)', 1200], ['story', 'Story (one chapter per line)', 2000], ['details', 'Details (Topic: text, one per line)', 3000]];
+  ['programme', 'Programme (one per line)', 1200], ['story', 'Story (one chapter per line)', 2000], ['details', 'Details (Topic: text, one per line)', 3000],
+  ['opensOn', 'Keep sealed until (YYYY-MM-DD, optional)', 10], ['video', 'Video message (YouTube or Vimeo link)', 300], ['thanks', 'Thank-you note, shown after the wedding', 2400], ['gallery', 'Link to all their photos (after the wedding)', 300]];
 
 const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const safeId = (id) => String(id).replace(/[^\w-]/g, '');
@@ -97,12 +98,13 @@ function letterSection(o) {
   return `<h2>Digital letter</h2>
   ${o.lettreKey ? `<dl><dt>Guests' link</dt><dd><a href="/lettre.html?id=${esc(o.id)}" target="_blank" rel="noopener">/lettre.html?id=${esc(o.id)}</a></dd>
     <dt>Couple's replies page</dt><dd><a href="/lettre-replies.html?id=${esc(o.id)}&k=${esc(o.lettreKey)}" target="_blank" rel="noopener">open (private)</a></dd>
-    <dt>Replies</dt><dd>${r.n || 0} replies · ${r.g || 0} guests coming</dd></dl>`
+    <dt>Replies</dt><dd>${r.n || 0} replies · ${r.g || 0} guests coming</dd>
+    <dt>Thank-you photos</dt><dd>${(o.lettrePhotos || []).length} (the couple adds them on their replies page)</dd></dl>`
     : '<p class="note">Not active yet. It goes live by itself when the order is paid, or press the button below.</p>'}
   <form method="post" action="/admin/order/${esc(o.id)}/files" style="margin:12px 0 18px"><button class="line" type="submit">${o.lettreKey ? 'Email the couple their links again' : 'Activate the letter and email the couple'}</button></form>
   <form method="post" action="/admin/order/${esc(o.id)}/letter" class="letter-edit" style="display:flex;flex-direction:column;gap:10px;max-width:640px">
     <p class="note">Change their wording here when they ask. Guests see the change at once; their link stays the same.</p>
-    ${LETTER_FIELDS.map(([k, label, n]) => `<label>${esc(label)}${n > 200 ? `<textarea name="${k}" rows="4" style="width:100%">${esc(o[k] || '')}</textarea>` : `<input name="${k}" value="${esc(o[k] || '')}" maxlength="${n}" style="width:100%">`}</label>`).join('')}
+    ${LETTER_FIELDS.map(([k, label, n]) => `<label>${esc(label)}${n > 400 ? `<textarea name="${k}" rows="4" style="width:100%">${esc(o[k] || '')}</textarea>` : `<input name="${k}" value="${esc(o[k] || '')}" maxlength="${n}" style="width:100%">`}</label>`).join('')}
     <label>Design<select name="design">${['bordeaux', 'olive', 'avion', 'riviera'].map((d) => `<option ${(o.pieceIds || [])[0] === 'l_' + d ? 'selected' : ''}>${d}</option>`).join('')}</select></label>
     <button type="submit">Save the wording</button>
   </form>`;

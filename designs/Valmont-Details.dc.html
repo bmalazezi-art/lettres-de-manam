@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Valmont details card</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pinyon+Script&amp;family=Monsieur+La+Doulaise&amp;family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Cormorant+SC:wght@500&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width:420px;height:560px;position:relative">
+<svg width="420" height="560" viewBox="0 0 420 560" aria-hidden="true" style="position:absolute;inset:0;overflow:visible">
+<defs><filter id="paper" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="4" seed="3" result="n"></feTurbulence><feDiffuseLighting in="n" surfaceScale="0.9" diffuseConstant="1" lighting-color="#fff" result="lit"><feDistantLight azimuth="225" elevation="48"></feDistantLight></feDiffuseLighting><feColorMatrix in="lit" type="matrix" values="0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0 0 0 0 1" result="g"></feColorMatrix><feComponentTransfer in="g" result="g2"><feFuncR type="linear" slope="0.5" intercept="0.62"></feFuncR><feFuncG type="linear" slope="0.5" intercept="0.62"></feFuncG><feFuncB type="linear" slope="0.5" intercept="0.62"></feFuncB></feComponentTransfer><feBlend in="SourceGraphic" in2="g2" mode="multiply" result="m"></feBlend><feComposite in="m" in2="SourceAlpha" operator="in"></feComposite></filter><filter id="tooth" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="4" seed="3"></feTurbulence><feDiffuseLighting surfaceScale="0.9" diffuseConstant="1" lighting-color="#fff"><feDistantLight azimuth="225" elevation="48"></feDistantLight></feDiffuseLighting><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -0.33 -0.33 -0.33 0 0.62"></feColorMatrix></filter><filter id="press" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="7" result="grain"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="grain" scale="1" xChannelSelector="R" yChannelSelector="G" result="ink"></feDisplacementMap><feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="2" seed="11" result="blot"></feTurbulence><feColorMatrix in="blot" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.9 1.15" result="dens"></feColorMatrix><feComposite in="ink" in2="dens" operator="in" result="mott"></feComposite><feMerge result="inkd"><feMergeNode in="mott"></feMergeNode><feMergeNode in="mott"></feMergeNode></feMerge><feGaussianBlur in="SourceAlpha" stdDeviation="0.5" result="ab"></feGaussianBlur><feOffset in="ab" dx="-0.7" dy="-0.8" result="o1"></feOffset><feComposite in="SourceAlpha" in2="o1" operator="out" result="inner"></feComposite><feFlood flood-color="#000" flood-opacity="0.4"></feFlood><feComposite in2="inner" operator="in" result="shade"></feComposite><feOffset in="ab" dx="0.7" dy="0.8" result="o2"></feOffset><feComposite in="o2" in2="SourceAlpha" operator="out" result="lipA"></feComposite><feFlood flood-color="#fff" flood-opacity="0.22"></feFlood><feComposite in2="lipA" operator="in" result="lip"></feComposite><feMerge><feMergeNode in="lip"></feMergeNode><feMergeNode in="inkd"></feMergeNode><feMergeNode in="shade"></feMergeNode></feMerge></filter><linearGradient id="bend" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"></stop><stop offset=".5" stop-color="#fff" stop-opacity="0"></stop><stop offset="1" stop-color="#6b5640" stop-opacity=".10"></stop></linearGradient><clipPath id="cl"><path d="M2 0H418Q420 0 420 2V558Q420 560 418 560H2Q0 560 0 558V2Q0 0 2 0Z"></path></clipPath></defs>
+<g class="fxclip" clip-path="url(#cl)">
+<rect width="420" height="560" fill="{{card}}" class="fx" filter="url(#paper)"></rect>
+<g fill="{{cream}}" class="fx" filter="url(#press)">
+<text x="210" y="66" text-anchor="middle" font-family="'Cormorant SC', 'Cormorant Garamond', Georgia, serif" font-size="11" letter-spacing="4">GOOD TO KNOW</text>
+<text x="210" y="130" text-anchor="middle" font-family="'Monsieur La Doulaise', 'Pinyon Script', cursive" font-size="52" >Détails</text>
+<path d="M170 158 H250" stroke="{{cream}}" stroke-width=".8"></path>
+<text x="210" y="214" text-anchor="middle" font-family="'Cormorant SC', 'Cormorant Garamond', Georgia, serif" font-size="11" letter-spacing="3">{{d1l}}</text><text x="210" y="238" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-size="{{d1s}}" font-style="italic">{{d1t}}</text><text x="210" y="306" text-anchor="middle" font-family="'Cormorant SC', 'Cormorant Garamond', Georgia, serif" font-size="11" letter-spacing="3">{{d2l}}</text><text x="210" y="330" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-size="{{d2s}}" font-style="italic">{{d2t}}</text><text x="210" y="398" text-anchor="middle" font-family="'Cormorant SC', 'Cormorant Garamond', Georgia, serif" font-size="11" letter-spacing="3">{{d3l}}</text><text x="210" y="422" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-size="{{d3s}}" font-style="italic">{{d3t}}</text><text x="210" y="474" text-anchor="middle" font-family="'Cormorant SC', 'Cormorant Garamond', Georgia, serif" font-size="11" letter-spacing="3">{{d4l}}</text><text x="210" y="498" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-size="{{d4s}}" font-style="italic">{{d4t}}</text>
+</g>
+<rect width="420" height="560" fill="#000" class="fx decor" filter="url(#tooth)" opacity=".5"></rect>
+<rect width="420" height="560" fill="url(#bend)" class="decor"></rect>
+</g>
+
+<g class="decor"><path d="M420 2 V560 H2" fill="none" stroke="#26090f" stroke-width="2" opacity=".7"></path><path d="M0 558 V0 H418" fill="none" stroke="#9b5a66" stroke-width="1.1" opacity=".5"></path></g>
+</svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"card":{"editor":"color","default":"#4A1C24"},"cream":{"editor":"color","default":"#F2E8DA"},"d1l":{"editor":"text","default":"DRESS CODE"},"d1t":{"editor":"text","default":"Black tie"},"d1s":{"editor":"text","default":"17"},"d2l":{"editor":"text","default":"WHERE TO STAY"},"d2t":{"editor":"text","default":"Rooms are held at the château"},"d2s":{"editor":"text","default":"17"},"d3l":{"editor":"text","default":"TRAVEL"},"d3t":{"editor":"text","default":"Cars from Paris at half past two"},"d3s":{"editor":"text","default":"17"},"d4l":{"editor":"text","default":"R.S.V.P."},"d4t":{"editor":"text","default":"Kindly reply by the first of May"},"d4s":{"editor":"text","default":"17"},"$preview":{"width":420,"height":560}}'>
+class Component extends DCLogic {}
+</script>
+</body>
+</html>

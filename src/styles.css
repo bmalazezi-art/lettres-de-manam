@@ -199,3 +199,20 @@ legend { padding: 0 0 10px; font-size: 14px; letter-spacing: 0.2em; }
 .photo-drop:hover, #photoInput:focus-visible + * { background: #F6EBE3; }
 .photo-field.invalid .photo-drop { border-color: #A3283A; background: #FBF1F0; }
 .photo-pos input { width: 100%; accent-color: var(--bordeaux); }
+
+/* Paper: a faint fibre texture over the whole site, like good stationery. */
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0.5; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .36 0 0 0 0 .26 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"); }
+
+/* Ink: script headings write themselves in, and section titles settle softly, as they scroll into view.
+   Only in browsers that support scroll-linked animation; everywhere else they simply show. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    main .script { animation: ink-write linear both; animation-timeline: view(); animation-range: entry 5% cover 32%; }
+    main h2, .section-head h2, .steps .title { animation: ink-settle linear both; animation-timeline: view(); animation-range: entry 0% cover 25%; }
+    .suite-card .art, .suite-card img { animation: card-rise linear both; animation-timeline: view(); animation-range: entry 0% cover 22%; }
+  }
+}
+@keyframes ink-write { from { clip-path: inset(-20% 100% -20% 0); filter: blur(2px); opacity: 0.4; } 60% { filter: blur(0.4px); opacity: 1; } to { clip-path: inset(-20% -5% -20% 0); filter: none; opacity: 1; } }
+@keyframes ink-settle { from { opacity: 0; transform: translateY(14px); letter-spacing: 0.04em; filter: blur(1.5px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes card-rise { from { opacity: 0; transform: translateY(26px) rotate(-1.2deg); } to { opacity: 1; transform: none; } }
