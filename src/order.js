@@ -172,6 +172,16 @@
     $('sumColour').textContent = s.colours[colourSel.value] + (digital ? ' · digital files' : '');
     const picked = chosenPieces();
     if (attireBox) attireBox.hidden = !picked.includes('attire');
+    // Wedding-day pieces: show only the fields they need.
+    const need = { guestList: ['place', 'seating', 'tablenumbers'], tableCount: ['tablenumbers'], menu: ['menu'], addresses: ['envelope'] };
+    const anyDay = Object.values(need).flat().some((id) => picked.includes(id));
+    document.querySelector('[data-day-fields]').hidden = digital ? !picked.some((id) => ['menu', 'place', 'tablenumbers', 'seating'].includes(id)) : !anyDay;
+    for (const [k, ids] of Object.entries(need)) document.querySelector(`[data-day="${k}"]`).hidden = !ids.some((id) => picked.includes(id));
+    const G = window.Guests, fv = Object.fromEntries(new FormData(form).entries());
+    const gl = G.list(fv.guestList), tb = G.tables(gl);
+    document.querySelector('[data-guest-hint]').textContent = gl.length ? `${gl.length} ${gl.length === 1 ? 'guest' : 'guests'}${tb.length ? ` on ${tb.length} ${tb.length === 1 ? 'table' : 'tables'}` : ', no tables yet'}.${tb.length > 12 ? ' The printed seating chart shows twelve tables; we will lay out larger plans by hand.' : ''}` : 'For place cards and the seating chart. You can paste it straight from a spreadsheet (name, then table).';
+    const ad = G.addresses(fv.addresses).length;
+    document.querySelector('[data-address-hint]').textContent = ad ? `${ad} ${ad === 1 ? 'envelope' : 'envelopes'}.` : 'Names first, then the address. Or paste rows from a spreadsheet, one guest per row.';
     if (digital) {
       const dt = P.digitalTotal(picked, suiteSel.value);
       const lines = picked.map((id) => [s.pieces[id], P.money(P.digital(id, suiteSel.value))]);
@@ -187,26 +197,28 @@
     // Suite pieces are per invitation; welcome cards are per guest.
     const suiteIds = picked.filter((id) => !P.perGuest(id));
     const welcomeIds = picked.filter((id) => P.perGuest(id));
-    guestsField.hidden = !welcomeIds.length;
+    const byGuest = welcomeIds.some((id) => P.unit(id) === 'guests');
+    guestsField.hidden = !byGuest;
     const guests = guestCount();
     const regular = suiteIds.reduce((sum, id) => sum + (prices[id] || 0), 0);
-    const welcomeEach = P.afterSale(welcomeIds.reduce((sum, id) => sum + (prices[id] || 0), 0));
+    const ex = P.extras(welcomeIds, suiteSel.value, { ...window.Guests.counts(Object.fromEntries(new FormData(form).entries())), guests }, s.pieces);
+    const welcomeEach = ex.total;
     const tier = suiteIds.length ? P.tierFor(qty) : null;
     const each = P.afterSale(regular) * (1 - (tier ? tier.percentOff : 0) / 100);
     const lines = suiteIds.map((id) => [s.pieces[id], P.money(prices[id] || 0)]);
     if (suiteIds.length) lines.push([`${qty} ${s.cards ? 'cards' : 'suites'} × ${P.money(each)}`, P.money(each * qty)]);
-    if (welcomeIds.length) lines.push([`Welcome cards · ${guests} guests × ${P.money(welcomeEach)}`, P.money(welcomeEach * guests)]);
+    lines.push(...ex.lines);
     if (P.sale) lines.push([P.sale.label, `−${P.sale.percentOff}%`]);
     if (tier) lines.push([`Volume saving (${tier.from}+)`, `−${tier.percentOff}%`]);
     const country = countrySel.value;
     const ship = P.shippingFor(country);
     lines.push([country ? `Shipping to ${country} · ${P.shipping.deliveryDays || '3 to 7'} working days` : `Shipping · ${P.shippingText()}`, ship ? P.money(ship) : 'free']);
-    const total = (suiteIds.length ? each * qty : 0) + welcomeEach * guests + (regular || welcomeEach ? ship : 0);
+    const total = (suiteIds.length ? each * qty : 0) + ex.total + (regular || ex.total ? ship : 0);
     const next = P.nextTier(qty);
     $('sumLines').innerHTML = lines.map(([a, b]) => `<li><span>${a}</span><span>${b}</span></li>`).join('');
     $('sumTotal').textContent = total ? P.money(total) : '[YOUR PRICE]';
-    $('sumNote').textContent = (next ? `Add ${next.from - qty} more ${s.cards ? 'cards' : 'invitations'} to save ${next.percentOff}%.` : 'You have the best volume price.');
-    return { qty, total, guests: welcomeIds.length ? guests : 0 };
+    $('sumNote').textContent = ex.missing.length ? ex.missing.join(' · ') : (next ? `Add ${next.from - qty} more ${s.cards ? 'cards' : 'invitations'} to save ${next.percentOff}%.` : 'You have the best volume price.');
+    return { qty, total, guests: byGuest ? guests : 0, missing: ex.missing };
   }
 
   const refresh = () => { summary(); drawPreview(); };
@@ -218,7 +230,7 @@
     // Save the dates: show the design just chosen.
     if (C[suiteSel.value].cards && e.target.checked) { previewPiece = e.target.value; drawPreview(); }
     // The dress code card: show it as soon as it is chosen.
-    if (e.target.value === 'attire' && e.target.checked) { previewPiece = 'attire'; drawPreview(); }
+    if (['attire', 'menu', 'place', 'tablenumbers', 'seating', 'envelope'].includes(e.target.value) && e.target.checked) { previewPiece = e.target.value; drawPreview(); }
     summary();
   });
   form.querySelectorAll('input[name="format"]').forEach((r) => r.addEventListener('change', summary));
@@ -226,7 +238,7 @@
   guestsInput.addEventListener('change', () => { guestsInput.value = guestCount(); summary(); });
   countrySel.addEventListener('change', summary);
   let t;
-  form.addEventListener('input', () => { clearTimeout(t); t = setTimeout(drawPreview, 120); });
+  form.addEventListener('input', (e) => { clearTimeout(t); t = setTimeout(drawPreview, 120); if (['guestList', 'tableCount', 'addresses'].includes(e.target.name)) summary(); });
   refresh();
 
   // Bring back what the customer typed if they return from a cancelled payment.
@@ -283,8 +295,15 @@
       first.focus();
       return;
     }
+    const priced = summary();
+    if (!isDigital() && priced.missing && priced.missing.length) {
+      err.textContent = priced.missing.join(' · ') + '.';
+      err.hidden = false;
+      document.querySelector('[data-day-fields]').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
     err.hidden = true;
-    const { qty, total, guests } = summary();
+    const { qty, total, guests } = priced;
     const data = Object.fromEntries(new FormData(form).entries());
     delete data.suite; delete data.colour; delete data.qty; delete data.piece; delete data.photoPos; delete data.guests;
     const order = {

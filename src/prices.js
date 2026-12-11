@@ -33,7 +33,27 @@
     },
     shipsTo: (country) => ((shop.shipping && shop.shipping.countries) || []).includes(country),
     // Pieces counted per guest (one welcome card on every chair) instead of per invitation.
-    perGuest: (piece) => piece === 'welcome',
+    // How each piece is counted: per invitation (the default), per guest, per name on the guest list,
+    // per table, per addressed envelope, or once for the whole wedding.
+    unit: (piece) => ({ welcome: 'guests', menu: 'guests', place: 'names', tablenumbers: 'tables', envelope: 'addresses', seating: 'once' }[piece] || 'invitation'),
+    perGuest(piece) { return this.unit(piece) !== 'invitation'; },
+    // The pieces not counted per invitation: one line each, and what is still missing to price them.
+    extras(ids, suite, counts, names) {
+      const list = this.pieces(suite), lines = [], missing = [];
+      let total = 0;
+      const what = { guests: 'number of guests', names: 'guest list', tables: 'tables', addresses: 'addresses' };
+      for (const id of ids) {
+        const u = this.unit(id);
+        if (u === 'invitation') continue;
+        const n = u === 'once' ? 1 : counts[u] || 0;
+        const each = this.afterSale(list[id] || 0);
+        const label = (names && names[id]) || id;
+        if (!n) { missing.push(`${label}: add your ${what[u]}`); continue; }
+        total += each * n;
+        lines.push([u === 'once' ? label : `${label.replace(/\s*\(.*?\)/, '')} · ${n} × ${this.money(each)}`, this.money(each * n)]);
+      }
+      return { lines, total, missing };
+    },
     // Save the dates: pieces are alternative designs, so the headline is the cheapest card.
     isCards: (suite) => (shop.perCard || []).includes(suite),
     cheapest(suite) {
@@ -41,7 +61,7 @@
       return p.length ? Math.min(...p) : 0;
     },
     fullSuite(suite) {
-      const p = Object.entries(this.pieces(suite)).filter(([id]) => id !== 'welcome' && id !== 'attire').map(([, x]) => x);
+      const p = Object.entries(this.pieces(suite)).filter(([id]) => this.unit(id) === 'invitation' && id !== 'attire').map(([, x]) => x);
       return p.length && p.every((x) => x > 0) ? p.reduce((s, x) => s + x, 0) : 0;
     },
     afterSale: (n) => (sale ? n * (1 - sale.percentOff / 100) : n),

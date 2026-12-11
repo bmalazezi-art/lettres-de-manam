@@ -120,7 +120,7 @@ function detailPage(o, files, mailOn, message) {
   <div class="grid2">
     <div><h2>Order</h2><dl>
       ${row('Suite', o.suite)}${row('Colourway', o.colourway)}${row('Format', o.format === 'digital' ? 'Digital files' : 'Printed & posted')}
-      ${row('Pieces', (o.pieces || []).join(', '))}${o.format !== 'digital' ? row('Quantity', String(o.quantity)) : ''}${o.guests ? row('Welcome cards', o.guests + ' (one per guest)') : ''}
+      ${row('Pieces', (o.pieces || []).join(', '))}${o.format !== 'digital' ? row('Quantity', String(o.quantity)) : ''}${o.printCounts ? row('Also printing', o.printCounts.join(' · ')) : o.guests ? row('Welcome cards', o.guests + ' (one per guest)') : ''}
       ${row('Total paid', money(o.amountToPay, o.currency))}${o.shippingCost ? row('Of which shipping', money(o.shippingCost, o.currency)) : ''}
       ${row('Ordered', when(o.submittedAt))}${row('Paid', o.paidAt ? when(o.paidAt) : '')}${row('Needed by', o.needBy)}
       ${o.paysera ? row('Paysera', `status ${o.paysera.status}${o.paysera.test === '1' ? ' (TEST)' : ''}`) : ''}

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Addressed envelope</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pinyon+Script&amp;family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Cormorant+SC:wght@500&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width:725px;height:525px;position:relative;background:{{paper}}">
+<svg width="725" height="525" viewBox="0 0 725 525" aria-hidden="true" style="position:absolute;inset:0">
+<g class="decor"><path d="M0 0L362.5 241.5L725 0" fill="none" stroke="#000" stroke-opacity=".07" stroke-width="1.2"></path><rect width="725" height="525" fill="none" stroke="#000" stroke-opacity=".08"></rect></g>
+<text x="402.5" y="280" text-anchor="middle" font-family="'Pinyon Script', cursive" font-size="{{guestSize}}" fill="{{ink}}" >{{guest}}</text>
+<text x="402.5" y="312" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-size="21" fill="{{ink}}" font-style="italic">{{a1}}</text><text x="402.5" y="342" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-size="21" fill="{{ink}}" font-style="italic">{{a2}}</text><text x="402.5" y="372" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-size="21" fill="{{ink}}" font-style="italic">{{a3}}</text><text x="402.5" y="402" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-size="21" fill="{{ink}}" font-style="italic">{{a4}}</text>
+</svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"paper":{"editor":"color","default":"#F7F3EA"},"ink":{"editor":"color","default":"#4A1C24"},"guest":{"editor":"text","default":"Monsieur &amp;amp; Madame Laurent"},"guestSize":{"editor":"text","default":"46"},"a1":{"editor":"text","default":"12 Rue des Lilas"},"a2":{"editor":"text","default":"75005 Paris"},"a3":{"editor":"text","default":"France"},"a4":{"editor":"text","default":""},"$preview":{"width":725,"height":525}}'>
+class Component extends DCLogic {}
+</script>
+</body>
+</html>

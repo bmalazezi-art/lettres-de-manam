@@ -296,6 +296,77 @@
   }
   MAP['Attire-Card'] = (w, f) => attireProps(w, f);
 
+  // Wedding-day pieces. f._i picks which guest, table or envelope to draw (the print files draw each one).
+  const dayLine = (w, f) => {
+    if (!f.weddingDate) return undefined;
+    const d = new Date(f.weddingDate + 'T12:00:00');
+    return (w.fr ? `LE ${d.getDate() === 1 ? 'PREMIER' : FR_NUM[d.getDate()].toUpperCase()} ${FR_MONTH[d.getMonth()].toUpperCase()}` : `THE ${EN_ORD[d.getDate()].toUpperCase()} OF ${EN_MONTH[d.getMonth()].toUpperCase()}`) + ' · ' + roman(d.getFullYear());
+  };
+  const coupleCaps = (w) => (w.name1 && w.name2 ? `${w.name1} & ${w.name2}`.toUpperCase() : undefined);
+  const couple = (w) => (w.name1 && w.name2 ? `${w.name1} & ${w.name2}` : undefined);
+  const split2 = (t, max) => {
+    if (!t || t.length <= max) return [t || '', ' '];
+    let i = t.lastIndexOf(' ', Math.ceil(t.length / 2) + 6);
+    if (i < 8) i = t.indexOf(' ', Math.floor(t.length / 2));
+    return i > 0 ? [t.slice(0, i), t.slice(i + 1)] : [t, ' '];
+  };
+  const G = () => window.Guests;
+  const pickI = (f, n) => Math.max(0, Math.min(n - 1, Number(f._i) || 0));
+  MAP['Day-Menu'] = (w, f) => {
+    const out = { namesCaps: coupleCaps(w), dateCaps: dayLine(w, f) };
+    if (!G()) return out;
+    const m = G().menu(f.menu);
+    if (!m.length) return out;
+    const step = Math.min(118, 470 / m.length), top = 290 + (470 - step * m.length) / 2 + (step - 70) / 2;
+    for (let i = 0; i < 6; i++) {
+      const c = m[i], k = 'm' + (i + 1);
+      out[k + 'd'] = c ? 'inline' : 'none';
+      if (!c) continue;
+      const [a, b] = split2(c.dish, 30);
+      Object.assign(out, { [k + 'y']: String(Math.round(top + i * step)), [k + 'c']: (c.course || ' ').toUpperCase(), [k + 'a']: a, [k + 'b']: b, [k + 's']: fit(a.length > b.length ? a : b, 18, 32) || '18' });
+    }
+    return out;
+  };
+  MAP['Day-Table'] = (w, f) => {
+    const out = { names: couple(w), dateCaps: dayLine(w, f), tableKicker: w.fr ? 'TABLE' : undefined };
+    if (!G()) return out;
+    const t = G().tableNames(f);
+    if (t.length) { const word = G().tableWord(t[pickI(f, t.length)], w.fr); out.tableWord = word; out.tableSize = fit(word, 120, 6); }
+    return out;
+  };
+  MAP['Day-Place'] = (w, f) => {
+    if (!G()) return {};
+    const gl = G().list(f.guestList);
+    if (!gl.length) return {};
+    const g = gl[pickI(f, gl.length)];
+    return { guest: g.name, guestSize: fit(g.name, 42, 14), tableLine: g.table ? `TABLE ${G().tableWord(g.table, w.fr).toUpperCase()}` : ' ' };
+  };
+  MAP['Day-Seating'] = (w, f) => {
+    const out = { namesCaps: coupleCaps(w), dateCaps: dayLine(w, f), title: w.fr ? 'Votre place' : undefined };
+    if (!G()) return out;
+    const tb = G().tables(G().list(f.guestList));
+    if (!tb.length) return out;
+    for (let i = 0; i < 12; i++) {
+      const t = tb[i], k = 't' + (i + 1);
+      out[k + 'd'] = t ? 'inline' : 'none';
+      if (!t) continue;
+      out[k + 'h'] = `TABLE ${G().tableWord(t.name, w.fr).toUpperCase()}`;
+      const longest = t.guests.reduce((a, b) => (b.length > a.length ? b : a), '');
+      out[k + 's'] = fit(longest, 11.5, 28) || '11.5';
+      for (let j = 0; j < 12; j++) out[k + 'n' + (j + 1)] = t.guests[j] ? (j === 11 && t.guests.length > 12 ? `and ${t.guests.length - 11} more` : t.guests[j]) : ' ';
+    }
+    return out;
+  };
+  MAP['Envelope-Address'] = (w, f) => {
+    if (!G()) return {};
+    const list = G().addresses(f.addresses);
+    if (!list.length) return {};
+    const a = list[pickI(f, list.length)];
+    const out = { guest: a.name, guestSize: fit(a.name, 46, 24) };
+    for (let i = 0; i < 4; i++) out['a' + (i + 1)] = a.lines[i] || ' ';
+    return out;
+  };
+
   Object.assign(MAP, {
     'Hartwell-Invitation': (w) => {
       const dc = capsDate(w) && capsDate(w).toUpperCase();

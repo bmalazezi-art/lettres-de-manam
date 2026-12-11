@@ -217,8 +217,42 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
     main .script { animation: ink-write linear both; animation-timeline: view(); animation-range: entry 5% cover 32%; }
     main h2, .section-head h2, .steps .title { animation: ink-settle linear both; animation-timeline: view(); animation-range: entry 0% cover 25%; }
     .suite-card .art, .suite-card img { animation: card-rise linear both; animation-timeline: view(); animation-range: entry 0% cover 22%; }
+    .quiz .q-title, .quiz .q-suite { animation: none; }
   }
 }
 @keyframes ink-write { from { clip-path: inset(-20% 100% -20% 0); filter: blur(2px); opacity: 0.4; } 60% { filter: blur(0.4px); opacity: 1; } to { clip-path: inset(-20% -5% -20% 0); filter: none; opacity: 1; } }
 @keyframes ink-settle { from { opacity: 0; transform: translateY(14px); letter-spacing: 0.04em; filter: blur(1.5px); } to { opacity: 1; transform: none; filter: none; } }
 @keyframes card-rise { from { opacity: 0; transform: translateY(26px) rotate(-1.2deg); } to { opacity: 1; transform: none; } }
+
+/* Find your suite quiz */
+.quiz-link { display: inline-block; margin-top: 14px; font-size: 18px; font-style: italic; color: var(--bordeaux); text-decoration: none; border-bottom: 1px solid currentColor; }
+.quiz { padding-block: 40px 100px; max-width: 760px; display: flex; flex-direction: column; gap: 34px; }
+.q-head { text-align: center; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.q-head h1 { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(32px, 6vw, 46px); line-height: 1.1; }
+.q-card { border: 1px solid #DCCFBD; background: #FBF8F2; padding: clamp(24px, 5vw, 48px); text-align: center; box-shadow: 0 14px 40px rgba(70, 50, 35, .08); }
+.q-card.turn { animation: qturn .45s ease both; }
+@keyframes qturn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.q-progress { display: flex; justify-content: center; gap: 10px; }
+.q-progress span { width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--bordeaux); }
+.q-progress .done { background: var(--bordeaux); }
+.q-progress .now { background: var(--bordeaux); box-shadow: 0 0 0 3px #FBF8F2, 0 0 0 4px var(--bordeaux); }
+.q-num { margin: 22px 0 0; font-size: 13px; letter-spacing: .28em; color: var(--taupe); }
+.q-title { margin: 8px 0 26px; font-family: var(--script); font-weight: 400; font-size: clamp(40px, 8vw, 56px); line-height: 1.1; color: var(--bordeaux); }
+.q-answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.q-answer { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 64px; padding: 14px 16px; border: 1px solid #DCCFBD; background: #fff; font: inherit; font-size: 20px; color: var(--ink); cursor: pointer; transition: border-color .2s, transform .2s, background .2s; }
+.q-answer:hover, .q-answer:focus-visible { border-color: var(--bordeaux); transform: translateY(-2px); }
+.q-answer.chosen { background: var(--bordeaux); border-color: var(--bordeaux); color: #FBF8F2; }
+.q-dots { display: flex; }
+.q-dots i { width: 22px; height: 22px; border-radius: 50%; box-shadow: 0 0 0 2px #fff; }
+.q-dots i + i { margin-left: -6px; }
+.q-back { margin-top: 22px; background: none; border: 0; font: inherit; font-size: 14px; letter-spacing: .2em; color: var(--taupe); cursor: pointer; }
+.q-results { display: flex; flex-direction: column; align-items: center; gap: 22px; text-align: center; }
+.q-result { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; animation: qturn .6s ease both; }
+.q-art { margin-bottom: 14px; filter: drop-shadow(0 16px 30px rgba(70, 50, 35, .22)); }
+.q-suite { margin: 0; max-width: 100%; font-family: var(--script); font-size: clamp(44px, 12vw, 76px); line-height: 1; color: var(--bordeaux); }
+.q-line { max-width: 100%; margin: 0 0 8px; font-size: 20px; font-style: italic; color: var(--soft-ink); }
+.q-names { position: static; width: 100%; max-width: 520px; }
+.q-also { margin: 0; font-size: 19px; font-style: italic; }
+.q-also a { color: var(--bordeaux); }
+.q-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+@media (max-width: 380px) { .q-art { zoom: .8; } }

@@ -3,6 +3,7 @@
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import puppeteer from 'puppeteer';
+import vm from 'node:vm';
 import { liveTemplate, loadCatalog, renderDesign } from '../build.mjs';
 
 // Where the card sits inside designs that are photographed scenes (x, y, width, height).
@@ -24,14 +25,25 @@ const CARD_AREA = {
   'C3-Sage': [124, 128, 352, 600]
 };
 // Printed width of each piece, in inches. Height follows the design's proportions.
-const PRINT_WIDTH_IN = { invitation: 5, details: 4.25, rsvp: 4.25, doily: 3.75, vellum: 5.4, welcome: 5, attire: 5, std_arch: 5, std_avion: 7, std_gold: 7, std_riviera: 7, std_lumieres: 5 };
+const PRINT_WIDTH_IN = { invitation: 5, details: 4.25, rsvp: 4.25, doily: 3.75, vellum: 5.4, welcome: 5, attire: 5, menu: 4, place: 3.5, tablenumbers: 5, seating: 16, envelope: 7.25, std_arch: 5, std_avion: 7, std_gold: 7, std_riviera: 7, std_lumieres: 5 };
 const PHONE_WIDTH_PX = 1080;
+
+// Pieces printed once per guest, table or envelope: how many pages each needs.
+function copiesOf(root, piece, order) {
+  const ctx = { window: {} };
+  vm.runInNewContext(readFileSync(join(root, 'src', 'guests.js'), 'utf8'), ctx);
+  const G = ctx.window.Guests;
+  if (piece === 'place') return G.list(order.guestList).length;
+  if (piece === 'tablenumbers') return G.tableNames(order).length;
+  if (piece === 'envelope') return G.addresses(order.addresses).length;
+  return 1;
+}
 
 const FONTS = 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Italiana&family=Monsieur+La+Doulaise&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Parisienne&family=Pinyon+Script&family=Bodoni+Moda:ital,wght@0,400;0,500;1,400&family=Cormorant+SC:wght@500&display=swap';
 
 function pageHtml(root, design, props) {
   const t = liveTemplate(design, props);
-  const previewJs = readFileSync(join(root, 'src', 'attire-art.js'), 'utf8') + '\n' + readFileSync(join(root, 'src', 'preview.js'), 'utf8');
+  const previewJs = ['attire-art.js', 'guests.js', 'preview.js'].map((f) => readFileSync(join(root, 'src', f), 'utf8')).join('\n');
   return {
     width: t.width,
     height: t.height,
@@ -119,7 +131,25 @@ export async function renderOrder(root, order, outDir, formats = ['pdf', 'png'])
           document.getElementById('mover').style.transform = `translate(${-x * s}px, ${-y * s}px) scale(${s})`;
         }, x, y, w, h, s);
         const file = join(outDir, `${base}-print.pdf`);
-        await page.pdf({ path: file, width: `${inches}in`, height: `${((inches * h) / w).toFixed(3)}in`, printBackground: true, pageRanges: '1', margin: { top: 0, right: 0, bottom: 0, left: 0 } });
+        // One page per guest, table or envelope: copies of the card, each drawn with its own name.
+        const copies = Math.min(1000, copiesOf(root, piece, order));
+        if (copies > 1) {
+          await page.evaluate(async (n, form, colours) => {
+            const f0 = document.getElementById('frame');
+            f0.style.breakAfter = 'page';
+            for (let i = 1; i < n; i++) {
+              const c = f0.cloneNode(true);
+              c.removeAttribute('id');
+              c.classList.add('copy');
+              c.querySelector('#mover').removeAttribute('id');
+              document.body.appendChild(c);
+              window.Preview.draw(c.querySelector('.live'), { ...form, _i: i }, colours);
+            }
+            await document.fonts.ready;
+          }, copies, order, props);
+        }
+        await page.pdf({ path: file, width: `${inches}in`, height: `${((inches * h) / w).toFixed(3)}in`, printBackground: true, ...(copies > 1 ? {} : { pageRanges: '1' }), margin: { top: 0, right: 0, bottom: 0, left: 0 } });
+        if (copies > 1) await page.evaluate(() => document.querySelectorAll('.copy').forEach((c) => c.remove()));
         files.push({ piece, kind: 'print', path: file });
       }
       if (formats.includes('png')) {

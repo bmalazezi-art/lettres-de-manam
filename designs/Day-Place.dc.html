@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Place card</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pinyon+Script&amp;family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Cormorant+SC:wght@500&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width:350px;height:250px;position:relative;background:{{paper}}">
+<svg width="350" height="250" viewBox="0 0 350 250" aria-hidden="true" style="position:absolute;inset:0">
+<rect x="12" y="12" width="326" height="226" fill="none" stroke="{{ink}}" stroke-opacity=".45" stroke-width=".8"></rect><rect x="16" y="16" width="318" height="218" fill="none" stroke="{{ink}}" stroke-opacity=".22" stroke-width=".5"></rect>
+<text x="175" y="128" text-anchor="middle" font-family="'Pinyon Script', cursive" font-size="{{guestSize}}" fill="{{ink}}" >{{guest}}</text>
+<g stroke="{{ink}}" stroke-width=".8" fill="none" opacity=".75"><path d="M141 160H168M182 160H209"></path><path d="M175 156L179 160L175 164L171 160Z" fill="{{ink}}"></path></g>
+<text x="175" y="196" text-anchor="middle" font-family="'Cormorant SC', 'Cormorant Garamond', Georgia, serif" font-size="11" fill="{{ink}}" letter-spacing="3.6">{{tableLine}}</text>
+</svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"paper":{"editor":"color","default":"#F7F3EA"},"ink":{"editor":"color","default":"#4A1C24"},"guest":{"editor":"text","default":"Marie Laurent"},"guestSize":{"editor":"text","default":"42"},"tableLine":{"editor":"text","default":"TABLE THREE"},"$preview":{"width":350,"height":250}}'>
+class Component extends DCLogic {}
+</script>
+</body>
+</html>

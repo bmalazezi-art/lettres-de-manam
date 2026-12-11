@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find your suite · Lettres de Manam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&amp;family=EB+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Monsieur+La+Doulaise&amp;family=Pinyon+Script&amp;family=Cormorant+SC:wght@500&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+<style>
+.names { position: sticky; top: 12px; z-index: 20; margin: 34px auto 0; max-width: 640px; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 22px 18px; background: rgba(247,242,234,0.92); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(70,50,35,0.12); }
+.names-label { font-size: 12px; letter-spacing: 0.28em; text-transform: uppercase; color: var(--taupe); }
+.names-row { display: flex; align-items: baseline; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.names input { font-family: 'Pinyon Script', cursive; font-size: 34px; line-height: 1.2; color: var(--bordeaux); background: transparent; border: 0; border-bottom: 1px solid var(--line); width: 7.2em; text-align: center; padding: 0 4px; }
+.names input::placeholder { color: rgba(90,30,41,0.32); }
+.names input:focus { outline: none; border-bottom-color: var(--bordeaux); }
+.names input[type=date] { font-family: var(--body); font-size: 16px; width: auto; color: var(--soft-ink); letter-spacing: 0.06em; }
+.names-amp { font-family: 'Pinyon Script', cursive; font-size: 30px; color: var(--taupe); }
+.names.glow { animation: namesGlow 1.4s ease; }
+@media (max-width: 640px) { .names { top: 6px; padding: 10px 12px 12px; } .names input { font-size: 26px; width: 5.6em; } .names input[type=date] { font-size: 14px; } }
+.q-names.names { position: static; margin: 4px auto 0; }
+</style>
+</head>
+<body>
+<div class="announce">WEDDING STATIONERY INSPIRED BY PARIS &amp; LONDON</div>
+<header class="wrap site-header">
+<a href="index.html" class="logo"><b>LETTRES DE MANAM</b><small>PARIS · LONDON</small></a>
+<nav class="nav" aria-label="Main"><a href="index.html#collections">COLLECTIONS</a></nav>
+</header>
+<main class="wrap quiz" id="quiz">
+<div class="q-head">
+<p class="script" style="margin:0;font-size:54px;color:var(--bordeaux)">Trouvez votre suite</p>
+<h1>Find your suite in five questions</h1>
+<p class="muted" style="margin:0">Tell us about your day and we will choose the invitation that fits it best.</p>
+</div>
+<div class="q-card" data-q-card>
+<div class="q-progress" data-q-progress aria-hidden="true"></div>
+<p class="q-num" data-q-num></p>
+<h2 class="q-title" data-q-title></h2>
+<div class="q-answers" data-q-answers role="group"></div>
+<button type="button" class="q-back" data-q-back hidden>&#8592; BACK</button>
+</div>
+<section class="q-results" data-q-results hidden aria-live="polite">
+<div class="q-result" data-result="manam" hidden>
+<div class="q-art"><art-live name="Manam-I-Arch" scale="0.800"></art-live></div>
+<p class="eyebrow" style="margin:0">YOUR SUITE IS</p>
+<p class="q-suite">MANAM</p>
+<p class="q-line">Your own photo in our Belle Époque arch, with pearls and lace</p>
+<a class="btn btn-dark" href="suite-manam.html">SEE MANAM</a>
+</div>
+<div class="q-result" data-result="hartwell" hidden>
+<div class="q-art"><art-live name="Hartwell-Flatlay" scale="0.267" props='{"paper":"#F7F3EA","ink":"#5B1E2A","card":"#5B1E2A","cream":"#F1E6D6","env":"#5D6446"}'></art-live></div>
+<p class="eyebrow" style="margin:0">YOUR SUITE IS</p>
+<p class="q-suite">Hartwell</p>
+<p class="q-line">A letterpress look in one deep ink, with a pale crest</p>
+<a class="btn btn-dark" href="suite-hartwell.html">SEE HARTWELL</a>
+</div>
+<div class="q-result" data-result="oliveraie" hidden>
+<div class="q-art"><art-live name="Oliveraie-Flatlay" scale="0.267" props='{"board":"#4B5236","edgeDark":"#2E3320","edgeLight":"#9AA07A","paper":"#F4EFE3"}'></art-live></div>
+<p class="eyebrow" style="margin:0">YOUR SUITE IS</p>
+<p class="q-suite">Oliveraie</p>
+<p class="q-line">Gold-effect lettering on olive card, with a gold wax seal</p>
+<a class="btn btn-dark" href="suite-oliveraie.html">SEE OLIVERAIE</a>
+</div>
+<div class="q-result" data-result="valmont" hidden>
+<div class="q-art"><art-live name="Valmont-Flatlay" scale="0.267" props='{"paper":"#F4EEE3","ink":"#4A1C24","card":"#4A1C24","cream":"#F2E8DA","waxHi":"#7A2533","wax":"#5A1A26","waxLo":"#360E15","waxInk":"#7A2533"}'></art-live></div>
+<p class="eyebrow" style="margin:0">YOUR SUITE IS</p>
+<p class="q-suite">Valmont</p>
+<p class="q-line">Ivory, a vellum band and a bordeaux wax seal</p>
+<a class="btn btn-dark" href="suite-valmont.html">SEE VALMONT</a>
+</div>
+<div class="q-result" data-result="jardin" hidden>
+<div class="q-art"><art-live name="Fae-JardinDesFees" scale="0.533"></art-live></div>
+<p class="eyebrow" style="margin:0">YOUR SUITE IS</p>
+<p class="q-suite">Jardin des Fées</p>
+<p class="q-line">A fern wreath, fireflies and lily of the valley</p>
+<a class="btn btn-dark" href="suite-jardin-des-fees.html">SEE JARDIN DES FÉES</a>
+</div>
+<div class="q-result" data-result="foret" hidden>
+<div class="q-art"><art-live name="Fae-ForetEnchantee" scale="0.533"></art-live></div>
+<p class="eyebrow" style="margin:0">YOUR SUITE IS</p>
+<p class="q-suite">La Forêt Enchantée</p>
+<p class="q-line">An arch window into a glowing forest</p>
+<a class="btn btn-dark" href="suite-foret-enchantee.html">SEE LA FORÊT ENCHANTÉE</a>
+</div>
+<div class="q-result" data-result="lys" hidden>
+<div class="q-art"><art-live name="Fae-LysLavande" scale="0.533"></art-live></div>
+<p class="eyebrow" style="margin:0">YOUR SUITE IS</p>
+<p class="q-suite">Lys &amp; Lavande</p>
+<p class="q-line">Wisteria, lily of the valley and pearls</p>
+<a class="btn btn-dark" href="suite-lys-lavande.html">SEE LYS &AMP; LAVANDE</a>
+</div>
+<div class="q-result" data-result="riviera" hidden>
+<div class="q-art"><art-live name="Mer-RivieraSoir" scale="0.533"></art-live></div>
+<p class="eyebrow" style="margin:0">YOUR SUITE IS</p>
+<p class="q-suite">Riviera Soir</p>
+<p class="q-line">A sunset terrace between two palms</p>
+<a class="btn btn-dark" href="suite-riviera-soir.html">SEE RIVIERA SOIR</a>
+</div>
+<div class="q-result" data-result="cotedazur" hidden>
+<div class="q-art"><art-live name="Mer-CoteAzur" scale="0.533"></art-live></div>
+<p class="eyebrow" style="margin:0">YOUR SUITE IS</p>
+<p class="q-suite">Côte d&#39;Azur</p>
+<p class="q-line">The sea at dusk through an arched window</p>
+<a class="btn btn-dark" href="suite-cote-dazur.html">SEE CÔTE D&#39;AZUR</a>
+</div>
+<div class="q-result" data-result="lumieres" hidden>
+<div class="q-art"><art-live name="Mer-Lumieres" scale="0.533"></art-live></div>
+<p class="eyebrow" style="margin:0">YOUR SUITE IS</p>
+<p class="q-suite">Lumières</p>
+<p class="q-line">Rows of lights, white roses and candles</p>
+<a class="btn btn-dark" href="suite-lumieres.html">SEE LUMIÈRES</a>
+</div>
+<div class="q-result" data-result="voile" hidden>
+<div class="q-art"><art-live name="Mer-VoileBlanche" scale="0.533"></art-live></div>
+<p class="eyebrow" style="margin:0">YOUR SUITE IS</p>
+<p class="q-suite">Voile Blanche</p>
+<p class="q-line">Chiffon drapes, fairy lights and the sea</p>
+<a class="btn btn-dark" href="suite-voile-blanche.html">SEE VOILE BLANCHE</a>
+</div>
+<div class="q-result" data-result="champagne" hidden>
+<div class="q-art"><art-live name="Champ-Flatlay" scale="0.480"></art-live></div>
+<p class="eyebrow" style="margin:0">YOUR SUITE IS</p>
+<p class="q-suite">Champagne &amp; Bordeaux</p>
+<p class="q-line">The Belle Époque arch suite with vellum</p>
+<a class="btn btn-dark" href="suite-champagne.html">SEE CHAMPAGNE &AMP; BORDEAUX</a>
+</div>
+<div class="q-result" data-result="ivoire" hidden>
+<div class="q-art"><art-live name="Ivoire-Flatlay" scale="0.480"></art-live></div>
+<p class="eyebrow" style="margin:0">YOUR SUITE IS</p>
+<p class="q-suite">Maison Ivoire</p>
+<p class="q-line">Ivory, lace and satin, with a pearl-dot frame</p>
+<a class="btn btn-dark" href="suite-ivoire.html">SEE MAISON IVOIRE</a>
+</div>
+<div class="q-result" data-result="kensington" hidden>
+<div class="q-art"><art-live name="Ken-Flatlay" scale="0.480"></art-live></div>
+<p class="eyebrow" style="margin:0">YOUR SUITE IS</p>
+<p class="q-suite">Kensington</p>
+<p class="q-line">Navy and gold, a laurel monogram</p>
+<a class="btn btn-dark" href="suite-kensington.html">SEE KENSINGTON</a>
+</div>
+<div class="q-result" data-result="belle" hidden>
+<div class="q-art"><art-live name="Paris-Nouveau" scale="0.890"></art-live></div>
+<p class="eyebrow" style="margin:0">YOUR SUITE IS</p>
+<p class="q-suite">Belle Époque</p>
+<p class="q-line">A Parisian arch in sage green</p>
+<a class="btn btn-dark" href="suite-belle-epoque.html">SEE BELLE ÉPOQUE</a>
+</div>
+<div class="q-result" data-result="rose" hidden>
+<div class="q-art"><art-live name="Pin-BelleRose" scale="0.533"></art-live></div>
+<p class="eyebrow" style="margin:0">YOUR SUITE IS</p>
+<p class="q-suite">Belle Époque Rose</p>
+<p class="q-line">The Parisian arch in blush, with pearls and a satin bow</p>
+<a class="btn btn-dark" href="suite-rose.html">SEE BELLE ÉPOQUE ROSE</a>
+</div>
+<div class="q-result" data-result="opera" hidden>
+<div class="q-art"><art-live name="C3-Opera" scale="0.533"></art-live></div>
+<p class="eyebrow" style="margin:0">YOUR SUITE IS</p>
+<p class="q-suite">Opéra</p>
+<p class="q-line">Bordeaux card, names in gold</p>
+<a class="btn btn-dark" href="suite-opera.html">SEE OPÉRA</a>
+</div>
+<div class="q-result" data-result="signature" hidden>
+<div class="q-art"><art-live name="C3-Signature" scale="0.533"></art-live></div>
+<p class="eyebrow" style="margin:0">YOUR SUITE IS</p>
+<p class="q-suite">Signature</p>
+<p class="q-line">Ivory with a gold laurel monogram</p>
+<a class="btn btn-dark" href="suite-signature.html">SEE SIGNATURE</a>
+</div>
+<div class="q-result" data-result="roseantique" hidden>
+<div class="q-art"><art-live name="C3-RoseAntique" scale="0.533"></art-live></div>
+<p class="eyebrow" style="margin:0">YOUR SUITE IS</p>
+<p class="q-suite">Rose Antique</p>
+<p class="q-line">Dusty rose, pearls and lace</p>
+<a class="btn btn-dark" href="suite-rose-antique.html">SEE ROSE ANTIQUE</a>
+</div>
+<div class="q-result" data-result="sage" hidden>
+<div class="q-art"><art-live name="C3-Sage" scale="0.533"></art-live></div>
+<p class="eyebrow" style="margin:0">YOUR SUITE IS</p>
+<p class="q-suite">Château Sage</p>
+<p class="q-line">Ivory layered on sage, with pearls</p>
+<a class="btn btn-dark" href="suite-chateau-sage.html">SEE CHÂTEAU SAGE</a>
+</div>
+<div class="q-result" data-result="ashcombe" hidden>
+<div class="q-art"><art-live name="Suite-Flatlay" scale="0.480"></art-live></div>
+<p class="eyebrow" style="margin:0">YOUR SUITE IS</p>
+<p class="q-suite">Ashcombe</p>
+<p class="q-line">Olive and bordeaux for a country wedding</p>
+<a class="btn btn-dark" href="suite-ashcombe.html">SEE ASHCOMBE</a>
+</div>
+<form class="names q-names" data-q-names autocomplete="off" onsubmit="return false">
+<span class="names-label">See it with your names</span>
+<div class="names-row"><input name="name1" aria-label="First name" placeholder="Élise" maxlength="24"><span class="names-amp">&amp;</span><input name="name2" aria-label="Second name" placeholder="Henri" maxlength="24"></div>
+</form>
+<p class="q-also" data-q-also></p>
+<div class="q-actions"><button type="button" class="btn btn-line" data-q-share>SHARE MY RESULT</button><button type="button" class="btn btn-line" data-q-again>TAKE IT AGAIN</button></div>
+<p class="muted q-copied" data-q-copied hidden>Link copied. Send it to your fiancé, your mum or your best friend.</p>
+</section>
+</main>
+<script src="shop-config.js"></script>
+<script src="social.js"></script>
+<script src="catalog.js"></script>
+<script src="attire-art.js"></script>
+<script src="guests.js"></script>
+<script src="preview.js"></script>
+<script src="quiz.js"></script>
+</body>
+</html>

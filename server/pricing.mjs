@@ -7,15 +7,16 @@ import vm from 'node:vm';
 export function loadShop(srcDir) {
   const ctx = { window: {}, Date, Math, Object, Number, String, JSON };
   vm.createContext(ctx);
-  for (const f of ['shop-config.js', 'catalog.js', 'prices.js']) {
+  for (const f of ['shop-config.js', 'catalog.js', 'prices.js', 'guests.js']) {
     vm.runInContext(readFileSync(join(srcDir, f), 'utf8'), ctx, { filename: f });
   }
-  return { shop: ctx.window.SHOP, catalog: ctx.window.CATALOG, prices: ctx.window.PRICES };
+  return { shop: ctx.window.SHOP, catalog: ctx.window.CATALOG, prices: ctx.window.PRICES, guestsLib: ctx.window.Guests };
 }
 
 // Returns { amountCents, currency, total } or throws if the order doesn't make sense.
-export function priceOrder(srcDir, { suiteId, pieceIds, quantity, guests, format, country }) {
-  const { shop, catalog, prices: P } = loadShop(srcDir);
+export function priceOrder(srcDir, order) {
+  const { suiteId, pieceIds, quantity, guests, format, country } = order;
+  const { shop, catalog, prices: P, guestsLib: G } = loadShop(srcDir);
   const suite = catalog[suiteId];
   if (!suite) throw new Error('Unknown suite');
   const pieces = new Set(Array.isArray(pieceIds) ? pieceIds : []);
@@ -36,13 +37,16 @@ export function priceOrder(srcDir, { suiteId, pieceIds, quantity, guests, format
   const regular = suiteIds.reduce((s, id) => s + list[id], 0);
   const tier = suiteIds.length ? P.tierFor(qty) : null;
   const each = P.afterSale(regular) * (1 - (tier ? tier.percentOff : 0) / 100);
-  const guestCount = welcomeIds.length ? Math.floor(Number(guests) || 0) : 0;
-  if (welcomeIds.length && (guestCount < 10 || guestCount > 3000)) throw new Error('Welcome cards: please give between 10 and 3000 guests');
-  const welcomeEach = P.afterSale(welcomeIds.reduce((s, id) => s + list[id], 0));
+  const byGuest = welcomeIds.some((id) => P.unit(id) === 'guests');
+  const guestCount = byGuest ? Math.floor(Number(guests) || 0) : 0;
+  if (byGuest && (guestCount < 10 || guestCount > 3000)) throw new Error('Please give between 10 and 3000 guests');
+  const counts = { ...G.counts(order), guests: guestCount };
+  const extras = P.extras(welcomeIds, suiteId, counts, suite.pieces);
+  if (extras.missing.length) throw new Error(extras.missing[0]);
   if (!P.shipsTo(country)) throw new Error('We do not ship to ' + (country || 'that country') + ' yet');
   const shippingCost = P.shippingFor(country);
-  const total = Math.round(((suiteIds.length ? each * qty : 0) + welcomeEach * guestCount + shippingCost) * 100) / 100;
-  return { amountCents: Math.round(total * 100), currency: currencyCode(shop.currency), total, quantity: suiteIds.length ? qty : 0, guests: guestCount || undefined, pieces: [...pieces], shippingCost };
+  const total = Math.round(((suiteIds.length ? each * qty : 0) + extras.total + shippingCost) * 100) / 100;
+  return { amountCents: Math.round(total * 100), currency: currencyCode(shop.currency), total, quantity: suiteIds.length ? qty : 0, guests: guestCount || undefined, counts, extraLines: extras.lines, pieces: [...pieces], shippingCost };
 }
 
 const currencyCode = (symbol) => ({ '€': 'EUR', '£': 'GBP', '$': 'USD', CHF: 'CHF' }[symbol] || 'EUR');

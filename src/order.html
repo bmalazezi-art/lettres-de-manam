@@ -57,9 +57,9 @@
 <span class="hint">Minimum <span data-min-qty>25</span>. Order a few spare for keepsakes and late additions.</span>
 </div>
 <div class="field" data-guests-field hidden>
-<label for="guests">Number of guests (welcome cards)</label>
+<label for="guests">Number of guests</label>
 <input id="guests" name="guests" type="number" step="10" min="10" inputmode="numeric">
-<span class="hint">One welcome card for every chair at your ceremony or dinner.</span>
+<span class="hint">One welcome card or menu for every chair at your ceremony or dinner.</span>
 </div>
 </fieldset>
 
@@ -85,6 +85,13 @@
 </div>
 <div class="field"><label for="details">Details for guests</label><textarea id="details" name="details" rows="3" placeholder="One topic per line, e.g.&#10;Dress code: Black tie&#10;Stay: Rooms are held at Hotel Emerald&#10;Children: An adults-only evening"></textarea><span class="hint">Up to three lines. They appear on your details card.</span></div>
 <div class="attire-box" data-attire-fields hidden><p class="field-label" style="margin:6px 0 0">Your dress code card</p><div data-attire-picker style="display:flex;flex-direction:column;gap:14px"></div></div>
+<div class="attire-box" data-day-fields hidden><p class="field-label" style="margin:6px 0 0">Your wedding day</p>
+<div style="display:flex;flex-direction:column;gap:14px">
+<div class="field" data-day="guestList"><label for="guestList">Guest list</label><textarea id="guestList" name="guestList" rows="6" placeholder="One guest per line, with their table after a dash, e.g.&#10;Marie Laurent - 1&#10;Luc Laurent - 1&#10;Sophie Martin - 2&#10;Paul Martin - Rose"></textarea><span class="hint" data-guest-hint>For place cards and the seating chart. You can paste it straight from a spreadsheet (name, then table).</span></div>
+<div class="field" data-day="tableCount"><label for="tableCount">Number of tables</label><input id="tableCount" name="tableCount" type="number" min="1" max="60" inputmode="numeric"><span class="hint">Only needed when your guest list has no tables.</span></div>
+<div class="field" data-day="menu"><label for="menu">Your menu</label><textarea id="menu" name="menu" rows="5" placeholder="One course per line, e.g.&#10;To begin: Burrata, heirloom tomatoes &amp; basil&#10;The main: Slow-roasted lamb with gratin&#10;To finish: Our wedding cake &amp; summer berries"></textarea><span class="hint">Up to six courses.</span></div>
+<div class="field" data-day="addresses"><label for="addresses">Addresses for the envelopes</label><textarea id="addresses" name="addresses" rows="8" placeholder="One guest per block, with an empty line between, e.g.&#10;Monsieur &amp; Madame Laurent&#10;12 Rue des Lilas&#10;75005 Paris&#10;France&#10;&#10;Mr &amp; Mrs Clarke&#10;4 Chester Square&#10;London SW1W 9HH"></textarea><span class="hint" data-address-hint>Names first, then the address. Or paste rows from a spreadsheet, one guest per row.</span></div>
+</div></div>
 <div class="field"><label for="notes">Anything else we should know</label><textarea id="notes" name="notes" rows="3" placeholder="Wording you have in mind, a colour to match, a second language…"></textarea></div>
 </fieldset>
 
@@ -123,6 +130,11 @@
 <button type="button" role="tab" data-preview-tab="vellum" aria-selected="false">VELLUM</button>
 <button type="button" role="tab" data-preview-tab="welcome" aria-selected="false">WELCOME</button>
 <button type="button" role="tab" data-preview-tab="attire" aria-selected="false">DRESS CODE</button>
+<button type="button" role="tab" data-preview-tab="menu" aria-selected="false">MENU</button>
+<button type="button" role="tab" data-preview-tab="place" aria-selected="false">PLACE CARD</button>
+<button type="button" role="tab" data-preview-tab="tablenumbers" aria-selected="false">TABLE</button>
+<button type="button" role="tab" data-preview-tab="seating" aria-selected="false">SEATING</button>
+<button type="button" role="tab" data-preview-tab="envelope" aria-selected="false">ENVELOPE</button>
 <button type="button" role="tab" data-preview-tab="std_arch" aria-selected="false">ARCH &amp; SEAL</button>
 <button type="button" role="tab" data-preview-tab="std_avion" aria-selected="false">PAR AVION</button>
 <button type="button" role="tab" data-preview-tab="std_gold" aria-selected="false">GOLD CORNERS</button>
@@ -166,6 +178,7 @@
 <script src="catalog.js"></script>
 <script src="prices.js"></script>
 <script src="attire-art.js"></script>
+<script src="guests.js"></script>
 <script src="preview.js"></script>
 <script src="order.js"></script>
 </body>
