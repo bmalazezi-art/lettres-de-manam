@@ -73,6 +73,9 @@ export function publicLetter(order) {
       rsvpBy: pick('rsvpBy', 10), programme: multi('programme', 140), story: multi('story', 320), details: multi('details', 420),
       video: videoEmbed(order.video), thanks: multi('thanks', 600, 6), gallery: httpsLink(order.gallery),
       photos: (order.lettrePhotos || []).length,
+      attireCode: /^(blacktie|formal|cocktail|garden)$/.test(order.attireCode || '') ? order.attireCode : '',
+      attireColours: /^[a-z]+(,[a-z]+){0,5}$/.test(order.attireColours || '') ? order.attireColours : '',
+      attireAvoid: pick('attireAvoid', 40), attireNote: pick('attireNote', 60),
     },
   };
 }

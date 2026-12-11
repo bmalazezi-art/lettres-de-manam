@@ -84,6 +84,7 @@
 <div class="field"><label for="language">Language</label><select id="language" name="language"><option>English</option><option>French</option><option>French &amp; English</option><option>Another language</option></select></div>
 </div>
 <div class="field"><label for="details">Details for guests</label><textarea id="details" name="details" rows="3" placeholder="One topic per line, e.g.&#10;Dress code: Black tie&#10;Stay: Rooms are held at Hotel Emerald&#10;Children: An adults-only evening"></textarea><span class="hint">Up to three lines. They appear on your details card.</span></div>
+<div class="attire-box" data-attire-fields hidden><p class="field-label" style="margin:6px 0 0">Your dress code card</p><div data-attire-picker style="display:flex;flex-direction:column;gap:14px"></div></div>
 <div class="field"><label for="notes">Anything else we should know</label><textarea id="notes" name="notes" rows="3" placeholder="Wording you have in mind, a colour to match, a second language…"></textarea></div>
 </fieldset>
 
@@ -121,6 +122,7 @@
 <button type="button" role="tab" data-preview-tab="doily" aria-selected="false">LOCATIONS</button>
 <button type="button" role="tab" data-preview-tab="vellum" aria-selected="false">VELLUM</button>
 <button type="button" role="tab" data-preview-tab="welcome" aria-selected="false">WELCOME</button>
+<button type="button" role="tab" data-preview-tab="attire" aria-selected="false">DRESS CODE</button>
 <button type="button" role="tab" data-preview-tab="std_arch" aria-selected="false">ARCH &amp; SEAL</button>
 <button type="button" role="tab" data-preview-tab="std_avion" aria-selected="false">PAR AVION</button>
 <button type="button" role="tab" data-preview-tab="std_gold" aria-selected="false">GOLD CORNERS</button>
@@ -163,6 +165,7 @@
 <script src="social.js"></script>
 <script src="catalog.js"></script>
 <script src="prices.js"></script>
+<script src="attire-art.js"></script>
 <script src="preview.js"></script>
 <script src="order.js"></script>
 </body>

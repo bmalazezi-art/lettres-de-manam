@@ -24,14 +24,14 @@ const CARD_AREA = {
   'C3-Sage': [124, 128, 352, 600]
 };
 // Printed width of each piece, in inches. Height follows the design's proportions.
-const PRINT_WIDTH_IN = { invitation: 5, details: 4.25, rsvp: 4.25, doily: 3.75, vellum: 5.4, welcome: 5, std_arch: 5, std_avion: 7, std_gold: 7, std_riviera: 7, std_lumieres: 5 };
+const PRINT_WIDTH_IN = { invitation: 5, details: 4.25, rsvp: 4.25, doily: 3.75, vellum: 5.4, welcome: 5, attire: 5, std_arch: 5, std_avion: 7, std_gold: 7, std_riviera: 7, std_lumieres: 5 };
 const PHONE_WIDTH_PX = 1080;
 
 const FONTS = 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Italiana&family=Monsieur+La+Doulaise&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Parisienne&family=Pinyon+Script&family=Bodoni+Moda:ital,wght@0,400;0,500;1,400&family=Cormorant+SC:wght@500&display=swap';
 
 function pageHtml(root, design, props) {
   const t = liveTemplate(design, props);
-  const previewJs = readFileSync(join(root, 'src', 'preview.js'), 'utf8');
+  const previewJs = readFileSync(join(root, 'src', 'attire-art.js'), 'utf8') + '\n' + readFileSync(join(root, 'src', 'preview.js'), 'utf8');
   return {
     width: t.width,
     height: t.height,

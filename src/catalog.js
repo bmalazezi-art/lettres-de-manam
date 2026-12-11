@@ -219,6 +219,13 @@ window.DESIGNS = {
       rose: { card: '#B9A2A0', ink: '#5A1E29', details: { card: '#5A1E29' } } } }
 };
 
+// The dress code card goes with every suite: one design, in each suite's paper and ink.
+Object.entries(window.CATALOG).forEach(([id, s]) => {
+  if (s.cards || s.digitalOnly || !window.DESIGNS[id]) return;
+  s.pieces.attire = 'Dress code card';
+  window.DESIGNS[id].pieces.attire = 'Attire-Card';
+});
+
 // The colours to draw one piece with.
 window.designProps = function (suite, colour, piece) {
   const s = window.DESIGNS[suite];
@@ -227,5 +234,6 @@ window.designProps = function (suite, colour, piece) {
   const out = {};
   for (const [k, v] of Object.entries(c)) if (typeof v === 'string') out[k] = v;
   if (piece === 'doily') out.paper = s.doilyPaper;
+  if (piece === 'attire') return { paper: c.paper && c.paper !== c.card ? c.paper : '#F7F3EA', ink: c.ink || c.board || c.card || '#4A1C24' };
   return Object.assign(out, c[piece] || {});
 };

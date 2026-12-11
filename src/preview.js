@@ -255,6 +255,47 @@
     const d = new Date(f.weddingDate + 'T12:00:00');
     return { dateRoman: `${d.getDate()} · ${roman(d.getMonth() + 1)}`, yearRoman: roman(d.getFullYear()) };
   };
+  // The dress code card: the code the couple chose, their colours, and what to avoid.
+  function attireProps(w, f) {
+    const A = window.AttireArt;
+    if (!A) return {};
+    const out = {};
+    const code = A.CODES[f.attireCode] ? f.attireCode : 'blacktie';
+    const c = A.CODES[code];
+    out.showBlacktie = code === 'blacktie' ? 'inline' : 'none'; out.showFormal = code === 'formal' ? 'inline' : 'none';
+    out.showCocktail = code === 'cocktail' ? 'inline' : 'none'; out.showGarden = code === 'garden' ? 'inline' : 'none';
+    out.codeName = (w.fr ? c.fr : c.en).toUpperCase();
+    out.codeLine = w.fr ? c.lineFr : c.lineEn;
+    out.codeLineSize = fit(out.codeLine, 16, 50);
+    if (w.fr) { out.kicker = 'LA TENUE'; out.title = 'Dress code'; }
+    const ids = String(f.attireColours || '').split(',').map((x) => x.trim()).filter((x) => A.colourOf(x)).slice(0, 6);
+    if (ids.length) {
+      const hex = ids.map(A.colourOf);
+      for (let i = 0; i < 4; i++) out['f' + (i + 1)] = hex[i % hex.length];
+      const step = 36, x0 = 250 - ((ids.length - 1) * step) / 2;
+      for (let i = 0; i < 6; i++) {
+        out['c' + (i + 1)] = hex[i] || hex[0];
+        out['s' + (i + 1) + 'x'] = String(x0 + i * step);
+        out['s' + (i + 1) + 'd'] = i < ids.length ? 'inline' : 'none';
+      }
+      const names = ids.map((id, i) => (i ? A.nameOf(id).toLowerCase() : A.nameOf(id)));
+      out.paletteLine = names.length > 1 ? names.slice(0, -1).join(', ') + (w.fr ? ' & ' : ' & ') + names[names.length - 1] : names[0];
+      out.paletteSize = fit(out.paletteLine, 15, 56);
+    }
+    if (f.attireAvoid !== undefined) {
+      const av = String(f.attireAvoid).trim();
+      out.avoidLine = av ? ((w.fr ? 'Merci d’éviter ' : 'Kindly avoid ') + av).toUpperCase() : ' ';
+      out.avoidSize = fit(out.avoidLine, 11, 44);
+    }
+    if (f.attireNote !== undefined) {
+      const nt = String(f.attireNote).trim();
+      out.noteLine = nt || ' ';
+      out.noteSize = fit(nt, 14, 58);
+    }
+    return out;
+  }
+  MAP['Attire-Card'] = (w, f) => attireProps(w, f);
+
   Object.assign(MAP, {
     'Hartwell-Invitation': (w) => {
       const dc = capsDate(w) && capsDate(w).toUpperCase();

@@ -12,7 +12,8 @@ import { isLettre, replyCount } from './lettre.mjs';
 const LETTER_FIELDS = [['name1', 'Partner 1 (first name)', 40], ['name2', 'Partner 2 (first name)', 40], ['hosts', 'Line above the names', 90], ['weddingDate', 'Date (YYYY-MM-DD)', 10], ['weddingTime', 'Time (HH:MM)', 5],
   ['ceremony', 'Venue', 80], ['town', 'Town & country', 80], ['venueAddress', 'Address for the map', 160], ['rsvpBy', 'Reply by (YYYY-MM-DD)', 10],
   ['programme', 'Programme (one per line)', 1200], ['story', 'Story (one chapter per line)', 2000], ['details', 'Details (Topic: text, one per line)', 3000],
-  ['opensOn', 'Keep sealed until (YYYY-MM-DD, optional)', 10], ['video', 'Video message (YouTube or Vimeo link)', 300], ['thanks', 'Thank-you note, shown after the wedding', 2400], ['gallery', 'Link to all their photos (after the wedding)', 300]];
+  ['opensOn', 'Keep sealed until (YYYY-MM-DD, optional)', 10], ['video', 'Video message (YouTube or Vimeo link)', 300], ['thanks', 'Thank-you note, shown after the wedding', 2400], ['gallery', 'Link to all their photos (after the wedding)', 300],
+  ['attireCode', 'Dress code (blacktie, formal, cocktail or garden)', 10], ['attireColours', 'Guest colours (e.g. champagne,sage,navy)', 120], ['attireAvoid', 'Dress code: kindly avoid', 40], ['attireNote', 'Dress code: short note', 60]];
 
 const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const safeId = (id) => String(id).replace(/[^\w-]/g, '');

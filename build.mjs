@@ -139,10 +139,12 @@ function renderAllLive(counter) {
   for (const [suite, s] of Object.entries(W.DESIGNS)) {
     const firstColour = Object.keys(s.colours)[0];
     for (const [piece, design] of Object.entries(s.pieces)) {
+      // One dress code card serves every suite.
+      if (piece === 'attire') { if (out.includes('data-piece="attire"')) continue; }
       const d = loadDesign(design);
       const scale = Math.min(360 / d.width, 440 / d.height).toFixed(3);
       const props = JSON.stringify(W.designProps(suite, firstColour, piece));
-      out += renderLive(`name="${design}" scale="${scale}" data-suite="${suite}" data-piece="${piece}" props='${props}'`, counter) + '\n';
+      out += renderLive(`name="${design}" scale="${scale}" data-suite="${piece === 'attire' ? 'any' : suite}" data-piece="${piece}" props='${props}'`, counter) + '\n';
     }
   }
   return out;

@@ -16,6 +16,10 @@
   const lives = document.querySelectorAll('[data-live]');
   const previewTabs = document.querySelectorAll('[data-preview-tab]');
   let previewPiece = 'invitation';
+  const attire = window.AttireArt ? window.AttireArt.picker(document.querySelector('[data-attire-picker]')) : null;
+  const attireBox = document.querySelector('[data-attire-fields]');
+  // The one dress code preview serves every suite.
+  const forSuite = (l, suite) => l.dataset.suite === suite || (l.dataset.suite === 'any' && C[suite].pieces[l.dataset.piece]);
 
   if (q.get('cancelled')) {
     const note = document.createElement('p');
@@ -119,7 +123,7 @@
     if (photoField) photoField.hidden = !hasPhoto();
     answers.photo = hasPhoto() ? photoData : '';
     answers.photoPos = `center ${photoPos.value}%`;
-    const available = new Set([...lives].filter((l) => l.dataset.suite === suite).map((l) => l.dataset.piece));
+    const available = new Set([...lives].filter((l) => forSuite(l, suite)).map((l) => l.dataset.piece));
     if (!available.has(previewPiece)) previewPiece = available.has('invitation') ? 'invitation' : chosenPieces().find((id) => available.has(id)) || [...available][0];
     const qtyLabel = document.querySelector('label[for="qty"]');
     if (qtyLabel) qtyLabel.textContent = C[suite].cards ? 'Number of cards' : 'Number of invitations';
@@ -128,7 +132,7 @@
       t.setAttribute('aria-selected', String(t.dataset.previewTab === previewPiece));
     });
     lives.forEach((l) => {
-      const show = l.dataset.suite === suite && l.dataset.piece === previewPiece;
+      const show = Boolean(forSuite(l, suite)) && l.dataset.piece === previewPiece;
       l.hidden = !show;
       if (show) window.Preview.draw(l, answers, window.designProps(suite, colourSel.value, l.dataset.piece));
     });
@@ -167,6 +171,7 @@
     $('sumName').textContent = s.name;
     $('sumColour').textContent = s.colours[colourSel.value] + (digital ? ' · digital files' : '');
     const picked = chosenPieces();
+    if (attireBox) attireBox.hidden = !picked.includes('attire');
     if (digital) {
       const dt = P.digitalTotal(picked, suiteSel.value);
       const lines = picked.map((id) => [s.pieces[id], P.money(P.digital(id, suiteSel.value))]);
@@ -212,6 +217,8 @@
     if (!chosenPieces().length && e.target.type === 'checkbox') e.target.checked = true;
     // Save the dates: show the design just chosen.
     if (C[suiteSel.value].cards && e.target.checked) { previewPiece = e.target.value; drawPreview(); }
+    // The dress code card: show it as soon as it is chosen.
+    if (e.target.value === 'attire' && e.target.checked) { previewPiece = 'attire'; drawPreview(); }
     summary();
   });
   form.querySelectorAll('input[name="format"]').forEach((r) => r.addEventListener('change', summary));
@@ -227,7 +234,8 @@
   try {
     const saved = JSON.parse(sessionStorage.getItem(DRAFT) || 'null');
     if (saved && q.get('cancelled')) {
-      for (const [k, v] of Object.entries(saved)) { const el = form.elements[k]; if (el && el.type !== 'checkbox' && el.tagName !== 'SELECT') el.value = v; }
+      for (const [k, v] of Object.entries(saved)) { const el = form.elements[k]; if (el && el.type !== 'checkbox' && (el.tagName !== 'SELECT' || k === 'attireCode')) el.value = v; }
+      if (attire) attire.sync();
       drawPreview();
     }
   } catch (e) { /* storage not available */ }

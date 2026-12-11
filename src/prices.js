@@ -10,7 +10,7 @@
     tiers,
     minQty: shop.minimumInvitations || 25,
     money: (n) => cur + n.toFixed(2).replace(/\.00$/, ''),
-    pieces: (suite) => (shop.prices && shop.prices[suite]) || {},
+    pieces: (suite) => ({ ...((shop.prices && shop.prices[suite]) || {}), ...(shop.prices && shop.prices[suite] && !(shop.perCard || []).includes(suite) ? shop.addOns || {} : {}) }),
     digital: (piece, suite) => ((shop.digitalOverrides || {})[suite] || {})[piece] || (shop.digitalPrices || {})[piece] || 0,
     hasDigital: (piece) => Boolean((shop.digitalPrices || {})[piece]),
     // Digital total for a list of pieces, with the set discount when enough are chosen.
@@ -41,7 +41,7 @@
       return p.length ? Math.min(...p) : 0;
     },
     fullSuite(suite) {
-      const p = Object.entries(this.pieces(suite)).filter(([id]) => id !== 'welcome').map(([, x]) => x);
+      const p = Object.entries(this.pieces(suite)).filter(([id]) => id !== 'welcome' && id !== 'attire').map(([, x]) => x);
       return p.length && p.every((x) => x > 0) ? p.reduce((s, x) => s + x, 0) : 0;
     },
     afterSale: (n) => (sale ? n * (1 - sale.percentOff / 100) : n),

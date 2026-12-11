@@ -24,6 +24,7 @@ const W = {
     ['2022', 'Home', 'Two names on one letterbox, one very stubborn cat and far too many books.'],
     ['2026', 'The question', 'A quiet morning, a small box, and the easiest answer either of us ever gave.'],
   ],
+  attire: { code: 'blacktie', colours: ['champagne', 'sage', 'dustyblue', 'navy'], avoid: 'white & ivory', note: '' },
   faq: [
     ['Dress code', 'Black tie optional. Soft colours are lovely; we kindly ask you to leave white to the bride.'],
     ['Where to stay', 'We have reserved rooms at two hotels nearby. Mention our names when you book and you will receive the wedding rate.'],
@@ -89,6 +90,9 @@ function fromDetails(d, keepDemo) {
   if (story.length || !keepDemo) out.story = story;
   const faq = lines(d.details, 8).map((l) => { const i = l.indexOf(':'); return i > 0 ? [str(l.slice(0, i), 50), str(l.slice(i + 1), 400)] : ['Good to know', str(l, 400)]; });
   if (faq.length || !keepDemo) out.faq = faq;
+  const AA = window.AttireArt;
+  if (AA && AA.CODES[d.attireCode]) out.attire = { code: d.attireCode, colours: String(d.attireColours || '').split(',').filter((x) => AA.colourOf(x)).slice(0, 6), avoid: str(d.attireAvoid, 40), note: str(d.attireNote, 60) };
+  else if (!keepDemo) out.attire = null;
   if (/^\d{4}-\d{2}-\d{2}$/.test(d.opensOn || '')) out.opensOn = d.opensOn;
   out.video = /^https:\/\/(www\.youtube-nocookie\.com\/embed\/|player\.vimeo\.com\/video\/)/.test(d.video || '') ? d.video : '';
   out.thanks = lines(d.thanks, 6).map((x) => str(x, 600));
@@ -391,6 +395,18 @@ const heroTop = {
   riviera: '',
 }[key];
 const L = document.getElementById('letter');
+// What to wear: the dress code drawn in the guests' colours (the same drawings as the printed card).
+function attireHTML() {
+  const AA = window.AttireArt, a = W.attire;
+  if (!AA || !a || !AA.CODES[a.code]) return '';
+  const code = AA.CODES[a.code];
+  const ids = a.colours && a.colours.length ? a.colours : ['champagne', 'sage', 'dustyblue', 'navy'];
+  const hex = ids.map(AA.colourOf);
+  return `<section class="rv attire"><div class="kicker">What to wear</div><h2>${esc(code.en)}</h2><p class="attire-line">${esc(code.lineEn)}</p>
+  <svg class="attire-people" viewBox="0 -4 440 300" role="img" aria-label="${esc(code.en)}: ${esc(code.lineEn)}"><defs>${AA.defs()}</defs>${AA.figures(a.code, hex, '#3A2A24')}</svg>
+  ${a.colours && a.colours.length ? `<div class="attire-kicker">Our colours for you</div><ul class="attire-colours">${ids.map((id) => `<li><span style="background:${AA.colourOf(id)}"></span>${esc(AA.nameOf(id))}</li>`).join('')}</ul>` : ''}
+  ${a.avoid ? `<p class="attire-avoid">Kindly avoid ${esc(a.avoid)}</p>` : ''}${a.note ? `<p class="attire-note">${esc(a.note)}</p>` : ''}</section>`;
+}
 const videoHTML = W.video ? `<section class="rv"><div class="kicker">A message from us</div><h2>${thanksMode ? 'Our film' : 'Press play'}</h2>${flourish}
   <div class="video">${W.video === 'demo' ? `<div class="video-demo"><span class="play"></span><span>Your video message plays here</span></div>`
     : `<iframe src="${esc(W.video)}" title="A video message from ${n1} and ${n2}" loading="lazy" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`}</div></section>` : '';
@@ -441,6 +457,7 @@ ${W.story.length ? `<section class="rv"><div class="kicker">Our story</div><h2>H
   <div class="chapters">${W.story.map(([y, h, p], i) => `<div class="chapter rv">${y ? `<div class="y">${esc(y)}</div>` : ''}${h ? `<div class="h">${esc(h)}</div>` : ''}<p>${esc(p)}</p>${i < W.story.length - 1 ? `<svg viewBox="-30 -30 60 50" aria-hidden="true"><g transform="scale(.9)">${MOTIF[T.seal.motif === 'laurel' ? 'sprig' : T.seal.motif]('currentColor')}</g></svg>` : ''}</div>`).join('')}</div></section>` : ''}
 ${W.faq.length ? `<section class="alt rv"><div class="kicker">Good to know</div><h2>Details</h2>
   <div class="faq">${W.faq.map(([h, p]) => `<details><summary>${esc(h)}</summary><p>${esc(p)}</p></details>`).join('')}</div></section>` : ''}
+${attireHTML()}
 <section class="rv" id="rsvp"><div class="kicker">${W.replyBy ? 'Kindly reply by ' + esc(W.replyBy) : 'Kindly reply'}</div><h2>Répondez s'il vous plaît</h2>
   <div class="rsvp-card"><div class="frame"></div><form id="rf" novalidate>
     <label for="rn">Your name</label><input id="rn" name="name" autocomplete="name" value="${esc(guest)}">
