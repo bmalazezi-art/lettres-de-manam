@@ -10,6 +10,8 @@ import { deliverOrder } from './server/deliver.mjs';
 import { handleAdmin } from './server/admin.mjs';
 import { openDb, saveOrder, getOrder } from './server/db.mjs';
 import { handleLettre } from './server/lettre.mjs';
+import { scheduleCleanup } from './server/cleanup.mjs';
+import { handleWishes } from './server/wishes.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const distDir = join(root, 'dist');
@@ -29,6 +31,7 @@ function readBody(req, done, limit = 200000) {
   req.on('end', () => done(body));
 }
 openDb(root); // orders live in data/shop.db
+scheduleCleanup(root); // deletes personal wording on time, as the privacy policy promises
 
 // MANAM photos: checked, then saved in orders/photos/ (private, never on GitHub).
 function takePhoto(order) {
@@ -76,6 +79,7 @@ createServer((req, res) => {
   if (url.startsWith('/orders') || url.includes('.env')) { res.writeHead(404); res.end(); return; }
   if (handleAdmin(req, res, { env, root })) return;
   if (handleLettre(req, res, { root })) return;
+  if (handleWishes(req, res, { root })) return;
   if (url === '/__reload') {
     res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
     res.write('\n');

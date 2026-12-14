@@ -6,6 +6,8 @@ import { join, basename, dirname } from 'node:path';
 import { timingSafeEqual } from 'node:crypto';
 import { deliverOrder } from './deliver.mjs';
 import { openDb, listOrders, getOrder, saveOrder, backupDb } from './db.mjs';
+import { cleanupPlan, cleanOrder, cleanBackups, dueAt } from './cleanup.mjs';
+import { wishCount } from './wishes.mjs';
 import { sendMail, mailConfigured } from './mailer.mjs';
 import { isLettre, replyCount } from './lettre.mjs';
 
@@ -13,7 +15,7 @@ const LETTER_FIELDS = [['name1', 'Partner 1 (first name)', 40], ['name2', 'Partn
   ['ceremony', 'Venue', 80], ['town', 'Town & country', 80], ['venueAddress', 'Address for the map', 160], ['rsvpBy', 'Reply by (YYYY-MM-DD)', 10],
   ['programme', 'Programme (one per line)', 1200], ['story', 'Story (one chapter per line)', 2000], ['details', 'Details (Topic: text, one per line)', 3000],
   ['opensOn', 'Keep sealed until (YYYY-MM-DD, optional)', 10], ['video', 'Video message (YouTube or Vimeo link)', 300], ['thanks', 'Thank-you note, shown after the wedding', 2400], ['gallery', 'Link to all their photos (after the wedding)', 300],
-  ['attireCode', 'Dress code (blacktie, formal, cocktail or garden)', 10], ['attireColours', 'Guest colours (e.g. champagne,sage,navy)', 120], ['attireAvoid', 'Dress code: kindly avoid', 40], ['attireNote', 'Dress code: short note', 60]];
+  ['guestNotes', 'Personal notes (Name: note, one per line)', 6000], ['attireCode', 'Dress code (blacktie, formal, cocktail or garden)', 10], ['attireColours', 'Guest colours (e.g. champagne,sage,navy)', 120], ['attireAvoid', 'Dress code: kindly avoid', 40], ['attireNote', 'Dress code: short note', 60]];
 
 const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const safeId = (id) => String(id).replace(/[^\w-]/g, '');
@@ -65,7 +67,9 @@ ul.files{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;g
 </style></head><body><header><b>LETTRES DE MANAM</b><nav><a href="/admin">All orders</a> · <a href="/" target="_blank" rel="noopener">View shop</a></nav></header><main>${body}</main></body></html>`;
 }
 
-function listPage(orders, filter) {
+const day = (t) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+
+function listPage(orders, filter, plan) {
   const paid = orders.filter((o) => /^paid|ready|printing|shipped|delivered|completed/.test(o.status || ''));
   const month = new Date().toISOString().slice(0, 7);
   const thisMonth = paid.filter((o) => String(o.paidAt || o.submittedAt || '').startsWith(month));
@@ -89,6 +93,9 @@ function listPage(orders, filter) {
     <div class="card"><span>EARNED IN TOTAL</span><b>${money(sum(paid))}</b></div>
   </div>
   <div style="display:flex;flex-wrap:wrap;gap:10px;margin:-6px 0 18px"><a href="/admin/export.csv" style="text-decoration:none"><button class="line" type="button">EXPORT TO EXCEL</button></a><form method="post" action="/admin/backup" style="margin:0"><button class="line" type="submit">BACK UP NOW</button></form></div>
+  ${plan.due.length || plan.soon.length ? `<div class="card" style="margin-bottom:18px"><span>PERSONAL DETAILS DELETED SOON</span>
+    <p class="note" style="margin:6px 0">Their wording, guest lists and files are deleted by themselves on these dates, as the privacy policy promises. Open a printed or digital order to keep it for a reprint.</p>
+    ${[...plan.due, ...plan.soon].map(({ order, due }) => `<div><a href="/admin/order/${esc(order.id)}">${esc(order.id)}</a> · ${esc(order.fullName || '')} · ${due <= Date.now() ? 'today' : day(due)}</div>`).join('')}</div>` : ''}
   <div class="filters">${f('', 'All')}${f('todo', 'To do')}${f('paid', 'Paid')}${f('unpaid', 'Not paid yet')}</div>
   ${shown.length ? `<div class="table"><table><thead><tr><th>ORDER</th><th>STATUS</th><th>CUSTOMER</th><th>SUITE</th><th>FORMAT</th><th>COUNTRY</th><th>TOTAL</th></tr></thead><tbody>${rows}</tbody></table></div>`
     : '<div class="empty">No orders here yet. New orders appear here as soon as a customer orders.</div>'}`);
@@ -111,6 +118,18 @@ function letterSection(o) {
   </form>`;
 }
 
+// When this order's personal details go, with "keep for a reprint" and "delete now" (when a customer asks).
+function privacySection(o) {
+  if (o.cleanedAt) return '';
+  const due = dueAt(o), done = /^(shipped|delivered|completed)/.test(o.status || '');
+  const text = due !== null ? `Deleted by itself on ${day(due)}.`
+    : isLettre(o) ? (done ? 'This letter has no valid wedding date, so it will not be deleted by itself. Add the date above.' : 'Deleted twelve months after the wedding, once the letter is live.')
+      : o.keepForReprint ? 'Kept for a reprint: it will not be deleted until you untick this.' : 'Deleted within three months after delivery. The clock starts when you mark the order as shipped (or delivered).';
+  return `<h2>Personal details</h2><p class="note">${text} The sales record always stays.</p>
+  ${isLettre(o) ? '' : `<form class="inline" method="post" action="/admin/order/${esc(o.id)}/keep"><label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="keep" value="1" ${o.keepForReprint ? 'checked' : ''} style="min-width:0"> Keep for a reprint (only if the customer asked)</label><button class="line" type="submit">Save</button></form>`}
+  ${/^(paid|ready|printing)/.test(o.status || '') ? '' : `<form class="inline" method="post" action="/admin/order/${esc(o.id)}/forget" style="margin-top:12px"><label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="sure" value="1" required style="min-width:0"> The customer asked. Delete their wording, files${isLettre(o) ? ', letter, photos and guests\u2019 replies' : ' and photo'} for good</label><button type="submit">Delete now</button></form>`}`;
+}
+
 function detailPage(o, files, mailOn, message) {
   const row = (label, value) => (value ? `<dt>${label}</dt><dd>${esc(value)}</dd>` : '');
   const opts = STATUSES.map((s) => `<option ${o.status === s ? 'selected' : ''}>${s}</option>`).join('');
@@ -131,14 +150,14 @@ function detailPage(o, files, mailOn, message) {
       ${row('Tracking', o.tracking)}${row('Shipped', o.shippedAt ? when(o.shippedAt) : '')}
     </dl></div>
   </div>
-  <h2>Their wording</h2><dl>
+  ${o.cleanedAt ? `<p class="note">Their wording, files and any photos or replies were deleted on ${day(o.cleanedAt)}, as the privacy policy promises. The sales record is kept.</p>` : `<h2>Their wording</h2><dl>
     ${row('Partner 1', o.name1)}${row('Partner 2', o.name2)}${row('Hosts / families', o.hosts)}
     ${row('Date', o.weddingDate)}${row('Time', o.weddingTime)}${row('Ceremony', o.ceremony)}${row('Reception', o.reception)}
     ${row('Initials', o.initials)}${row('R.S.V.P. by', o.rsvpBy)}${row('Language', o.language)}${row('Details card', o.details)}${row('Notes', o.notes)}
   </dl>
-  ${isLettre(o) ? letterSection(o) : ''}
+  ${isLettre(o) ? letterSection(o) : ''}`}
   ${o.photoFile ? `<h2>Their photo</h2><a href="/admin/photo/${esc(o.id)}" target="_blank" rel="noopener"><img src="/admin/photo/${esc(o.id)}" alt="Customer photo" style="max-width:260px;max-height:340px;border:1px solid var(--line)"></a>` : ''}
-  ${isLettre(o) ? '' : `<h2>Files</h2>
+  ${isLettre(o) || o.cleanedAt ? '' : `<h2>Files</h2>
   ${files.length ? `<ul class="files">${files.map((f) => `<li><a href="/admin/files/${esc(o.id)}/${encodeURIComponent(f)}" target="_blank" rel="noopener">${esc(f)}</a></li>`).join('')}</ul>` : '<p class="note">No files yet. They are made automatically when the order is paid.</p>'}
   <form method="post" action="/admin/order/${esc(o.id)}/files" style="margin-top:12px"><button class="line" type="submit">${files.length ? 'Make the files again' : 'Make the files now'}${o.format === 'digital' && mailOn ? ' and email them' : ''}</button></form>`}
   <h2>Update</h2>
@@ -147,7 +166,9 @@ function detailPage(o, files, mailOn, message) {
     <label>Tracking number (when shipped)<input name="tracking" value="${esc(o.tracking || '')}" placeholder="e.g. 00340434…"></label>
     <label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="notify" value="1" checked style="min-width:0"> Email the customer${mailOn ? '' : ' (email not set up yet)'}</label>
     <button type="submit">SAVE</button>
-  </form>`);
+  </form>
+  ${o.wishKey ? `<h2>Wish Library</h2><dl><dt>For guests</dt><dd><a href="/wishes.html?id=${esc(o.id)}" target="_blank" rel="noopener">/wishes.html?id=${esc(o.id)}</a></dd><dt>The couple's library</dt><dd><a href="/wishes.html?id=${esc(o.id)}&k=${esc(o.wishKey)}" target="_blank" rel="noopener">open (private)</a></dd><dt>Wishes</dt><dd>${o._wishes || 0}, open until ${esc(o.wishUntil || '')}</dd></dl>` : ''}
+  ${privacySection(o)}`);
 }
 
 // Returns true when it handled the request.
@@ -175,7 +196,7 @@ export function handleAdmin(req, res, { env, root }) {
   const parts = url.pathname.split('/').filter(Boolean); // ['admin', 'order', id, action]
   if (parts.length === 1) {
     const note = url.searchParams.get('msg');
-    send(200, listPage(listOrders(), url.searchParams.get('show') || '').replace('<h1>Orders</h1>', '<h1>Orders</h1>' + (note ? `<p class="note">${esc(note)}</p>` : '')));
+    send(200, listPage(listOrders(), url.searchParams.get('show') || '', cleanupPlan(root)).replace('<h1>Orders</h1>', '<h1>Orders</h1>' + (note ? `<p class="note">${esc(note)}</p>` : '')));
     return true;
   }
   if (parts[1] === 'export.csv') {
@@ -233,6 +254,7 @@ export function handleAdmin(req, res, { env, root }) {
         order.status = status;
         if (tracking) order.tracking = tracking;
         if (status === 'shipped' && !order.shippedAt) order.shippedAt = new Date().toISOString();
+        if (changed && /^(delivered|completed)$/.test(status) && !order.receivedAt) order.receivedAt = new Date().toISOString();
         saveOrder(order);
         let msg = 'Saved.';
         if (changed && f.get('notify') && ['printing', 'shipped', 'cancelled'].includes(status)) {
@@ -249,7 +271,28 @@ export function handleAdmin(req, res, { env, root }) {
       });
       return true;
     }
-    if (req.method === 'POST' && parts[3] === 'letter' && isLettre(order)) {
+    if (req.method === 'POST' && (parts[3] === 'keep' || parts[3] === 'forget')) {
+      let body = '';
+      req.on('data', (c) => { body += c; if (body.length > 2000) req.destroy(); });
+      req.on('end', () => {
+        const f = new URLSearchParams(body);
+        if (order.cleanedAt) return back('Already deleted.');
+        if (parts[3] === 'keep') {
+          if (isLettre(order)) return back('Digital letters cannot be kept for a reprint.');
+          order.keepForReprint = f.get('keep') === '1';
+          saveOrder(order);
+          return back(order.keepForReprint ? 'Kept for a reprint.' : 'Saved. It will be deleted on time.');
+        }
+        if (f.get('sure') !== '1' || /^(paid|ready|printing)/.test(order.status || '')) return back('Nothing was deleted.');
+        try {
+          cleanOrder(root, id);
+          const b = cleanBackups(root);
+          back('Deleted for good.' + (b.problems.length ? ' But not from every backup: ' + b.problems.join('; ') : ''));
+        } catch (e) { back('Could not delete everything: ' + e.message); }
+      });
+      return true;
+    }
+    if (req.method === 'POST' && parts[3] === 'letter' && isLettre(order) && !order.cleanedAt) {
       let body = '';
       req.on('data', (c) => { body += c; if (body.length > 20000) req.destroy(); });
       req.on('end', () => {
@@ -267,6 +310,7 @@ export function handleAdmin(req, res, { env, root }) {
       return true;
     }
     if (isLettre(order)) order._replies = replyCount(root, order.id);
+    if (order.wishKey) order._wishes = wishCount(root, order.id);
     send(200, detailPage(order, fileList(), mailConfigured(env), url.searchParams.get('msg')));
     return true;
   }
