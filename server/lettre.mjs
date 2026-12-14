@@ -60,7 +60,14 @@ const isDate = (v) => /^\d{4}-\d{2}-\d{2}$/.test(String(v || ''));
 export const isSealed = (order, now = Date.now()) => isDate(order.opensOn) && now < Date.parse(order.opensOn + 'T00:00:00Z') - 14 * 3600e3;
 
 // The wording the invitation shows. Only what guests should see: no email, phone or prices.
-export function publicLetter(order) {
+// The note written for this guest (matched on the name in their link), never anyone else's.
+const fold = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+function noteFor(order, to) {
+  if (!to) return '';
+  for (const line of String(order.guestNotes || '').split('\n')) { const i = line.indexOf(':'); if (i > 0 && fold(line.slice(0, i)) === fold(to)) return clean(line.slice(i + 1), 400); }
+  return '';
+}
+export function publicLetter(order, to = '') {
   const pick = (k, n) => clean(order[k], n);
   const multi = (k, n, max = 8) => String(order[k] || '').split('\n').map((l) => clean(l, n)).filter(Boolean).slice(0, max).join('\n');
   const design = String((order.pieceIds || [])[0] || 'l_bordeaux').replace(/^l_/, '');
@@ -72,7 +79,7 @@ export function publicLetter(order) {
       venue: pick('ceremony', 80), town: pick('town', 80), address: pick('venueAddress', 160), hosts: pick('hosts', 90),
       rsvpBy: pick('rsvpBy', 10), programme: multi('programme', 140), story: multi('story', 320), details: multi('details', 420),
       video: videoEmbed(order.video), thanks: multi('thanks', 600, 6), gallery: httpsLink(order.gallery),
-      photos: (order.lettrePhotos || []).length,
+      photos: (order.lettrePhotos || []).length, note: noteFor(order, to), wishes: Boolean(order.wishKey),
       attireCode: /^(blacktie|formal|cocktail|garden)$/.test(order.attireCode || '') ? order.attireCode : '',
       attireColours: /^[a-z]+(,[a-z]+){0,5}$/.test(order.attireColours || '') ? order.attireColours : '',
       attireAvoid: pick('attireAvoid', 40), attireNote: pick('attireNote', 60),
@@ -116,7 +123,7 @@ export function handleLettre(req, res, { root }) {
   if (u.pathname === '/api/lettre' && req.method === 'GET') {
     const o = live(u.searchParams.get('id'));
     if (!o) return send(res, 404, { error: 'Not found' }), true;
-    return send(res, 200, publicLetter(o)), true;
+    return send(res, 200, publicLetter(o, u.searchParams.get('to') || '')), true;
   }
 
   if (u.pathname === '/api/lettre/rsvp' && req.method === 'POST') {

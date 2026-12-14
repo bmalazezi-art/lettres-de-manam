@@ -85,11 +85,14 @@
 </div>
 <div class="field"><label for="details">Details for guests</label><textarea id="details" name="details" rows="3" placeholder="One topic per line, e.g.&#10;Dress code: Black tie&#10;Stay: Rooms are held at Hotel Emerald&#10;Children: An adults-only evening"></textarea><span class="hint">Up to three lines. They appear on your details card.</span></div>
 <div class="attire-box" data-attire-fields hidden><p class="field-label" style="margin:6px 0 0">Your dress code card</p><div data-attire-picker style="display:flex;flex-direction:column;gap:14px"></div></div>
-<div class="attire-box" data-day-fields hidden><p class="field-label" style="margin:6px 0 0">Your wedding day</p>
+<div class="attire-box" data-day-fields hidden><p class="field-label" style="margin:6px 0 0">Your wedding day &amp; keepsakes</p>
 <div style="display:flex;flex-direction:column;gap:14px">
 <div class="field" data-day="guestList"><label for="guestList">Guest list</label><textarea id="guestList" name="guestList" rows="6" placeholder="One guest per line, with their table after a dash, e.g.&#10;Marie Laurent - 1&#10;Luc Laurent - 1&#10;Sophie Martin - 2&#10;Paul Martin - Rose"></textarea><span class="hint" data-guest-hint>For place cards and the seating chart. You can paste it straight from a spreadsheet (name, then table).</span></div>
 <div class="field" data-day="tableCount"><label for="tableCount">Number of tables</label><input id="tableCount" name="tableCount" type="number" min="1" max="60" inputmode="numeric"><span class="hint">Only needed when your guest list has no tables.</span></div>
 <div class="field" data-day="menu"><label for="menu">Your menu</label><textarea id="menu" name="menu" rows="5" placeholder="One course per line, e.g.&#10;To begin: Burrata, heirloom tomatoes &amp; basil&#10;The main: Slow-roasted lamb with gratin&#10;To finish: Our wedding cake &amp; summer berries"></textarea><span class="hint">Up to six courses.</span></div>
+<div class="field" data-day="noteList"><label for="noteList">Who gets a note</label><textarea id="noteList" name="noteList" rows="6" placeholder="One guest or family per line. Add your own words after a colon, e.g.&#10;Marie &amp; Luc: We can't wait to dance with you again.&#10;Grandma Louise: Thank you for everything.&#10;Sophie"></textarea><span class="hint" data-note-hint>Anyone without their own words gets your message below.</span><button type="button" class="btn btn-line" data-copy-guests style="align-self:flex-start;margin-top:4px;padding:8px 14px;font-size:12px">USE MY GUEST LIST</button></div>
+<div class="field" data-day="noteMessage"><label for="noteMessage">Your message</label><textarea id="noteMessage" name="noteMessage" rows="3" maxlength="260" placeholder="e.g. We could not imagine this day without you. Thank you for being here."></textarea><span class="hint" data-hand-hint hidden>Written by hand in ink, so every card is a little different. Handwritten notes add about five working days.</span></div>
+<div class="field" data-day="wishCount"><label for="wishCount">Wish cards</label><input id="wishCount" name="wishCount" type="number" min="20" max="500" step="10" value="50" inputmode="numeric"><span class="hint">About one for every guest. They come in four prompts, mixed: a wish, advice for year one, a note for your first anniversary, a memory of today.</span></div>
 <div class="field" data-day="addresses"><label for="addresses">Addresses for the envelopes</label><textarea id="addresses" name="addresses" rows="8" placeholder="One guest per block, with an empty line between, e.g.&#10;Monsieur &amp; Madame Laurent&#10;12 Rue des Lilas&#10;75005 Paris&#10;France&#10;&#10;Mr &amp; Mrs Clarke&#10;4 Chester Square&#10;London SW1W 9HH"></textarea><span class="hint" data-address-hint>Names first, then the address. Or paste rows from a spreadsheet, one guest per row.</span></div>
 </div></div>
 <div class="field"><label for="notes">Anything else we should know</label><textarea id="notes" name="notes" rows="3" placeholder="Wording you have in mind, a colour to match, a second language…"></textarea></div>
@@ -111,6 +114,7 @@
 
 <div class="submit-row">
 <label class="consent" for="consent"><input id="consent" name="consent" type="checkbox" required> I have checked my preview, including the spelling of every name, date and place, and I approve it for printing.</label>
+<p class="hint" style="margin:0">We use your details only to make and deliver your order. <a href="privacy.html" target="_blank">Privacy policy</a></p>
 <p class="form-error" id="formError" role="alert" hidden></p>
 <button type="submit" class="btn btn-dark" id="submitBtn">APPROVE &amp; ORDER</button>
 </div>
@@ -135,6 +139,10 @@
 <button type="button" role="tab" data-preview-tab="tablenumbers" aria-selected="false">TABLE</button>
 <button type="button" role="tab" data-preview-tab="seating" aria-selected="false">SEATING</button>
 <button type="button" role="tab" data-preview-tab="envelope" aria-selected="false">ENVELOPE</button>
+<button type="button" role="tab" data-preview-tab="note" aria-selected="false">NOTE</button>
+<button type="button" role="tab" data-preview-tab="wishcards" aria-selected="false">WISH CARD</button>
+<button type="button" role="tab" data-preview-tab="wishsign" aria-selected="false">WISH SIGN</button>
+<button type="button" role="tab" data-preview-tab="wishdividers" aria-selected="false">DIVIDERS</button>
 <button type="button" role="tab" data-preview-tab="std_arch" aria-selected="false">ARCH &amp; SEAL</button>
 <button type="button" role="tab" data-preview-tab="std_avion" aria-selected="false">PAR AVION</button>
 <button type="button" role="tab" data-preview-tab="std_gold" aria-selected="false">GOLD CORNERS</button>
@@ -171,6 +179,7 @@
 <div class="wrap site-footer" id="contact">
 <div class="col"><span style="font-family:var(--display);font-size:24px;letter-spacing:0.3em">LETTRES DE MANAM</span><span class="muted">Wedding stationery inspired by Paris &amp; London</span></div>
 <div class="col"><span class="label">CONTACT</span><span data-email><a href="mailto:lettresdemanam@gmail.com">lettresdemanam@gmail.com</a></span><span data-social></span></div>
+<div class="col"><span class="label">GOOD TO KNOW</span><a href="shipping.html" style="color:var(--ink)">Shipping</a><a href="privacy.html" style="color:var(--ink)">Privacy</a></div>
 </div>
 </footer>
 <script src="shop-config.js"></script>
@@ -179,6 +188,7 @@
 <script src="prices.js"></script>
 <script src="attire-art.js"></script>
 <script src="guests.js"></script>
+<script src="qr.js"></script>
 <script src="preview.js"></script>
 <script src="order.js"></script>
 </body>

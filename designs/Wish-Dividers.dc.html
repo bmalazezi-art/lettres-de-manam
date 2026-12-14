@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Wish Library divider card</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pinyon+Script&amp;family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Cormorant+SC:wght@500&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width:500px;height:340px;position:relative;background:{{paper}}">
+<svg width="500" height="340" viewBox="0 0 500 340" aria-hidden="true" style="position:absolute;inset:0">
+<path d="M2 338V60H{{tx0}}C{{tx0}} 44 {{tx1}} 30 {{tx1}} 30H{{tx2}}C{{tx2}} 30 {{tx3}} 44 {{tx3}} 60H498V338Z" fill="{{paper}}" stroke="{{ink}}" stroke-width="1"></path>
+<path d="M14 326V72H486V326Z" fill="none" stroke="{{ink}}" stroke-width=".5" stroke-opacity=".55"></path>
+<text x="{{tcx}}" y="52" text-anchor="middle" font-family="'Cormorant SC', 'Cormorant Garamond', Georgia, serif" font-size="12" letter-spacing="2.2" font-weight="600" fill="{{ink}}">{{tab}}</text>
+<text x="250" y="108" text-anchor="middle" font-family="'Cormorant SC', 'Cormorant Garamond', Georgia, serif" font-size="10" fill="{{ink}}" letter-spacing="3" font-weight="600">THE WISH LIBRARY</text>
+<text x="250" y="196" text-anchor="middle" font-family="'Pinyon Script', cursive" font-size="58" fill="{{ink}}" >{{title}}</text>
+<g stroke="{{ink}}" stroke-width=".8" fill="none" opacity=".75"><path d="M204 230H243M257 230H296"></path><path d="M250 226L254 230L250 234L246 230Z" fill="{{ink}}"></path></g>
+<text x="250" y="266" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-size="21" fill="{{ink}}" font-style="italic">{{sub}}</text>
+<text x="250" y="308" text-anchor="middle" font-family="'Cormorant SC', 'Cormorant Garamond', Georgia, serif" font-size="9.5" fill="{{ink}}" letter-spacing="2.4" font-weight="600">{{tag}}</text>
+</svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"paper":{"editor":"color","default":"#F7F3EA"},"ink":{"editor":"color","default":"#4A1C24"},"tab":{"editor":"text","default":"WISHES"},"title":{"editor":"text","default":"Wishes"},"sub":{"editor":"text","default":"for the years ahead"},"tag":{"editor":"text","default":"É &amp;amp; H · MMXXVII"},"tx0":{"editor":"text","default":"28"},"tx1":{"editor":"text","default":"42"},"tx2":{"editor":"text","default":"154"},"tx3":{"editor":"text","default":"168"},"tcx":{"editor":"text","default":"98"},"$preview":{"width":500,"height":340}}'>
+class Component extends DCLogic {}
+</script>
+</body>
+</html>

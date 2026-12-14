@@ -173,13 +173,16 @@
     const picked = chosenPieces();
     if (attireBox) attireBox.hidden = !picked.includes('attire');
     // Wedding-day pieces: show only the fields they need.
-    const need = { guestList: ['place', 'seating', 'tablenumbers'], tableCount: ['tablenumbers'], menu: ['menu'], addresses: ['envelope'] };
+    const need = { guestList: ['place', 'seating', 'tablenumbers'], tableCount: ['tablenumbers'], menu: ['menu'], addresses: ['envelope'], noteList: ['note', 'notehand'], noteMessage: ['note', 'notehand'], wishCount: ['wishcards'] };
+    document.querySelector('[data-hand-hint]').hidden = !picked.includes('notehand');
     const anyDay = Object.values(need).flat().some((id) => picked.includes(id));
-    document.querySelector('[data-day-fields]').hidden = digital ? !picked.some((id) => ['menu', 'place', 'tablenumbers', 'seating'].includes(id)) : !anyDay;
+    document.querySelector('[data-day-fields]').hidden = digital ? !picked.some((id) => ['menu', 'place', 'tablenumbers', 'seating', 'note', 'wishcards', 'wishsign', 'wishdividers'].includes(id)) : !anyDay;
     for (const [k, ids] of Object.entries(need)) document.querySelector(`[data-day="${k}"]`).hidden = !ids.some((id) => picked.includes(id));
     const G = window.Guests, fv = Object.fromEntries(new FormData(form).entries());
     const gl = G.list(fv.guestList), tb = G.tables(gl);
     document.querySelector('[data-guest-hint]').textContent = gl.length ? `${gl.length} ${gl.length === 1 ? 'guest' : 'guests'}${tb.length ? ` on ${tb.length} ${tb.length === 1 ? 'table' : 'tables'}` : ', no tables yet'}.${tb.length > 12 ? ' The printed seating chart shows twelve tables; we will lay out larger plans by hand.' : ''}` : 'For place cards and the seating chart. You can paste it straight from a spreadsheet (name, then table).';
+    const nn = G.notes(fv.noteList).length;
+    document.querySelector('[data-note-hint]').textContent = nn ? `${nn} ${nn === 1 ? 'note' : 'notes'}.` : 'Anyone without their own words gets your message below.';
     const ad = G.addresses(fv.addresses).length;
     document.querySelector('[data-address-hint]').textContent = ad ? `${ad} ${ad === 1 ? 'envelope' : 'envelopes'}.` : 'Names first, then the address. Or paste rows from a spreadsheet, one guest per row.';
     if (digital) {
@@ -230,7 +233,7 @@
     // Save the dates: show the design just chosen.
     if (C[suiteSel.value].cards && e.target.checked) { previewPiece = e.target.value; drawPreview(); }
     // The dress code card: show it as soon as it is chosen.
-    if (['attire', 'menu', 'place', 'tablenumbers', 'seating', 'envelope'].includes(e.target.value) && e.target.checked) { previewPiece = e.target.value; drawPreview(); }
+    if (['attire', 'menu', 'place', 'tablenumbers', 'seating', 'envelope', 'note', 'notehand', 'wishcards', 'wishsign', 'wishdividers'].includes(e.target.value) && e.target.checked) { previewPiece = e.target.value === 'notehand' ? 'note' : e.target.value; drawPreview(); }
     summary();
   });
   form.querySelectorAll('input[name="format"]').forEach((r) => r.addEventListener('change', summary));
@@ -238,7 +241,13 @@
   guestsInput.addEventListener('change', () => { guestsInput.value = guestCount(); summary(); });
   countrySel.addEventListener('change', summary);
   let t;
-  form.addEventListener('input', (e) => { clearTimeout(t); t = setTimeout(drawPreview, 120); if (['guestList', 'tableCount', 'addresses'].includes(e.target.name)) summary(); });
+  form.addEventListener('input', (e) => { clearTimeout(t); t = setTimeout(drawPreview, 120); if (['guestList', 'tableCount', 'addresses', 'noteList', 'wishCount'].includes(e.target.name)) summary(); });
+  // Notes: start from the guest list (names only).
+  document.querySelector('[data-copy-guests]').addEventListener('click', () => {
+    const names = window.Guests.list(form.elements.guestList.value).map((g) => g.name);
+    if (!names.length) { form.elements.guestList.closest('.field').hidden = false; form.elements.guestList.focus(); return; }
+    form.elements.noteList.value = names.join('\n'); form.elements.noteList.dispatchEvent(new Event('input', { bubbles: true }));
+  });
   refresh();
 
   // Bring back what the customer typed if they return from a cancelled payment.

@@ -133,18 +133,19 @@ export function loadCatalog() {
 }
 
 // <live-previews></live-previews>: one live preview for every piece of every suite.
+const SHARED = ['attire', 'menu', 'place', 'tablenumbers', 'seating', 'envelope', 'note', 'notehand', 'wishcards', 'wishsign', 'wishdividers'];
 function renderAllLive(counter) {
   const W = loadCatalog();
   let out = '';
   for (const [suite, s] of Object.entries(W.DESIGNS)) {
     const firstColour = Object.keys(s.colours)[0];
     for (const [piece, design] of Object.entries(s.pieces)) {
-      // One dress code card serves every suite.
-      if (piece === 'attire') { if (out.includes('data-piece="attire"')) continue; }
+      // Pieces drawn the same way for every suite (dress code, wedding-day pieces, notes, Wish Library) get one preview, used by all.
+      if (SHARED.includes(piece)) { if (piece === 'notehand' || out.includes(`data-piece="${piece}"`)) continue; }
       const d = loadDesign(design);
       const scale = Math.min(360 / d.width, 440 / d.height).toFixed(3);
       const props = JSON.stringify(W.designProps(suite, firstColour, piece));
-      out += renderLive(`name="${design}" scale="${scale}" data-suite="${piece === 'attire' ? 'any' : suite}" data-piece="${piece}" props='${props}'`, counter) + '\n';
+      out += renderLive(`name="${design}" scale="${scale}" data-suite="${SHARED.includes(piece) ? 'any' : suite}" data-piece="${piece}" props='${props}'`, counter) + '\n';
     }
   }
   return out;

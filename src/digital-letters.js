@@ -22,11 +22,11 @@
 
   try { const names = JSON.parse(localStorage.getItem('mv-names') || 'null'); if (names) for (const k of ['name1', 'name2', 'weddingDate']) { const el = form.elements[k]; if (el && !el.value && names[k]) el.value = names[k]; } } catch (e) { /* ignore */ }
 
-  const fields = ['name1', 'name2', 'hosts', 'weddingDate', 'weddingTime', 'ceremony', 'town', 'venueAddress', 'rsvpBy', 'programme', 'story', 'details', 'video', 'opensOn', 'attireCode', 'attireColours', 'attireAvoid', 'attireNote'];
+  const fields = ['name1', 'name2', 'hosts', 'weddingDate', 'weddingTime', 'ceremony', 'town', 'venueAddress', 'rsvpBy', 'programme', 'story', 'details', 'video', 'opensOn', 'attireCode', 'attireColours', 'attireAvoid', 'attireNote', 'guestNotes'];
   const design = () => form.elements.design.value || 'bordeaux';
   const letterData = () => {
     const v = (k) => (form.elements[k] ? form.elements[k].value : '');
-    return { design: design(), w: { name1: v('name1'), name2: v('name2'), hosts: v('hosts'), date: v('weddingDate'), time: v('weddingTime'), venue: v('ceremony'), town: v('town'), address: v('venueAddress'), rsvpBy: v('rsvpBy'), programme: v('programme'), story: v('story'), details: v('details'), video: v('video') ? 'preview' : '', opensOn: v('opensOn'), attireCode: v('attireCode'), attireColours: v('attireColours'), attireAvoid: v('attireAvoid'), attireNote: v('attireNote') } };
+    return { design: design(), w: { name1: v('name1'), name2: v('name2'), hosts: v('hosts'), date: v('weddingDate'), time: v('weddingTime'), venue: v('ceremony'), town: v('town'), address: v('venueAddress'), rsvpBy: v('rsvpBy'), programme: v('programme'), story: v('story'), details: v('details'), video: v('video') ? 'preview' : '', opensOn: v('opensOn'), attireCode: v('attireCode'), attireColours: v('attireColours'), attireAvoid: v('attireAvoid'), attireNote: v('attireNote'), guestNotes: v('guestNotes') } };
   };
 
   // The preview asks for the wording when it loads; we answer with what is in the form.

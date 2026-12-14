@@ -225,8 +225,10 @@ Object.entries(window.CATALOG).forEach(([id, s]) => {
   s.pieces.attire = 'Dress code card';
   window.DESIGNS[id].pieces.attire = 'Attire-Card';
   // Wedding-day pieces and addressed envelopes, priced per guest, per table or once.
-  Object.assign(s.pieces, { menu: 'Menu cards (one per guest)', place: 'Place cards with guest names', tablenumbers: 'Table numbers', seating: 'Seating chart', envelope: 'Addressed envelopes' });
-  Object.assign(window.DESIGNS[id].pieces, { menu: 'Day-Menu', place: 'Day-Place', tablenumbers: 'Day-Table', seating: 'Day-Seating', envelope: 'Envelope-Address' });
+  Object.assign(s.pieces, { menu: 'Menu cards (one per guest)', place: 'Place cards with guest names', tablenumbers: 'Table numbers', seating: 'Seating chart', envelope: 'Addressed envelopes',
+    note: 'A printed note for every guest', notehand: 'A handwritten note for every guest', wishcards: 'Wish Library cards', wishsign: 'Wish Library sign', wishdividers: 'Wish Library divider cards (set of six)' });
+  Object.assign(window.DESIGNS[id].pieces, { menu: 'Day-Menu', place: 'Day-Place', tablenumbers: 'Day-Table', seating: 'Day-Seating', envelope: 'Envelope-Address',
+    note: 'Note-Card', notehand: 'Note-Card', wishcards: 'Wish-Card', wishsign: 'Wish-Sign', wishdividers: 'Wish-Dividers' });
 });
 
 // The colours to draw one piece with.
@@ -237,6 +239,6 @@ window.designProps = function (suite, colour, piece) {
   const out = {};
   for (const [k, v] of Object.entries(c)) if (typeof v === 'string') out[k] = v;
   if (piece === 'doily') out.paper = s.doilyPaper;
-  if (['attire', 'menu', 'place', 'tablenumbers', 'seating', 'envelope'].includes(piece)) return { paper: c.paper && c.paper !== c.card ? c.paper : '#F7F3EA', ink: c.ink || c.board || c.card || '#4A1C24' };
+  if (['attire', 'menu', 'place', 'tablenumbers', 'seating', 'envelope', 'note', 'notehand', 'wishcards', 'wishsign', 'wishdividers'].includes(piece)) return { paper: c.paper && c.paper !== c.card ? c.paper : '#F7F3EA', ink: c.ink || c.board || c.card || '#4A1C24' };
   return Object.assign(out, c[piece] || {});
 };

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Wish Library card</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pinyon+Script&amp;family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Cormorant+SC:wght@500&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width:500px;height:300px;position:relative;background:{{paper}}">
+<svg width="500" height="300" viewBox="0 0 500 300" aria-hidden="true" style="position:absolute;inset:0">
+<path d="M26 47H474M26 51H474" stroke="{{ink}}" stroke-width=".8"></path>
+<text x="30" y="36" font-family="'Cormorant SC', 'Cormorant Garamond', Georgia, serif" font-size="10.5" letter-spacing="2.4" font-weight="600" fill="{{ink}}">THE WISH LIBRARY</text>
+<text x="470" y="36" text-anchor="end" font-family="'Cormorant SC', 'Cormorant Garamond', Georgia, serif" font-size="10.5" letter-spacing="2" font-weight="600" fill="{{ink}}">{{cardTag}}</text>
+<text x="30" y="88" font-family="'Cormorant Garamond', Georgia, serif" font-size="23" font-style="italic" fill="{{ink}}">{{prompt}}</text>
+<path d="M30 122H470M30 146H470M30 170H470M30 194H470M30 218H470M30 242H470" stroke="{{ink}}" stroke-width=".55" stroke-opacity=".55"></path>
+<path d="M62 104V266" stroke="{{ink}}" stroke-width=".55" stroke-opacity=".55"></path>
+<text x="30" y="284" font-family="'Cormorant SC', 'Cormorant Garamond', Georgia, serif" font-size="9.5" letter-spacing="1.8" font-weight="600" fill="{{ink}}">FROM</text><path d="M72 284H276" stroke="{{ink}}" stroke-width=".6"></path>
+<text x="300" y="284" font-family="'Cormorant SC', 'Cormorant Garamond', Georgia, serif" font-size="9.5" letter-spacing="1.8" font-weight="600" fill="{{ink}}">FILED</text><path d="M342 284H470" stroke="{{ink}}" stroke-width=".6"></path>
+</svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"paper":{"editor":"color","default":"#F7F3EA"},"ink":{"editor":"color","default":"#4A1C24"},"cardTag":{"editor":"text","default":"É &amp;amp; H · MMXXVII"},"prompt":{"editor":"text","default":"My wish for you…"},"$preview":{"width":500,"height":300}}'>
+class Component extends DCLogic {}
+</script>
+</body>
+</html>

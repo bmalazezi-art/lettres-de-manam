@@ -296,6 +296,47 @@
   }
   MAP['Attire-Card'] = (w, f) => attireProps(w, f);
 
+  // A note for every guest. f._i picks the guest; f._blank leaves the words off (for notes written by hand).
+  const initialsOf = (w) => (w.initialsSpace ? w.initialsSpace : undefined);
+  const wrap = (text, max) => { const out = []; let cur = ''; for (const word of String(text).split(/\s+/)) { if ((cur + ' ' + word).trim().length > max && cur) { out.push(cur); cur = word; } else cur = (cur + ' ' + word).trim(); } if (cur) out.push(cur); return out; };
+  MAP['Note-Card'] = (w, f) => {
+    const out = { initials: initialsOf(w), names: couple(w), signOff: w.fr ? 'Avec tout notre amour,' : undefined, textShow: f._blank ? 'none' : 'inline' };
+    const list = window.Guests ? window.Guests.notes(f.noteList) : [];
+    const g = list.length ? list[Math.max(0, Math.min(list.length - 1, Number(f._i) || 0))] : null;
+    if (g) { out.guest = (w.fr ? 'Chère ' : 'Dear ') + g.name + ','; out.guestSize = fit(out.guest, 40, 22); }
+    const text = (g && g.text) || String(f.noteMessage || '').trim();
+    if (text) {
+      let lines = [], size = 25;
+      for (const [s, max] of [[25, 30], [22, 35], [19.5, 40], [17.5, 46]]) { lines = wrap(text, max); size = s; if (lines.length <= 4) break; }
+      lines = lines.slice(0, 4);
+      const pad = Math.floor((4 - lines.length) / 2);
+      for (let i = 0; i < 4; i++) out['m' + (i + 1)] = lines[i - pad] || ' ';
+      out.mSize = String(size);
+    }
+    return out;
+  };
+  // The Wish Library. Four prompts, one per printed card design.
+  const PROMPTS = { en: ['My wish for you…', 'My advice for your first year', 'Open on your first anniversary', 'A memory of today'], fr: ['Mon vœu pour vous…', 'Un conseil pour votre première année', 'À ouvrir pour votre premier anniversaire', 'Un souvenir de ce jour'] };
+  const yearOf = (f) => (f.weddingDate ? new Date(f.weddingDate + 'T12:00:00').getFullYear() : null);
+  MAP['Wish-Card'] = (w, f) => {
+    const y = yearOf(f), p = PROMPTS[w.fr ? 'fr' : 'en'];
+    return { prompt: p[(Number(f._i) || 0) % 4], cardTag: w.initialsSpace && y ? `${w.initialsSpace.replace(' ', ' & ')} · ${roman(y)}` : undefined };
+  };
+  MAP['Wish-Sign'] = (w, f) => {
+    const out = { ofNames: couple(w) && (w.fr ? 'de ' : 'of ') + couple(w), dateCaps: dayLine(w, f) };
+    if (w.fr) Object.assign(out, { step1: 'prenez une carte', step2: 'écrivez un vœu', step3: 'rangez-le dans le tiroir', shy: 'Loin d’ici, ou un peu timide ?', scan: 'SCANNEZ POUR LAISSER UN VŒU' });
+    const url = f.wishUrl || (typeof location !== 'undefined' && /^https?:/.test(location.protocol) ? location.origin + '/wishes.html?demo' : '');
+    if (url && window.QR) { const q = window.QR.make(url); out.qrPath = q.d; out.qrScale = (96 / q.size).toFixed(3); }
+    return out;
+  };
+  // Six divider cards with tabs at the left, middle and right, so all six can be read standing in a box.
+  const DIVIDERS = { en: [['WISHES', 'Wishes', 'for the years ahead'], ['ADVICE', 'Advice', 'from those who know'], ['MEMORIES', 'Memories', 'of this day'], ['FOR YEAR ONE', 'For year one', 'read on your first anniversary'], ['HARD DAYS', 'For hard days', 'open when you need it'], ['OPEN IN', 'Open in ten years', 'ten years from today']],
+    fr: [['VŒUX', 'Vœux', 'pour les années à venir'], ['CONSEILS', 'Conseils', 'de ceux qui savent'], ['SOUVENIRS', 'Souvenirs', 'de ce jour'], ['PREMIÈRE ANNÉE', 'Première année', 'à lire pour votre anniversaire'], ['JOURS DIFFICILES', 'Jours difficiles', 'à ouvrir quand il le faut'], ['À OUVRIR EN', 'Dans dix ans', 'à ouvrir dans dix ans']] };
+  MAP['Wish-Dividers'] = (w, f) => {
+    const i = Math.max(0, Math.min(5, Number(f._i) || 0)), d = DIVIDERS[w.fr ? 'fr' : 'en'][i], y = yearOf(f), x = [28, 180, 332][i % 3];
+    return { tab: i === 5 && y ? `${d[0]} ${y + 10}` : i === 5 ? (w.fr ? 'DANS DIX ANS' : 'IN TEN YEARS') : d[0], title: d[1], sub: d[2], tx0: String(x), tx1: String(x + 14), tx2: String(x + 126), tx3: String(x + 140), tcx: String(x + 70), tag: w.initialsSpace && y ? `${w.initialsSpace.replace(' ', ' & ')} · ${roman(y)}` : undefined };
+  };
+
   // Wedding-day pieces. f._i picks which guest, table or envelope to draw (the print files draw each one).
   const dayLine = (w, f) => {
     if (!f.weddingDate) return undefined;

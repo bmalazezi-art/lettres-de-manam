@@ -90,6 +90,11 @@ function fromDetails(d, keepDemo) {
   if (story.length || !keepDemo) out.story = story;
   const faq = lines(d.details, 8).map((l) => { const i = l.indexOf(':'); return i > 0 ? [str(l.slice(0, i), 50), str(l.slice(i + 1), 400)] : ['Good to know', str(l, 400)]; });
   if (faq.length || !keepDemo) out.faq = faq;
+  // a personal note: from the server for this guest, or in the preview the first one written
+  if (d.note) out.guestNote = str(d.note, 400);
+  else if (d.guestNotes) { const first = String(d.guestNotes).split('\n').find((l) => l.indexOf(':') > 0); if (first) { out.guestNote = str(first.slice(first.indexOf(':') + 1), 400); out.noteName = str(first.slice(0, first.indexOf(':')), 60); } }
+  else if (!keepDemo) out.guestNote = '';
+  out.wishes = Boolean(d.wishes);
   const AA = window.AttireArt;
   if (AA && AA.CODES[d.attireCode]) out.attire = { code: d.attireCode, colours: String(d.attireColours || '').split(',').filter((x) => AA.colourOf(x)).slice(0, 6), avoid: str(d.attireAvoid, 40), note: str(d.attireNote, 60) };
   else if (!keepDemo) out.attire = null;
@@ -114,10 +119,12 @@ function timeWords(t) {
 }
 let key = THEMES[q.get('d')] ? q.get('d') : 'bordeaux';
 const orderId = (q.get('id') || '').replace(/[^\w-]/g, '').slice(0, 40);
+// the example letters show what a guest's personal note looks like when a name is in the link
+if (!orderId && !q.has('preview') && (q.get('to') || '').trim()) W.guestNote = 'We could not imagine the day without you. Save us a dance, and bring your best shoes.';
 const isPreview = q.has('preview');
 let live = null;
 if (orderId) {
-  try { const r = await fetch('/api/lettre?id=' + encodeURIComponent(orderId)); if (!r.ok) throw new Error(); live = await r.json(); } catch {
+  try { const r = await fetch('/api/lettre?id=' + encodeURIComponent(orderId) + (q.get('to') ? '&to=' + encodeURIComponent(q.get('to')) : '')); if (!r.ok) throw new Error(); live = await r.json(); } catch {
     document.getElementById('cover').remove(); document.body.classList.add('opened');
     document.getElementById('letter').innerHTML = '<section style="min-height:100vh;display:flex;flex-direction:column;justify-content:center"><div class="kicker">Lettres de Manam</div><h2>Letter not found</h2><p class="body">This invitation link is not active. Please check the link you received.</p></section>';
     return;
@@ -403,7 +410,7 @@ function attireHTML() {
   const ids = a.colours && a.colours.length ? a.colours : ['champagne', 'sage', 'dustyblue', 'navy'];
   const hex = ids.map(AA.colourOf);
   return `<section class="rv attire"><div class="kicker">What to wear</div><h2>${esc(code.en)}</h2><p class="attire-line">${esc(code.lineEn)}</p>
-  <svg class="attire-people" viewBox="0 -4 440 300" role="img" aria-label="${esc(code.en)}: ${esc(code.lineEn)}"><defs>${AA.defs()}</defs>${AA.figures(a.code, hex, '#3A2A24')}</svg>
+  <svg class="attire-people" viewBox="0 -8 440 308" role="img" aria-label="${esc(code.en)}: ${esc(code.lineEn)}"><defs>${AA.defs()}</defs>${AA.figures(a.code, hex, '#3A2A24')}</svg>
   ${a.colours && a.colours.length ? `<div class="attire-kicker">Our colours for you</div><ul class="attire-colours">${ids.map((id) => `<li><span style="background:${AA.colourOf(id)}"></span>${esc(AA.nameOf(id))}</li>`).join('')}</ul>` : ''}
   ${a.avoid ? `<p class="attire-avoid">Kindly avoid ${esc(a.avoid)}</p>` : ''}${a.note ? `<p class="attire-note">${esc(a.note)}</p>` : ''}</section>`;
 }
@@ -446,6 +453,7 @@ L.innerHTML = `
     ${key === 'riviera' ? '' : '<div class="scroll">Scroll<i></i></div>'}
   </div>
 </section>
+${W.guestNote ? `<section class="rv gnote"><div class="kicker">A note for ${esc(guest || W.noteName || 'you')}</div><p class="hand">${esc(W.guestNote)}</p><div class="sig">${n1} &amp; ${n2}</div></section>` : ''}
 ${videoHTML}
 <section class="alt rv"><div class="kicker">Counting down</div><h2>Until we say oui</h2><div class="count" id="count"></div></section>
 ${W.programme.length ? `<section class="rv"><div class="kicker">The day</div><h2>Programme</h2>${flourish}
@@ -458,6 +466,7 @@ ${W.story.length ? `<section class="rv"><div class="kicker">Our story</div><h2>H
 ${W.faq.length ? `<section class="alt rv"><div class="kicker">Good to know</div><h2>Details</h2>
   <div class="faq">${W.faq.map(([h, p]) => `<details><summary>${esc(h)}</summary><p>${esc(p)}</p></details>`).join('')}</div></section>` : ''}
 ${attireHTML()}
+${W.wishes || !orderId ? `<section class="alt rv wishlib"><div class="kicker">The Wish Library</div><h2>Leave us a wish</h2><p class="body">A wish, a piece of advice, or a note for our first anniversary. Only we will read it.</p><div class="btns"><a class="btn" href="wishes.html?id=${esc(orderId || '')}${orderId ? '' : '&demo'}" target="_blank" rel="noopener">Write a wish</a></div></section>` : ''}
 <section class="rv" id="rsvp"><div class="kicker">${W.replyBy ? 'Kindly reply by ' + esc(W.replyBy) : 'Kindly reply'}</div><h2>Répondez s'il vous plaît</h2>
   <div class="rsvp-card"><div class="frame"></div><form id="rf" novalidate>
     <label for="rn">Your name</label><input id="rn" name="name" autocomplete="name" value="${esc(guest)}">
@@ -467,6 +476,7 @@ ${attireHTML()}
     <label for="rs">A song that will get you dancing</label><input id="rs" name="song">
     <label for="rm">A note for us</label><textarea id="rm" name="note"></textarea>
     <button class="btn solid" type="submit">Send my reply</button><div class="err" id="re" role="alert"></div>
+    <p class="rsvp-note">Only ${esc(W.name1)} &amp; ${esc(W.name2)} and their stationer can see your reply. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p>
   </form></div></section>
 <footer>${monoSVG()}<div class="wl">With love, ${n1} &amp; ${n2}</div><div class="by">Made by <a href="index.html">Lettres de Manam</a></div></footer>`;
 }
