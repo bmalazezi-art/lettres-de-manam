@@ -70,7 +70,7 @@ window.SHOP = {
   // The Wish Library: cards per card (50 suggested), one sign with a QR code for online wishes, and six tabbed divider cards that stand in any box.
   addOns: { attire: 1.80, menu: 1.60, place: 0.90, tablenumbers: 2.50, seating: 45, envelope: 1.20, note: 1.20, notehand: 4.90, wishcards: 0.90, wishsign: 18, wishdividers: 9 },
 
-  digitalPrices: { portrait: 15, attire: 7, menu: 9, place: 9, tablenumbers: 9, seating: 19, note: 9, wishcards: 9, wishsign: 9, wishdividers: 5, invitation: 15, details: 7, rsvp: 7, doily: 7, vellum: 5, welcome: 7, std_arch: 12, std_avion: 12, std_gold: 12, std_riviera: 12, std_lumieres: 12, l_bordeaux: 49, l_olive: 49, l_avion: 49, l_riviera: 49 },
+  digitalPrices: { portrait: 15, attire: 7, menu: 9, place: 9, tablenumbers: 9, seating: 19, note: 9, wishcards: 9, wishsign: 9, wishdividers: 5, invitation: 15, details: 7, rsvp: 7, doily: 7, vellum: 5, welcome: 7, std_arch: 12, std_avion: 12, std_gold: 12, std_riviera: 12, std_lumieres: 12, l_bordeaux: 49, l_olive: 49, l_avion: 49, l_riviera: 49, l_post: 49, l_postbordeaux: 49, l_gazette: 49 },
   // Buying several digital designs together: this % off when at least `from` designs are chosen.
   // Suites whose digital files cost more than the standard prices above.
   digitalOverrides: { manam: { invitation: 29, vellum: 9 } },

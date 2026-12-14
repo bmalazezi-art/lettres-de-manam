@@ -33,7 +33,7 @@ window.CATALOG = {
     cards: true,
     digitalOnly: true,
     colours: { own: 'As shown' },
-    pieces: { l_bordeaux: 'La Lettre Bordeaux', l_olive: 'La Lettre Olive', l_avion: 'La Lettre Par Avion', l_riviera: 'La Lettre Riviera' }
+    pieces: { l_bordeaux: 'La Lettre Bordeaux', l_olive: 'La Lettre Olive', l_avion: 'La Lettre Par Avion', l_riviera: 'La Lettre Riviera', l_post: 'The Wedding Post', l_postbordeaux: 'The Wedding Post · Bordeaux', l_gazette: 'La Gazette du Mariage' }
   },
   riviera: {
     name: 'Riviera Soir',

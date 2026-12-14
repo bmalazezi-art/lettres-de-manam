@@ -103,6 +103,9 @@ function fromDetails(d, keepDemo) {
   out.thanks = lines(d.thanks, 6).map((x) => str(x, 600));
   out.gallery = /^https:\/\//.test(d.gallery || '') ? str(d.gallery, 300) : '';
   out.photos = Math.max(0, Math.min(24, Number(d.photos) || 0));
+  // the newspaper's menu: one course per line, "Course: dish"
+  const menu = lines(d.menu, 6).map((l) => { const i = l.indexOf(':'); return i > 0 ? [str(l.slice(0, i), 40), str(l.slice(i + 1), 140)] : ['', str(l, 140)]; });
+  if (menu.length || !keepDemo) out.menu = menu;
   return out;
 }
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -117,7 +120,9 @@ function timeWords(t) {
   if (m === 15) return `at a quarter past ${hw} ${part}`;
   return `at ${h % 12 || 12}:${String(m).padStart(2, '0')} ${part}`;
 }
-let key = THEMES[q.get('d')] ? q.get('d') : 'bordeaux';
+const JOURNAL = (window.Journal && window.Journal.DESIGNS) || {};
+const known = (k) => Boolean(THEMES[k] || JOURNAL[k]);
+let key = known(q.get('d')) ? q.get('d') : 'bordeaux';
 const orderId = (q.get('id') || '').replace(/[^\w-]/g, '').slice(0, 40);
 // the example letters show what a guest's personal note looks like when a name is in the link
 if (!orderId && !q.has('preview') && (q.get('to') || '').trim()) W.guestNote = 'We could not imagine the day without you. Save us a dance, and bring your best shoes.';
@@ -136,7 +141,7 @@ if (orderId) {
     parent.postMessage({ lettreReady: true }, location.origin);
   });
 }
-if (live) { if (THEMES[live.design]) key = live.design; Object.assign(W, fromDetails(live.w || {}, isPreview && !(live.w && (live.w.name1 || live.w.name2)))); }
+if (live) { if (known(live.design)) key = live.design; Object.assign(W, fromDetails(live.w || {}, isPreview && !(live.w && (live.w.name1 || live.w.name2)))); }
 else if (key === 'riviera') Object.assign(W, { when: '2027-08-14T18:00:00', timeLine: 'at six o’clock in the evening', venue: 'Villa Belle Rive', town: 'Nice, France', address: 'Villa Belle Rive, Nice, France',
   programme: [['rings', '18:00', 'The ceremony', 'on the terrace above the sea'], ['glasses', '19:00', 'Aperitivo', 'as the sun goes down'], ['candle', '20:30', 'Dinner', 'under the string lights'], ['music', '22:30', 'Dancing', 'until the stars give up']] });
 // demo extras for the shop page: ?sealed=YYYY-MM-DD, ?thanks, ?video
@@ -153,6 +158,13 @@ const sealedUntil = live && live.sealed ? new Date(live.w.opensOn + 'T00:00:00')
 const isSealed = sealedUntil > Date.now();
 const afterWedding = Date.now() > new Date(W.when).getTime() + 20 * 3600e3;
 const thanksMode = !isSealed && (W.demoThanks || (afterWedding && (W.thanks.length || W.photos)));
+const guest0 = (q.get('to') || '').trim().slice(0, 60);
+if (JOURNAL[key]) {
+  // the wedding newspaper: its own page, same link, same replies
+  window.Journal.render({ W, key, guest: guest0, orderId, isPreview, live, thanksMode, isSealed, sealedUntil, skipIntro: q.has('open'),
+    photoSrc: (i) => `/api/lettre/photo?id=${encodeURIComponent(orderId)}&n=${i}` });
+  return;
+}
 const T = THEMES[key];
 const guest = (q.get('to') || '').trim().slice(0, 60);
 const root = document.documentElement;

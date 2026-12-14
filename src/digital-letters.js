@@ -22,21 +22,23 @@
 
   try { const names = JSON.parse(localStorage.getItem('mv-names') || 'null'); if (names) for (const k of ['name1', 'name2', 'weddingDate']) { const el = form.elements[k]; if (el && !el.value && names[k]) el.value = names[k]; } } catch (e) { /* ignore */ }
 
-  const fields = ['name1', 'name2', 'hosts', 'weddingDate', 'weddingTime', 'ceremony', 'town', 'venueAddress', 'rsvpBy', 'programme', 'story', 'details', 'video', 'opensOn', 'attireCode', 'attireColours', 'attireAvoid', 'attireNote', 'guestNotes'];
+  const fields = ['name1', 'name2', 'hosts', 'weddingDate', 'weddingTime', 'ceremony', 'town', 'venueAddress', 'rsvpBy', 'programme', 'story', 'details', 'menu', 'video', 'opensOn', 'attireCode', 'attireColours', 'attireAvoid', 'attireNote', 'guestNotes'];
   const design = () => form.elements.design.value || 'bordeaux';
   const letterData = () => {
     const v = (k) => (form.elements[k] ? form.elements[k].value : '');
-    return { design: design(), w: { name1: v('name1'), name2: v('name2'), hosts: v('hosts'), date: v('weddingDate'), time: v('weddingTime'), venue: v('ceremony'), town: v('town'), address: v('venueAddress'), rsvpBy: v('rsvpBy'), programme: v('programme'), story: v('story'), details: v('details'), video: v('video') ? 'preview' : '', opensOn: v('opensOn'), attireCode: v('attireCode'), attireColours: v('attireColours'), attireAvoid: v('attireAvoid'), attireNote: v('attireNote'), guestNotes: v('guestNotes') } };
+    return { design: design(), w: { name1: v('name1'), name2: v('name2'), hosts: v('hosts'), date: v('weddingDate'), time: v('weddingTime'), venue: v('ceremony'), town: v('town'), address: v('venueAddress'), rsvpBy: v('rsvpBy'), programme: v('programme'), story: v('story'), details: v('details'), menu: v('menu'), video: v('video') ? 'preview' : '', opensOn: v('opensOn'), attireCode: v('attireCode'), attireColours: v('attireColours'), attireAvoid: v('attireAvoid'), attireNote: v('attireNote'), guestNotes: v('guestNotes') } };
   };
 
   // The preview asks for the wording when it loads; we answer with what is in the form.
   addEventListener('message', (e) => {
     if (e.origin === location.origin && e.data && e.data.lettreReady && e.source === frame.contentWindow) frame.contentWindow.postMessage({ lettre: letterData() }, location.origin);
   });
-  const load = (opened) => { frame.src = `lettre.html?preview${opened ? '&open' : ''}&d=${design()}&t=${Date.now()}`; };
+  const paperOnly = document.querySelector('[data-paper-only]');
+  const showPaper = () => { if (paperOnly) paperOnly.hidden = !['post', 'postbordeaux', 'gazette'].includes(design()); };
+  const load = (opened) => { showPaper(); frame.src = `lettre.html?preview${opened ? '&open' : ''}&d=${design()}&t=${Date.now()}`; };
   let timer;
   const refresh = () => {
-    clearTimeout(timer);
+    clearTimeout(timer); showPaper();
     timer = setTimeout(() => load(true), 450);
     $('letterTotal').textContent = priceText(design());
     $('fullBtn').href = `lettre.html?d=${design()}`;
@@ -50,7 +52,7 @@
   $('fullBtn').href = `lettre.html?d=${design()}`;
   // choosing a design from the demo phones at the top
   const hash = new URLSearchParams(location.hash.replace(/^#order\??/, ''));
-  if (['bordeaux', 'olive', 'avion', 'riviera'].includes(hash.get('d'))) { form.elements.design.value = hash.get('d'); refresh(); }
+  if (['bordeaux', 'olive', 'avion', 'riviera', 'post', 'postbordeaux', 'gazette'].includes(hash.get('d'))) { form.elements.design.value = hash.get('d'); refresh(); }
 
   const err = $('formError');
   form.addEventListener('submit', async (e) => {

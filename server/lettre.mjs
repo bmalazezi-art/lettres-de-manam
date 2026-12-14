@@ -77,7 +77,7 @@ export function publicLetter(order, to = '') {
     w: {
       name1: pick('name1', 40), name2: pick('name2', 40), date: pick('weddingDate', 10), time: pick('weddingTime', 5),
       venue: pick('ceremony', 80), town: pick('town', 80), address: pick('venueAddress', 160), hosts: pick('hosts', 90),
-      rsvpBy: pick('rsvpBy', 10), programme: multi('programme', 140), story: multi('story', 320), details: multi('details', 420),
+      rsvpBy: pick('rsvpBy', 10), programme: multi('programme', 140), menu: multi('menu', 180, 6), story: multi('story', 320), details: multi('details', 420),
       video: videoEmbed(order.video), thanks: multi('thanks', 600, 6), gallery: httpsLink(order.gallery),
       photos: (order.lettrePhotos || []).length, note: noteFor(order, to), wishes: Boolean(order.wishKey),
       attireCode: /^(blacktie|formal|cocktail|garden)$/.test(order.attireCode || '') ? order.attireCode : '',

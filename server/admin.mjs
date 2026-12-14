@@ -13,7 +13,7 @@ import { isLettre, replyCount } from './lettre.mjs';
 
 const LETTER_FIELDS = [['name1', 'Partner 1 (first name)', 40], ['name2', 'Partner 2 (first name)', 40], ['hosts', 'Line above the names', 90], ['weddingDate', 'Date (YYYY-MM-DD)', 10], ['weddingTime', 'Time (HH:MM)', 5],
   ['ceremony', 'Venue', 80], ['town', 'Town & country', 80], ['venueAddress', 'Address for the map', 160], ['rsvpBy', 'Reply by (YYYY-MM-DD)', 10],
-  ['programme', 'Programme (one per line)', 1200], ['story', 'Story (one chapter per line)', 2000], ['details', 'Details (Topic: text, one per line)', 3000],
+  ['programme', 'Programme (one per line)', 1200], ['story', 'Story (one chapter per line)', 2000], ['details', 'Details (Topic: text, one per line)', 3000], ['menu', 'Newspaper menu (Course: dish, one per line)', 1000],
   ['opensOn', 'Keep sealed until (YYYY-MM-DD, optional)', 10], ['video', 'Video message (YouTube or Vimeo link)', 300], ['thanks', 'Thank-you note, shown after the wedding', 2400], ['gallery', 'Link to all their photos (after the wedding)', 300],
   ['guestNotes', 'Personal notes (Name: note, one per line)', 6000], ['attireCode', 'Dress code (blacktie, formal, cocktail or garden)', 10], ['attireColours', 'Guest colours (e.g. champagne,sage,navy)', 120], ['attireAvoid', 'Dress code: kindly avoid', 40], ['attireNote', 'Dress code: short note', 60]];
 
@@ -113,7 +113,7 @@ function letterSection(o) {
   <form method="post" action="/admin/order/${esc(o.id)}/letter" class="letter-edit" style="display:flex;flex-direction:column;gap:10px;max-width:640px">
     <p class="note">Change their wording here when they ask. Guests see the change at once; their link stays the same.</p>
     ${LETTER_FIELDS.map(([k, label, n]) => `<label>${esc(label)}${n > 400 ? `<textarea name="${k}" rows="4" style="width:100%">${esc(o[k] || '')}</textarea>` : `<input name="${k}" value="${esc(o[k] || '')}" maxlength="${n}" style="width:100%">`}</label>`).join('')}
-    <label>Design<select name="design">${['bordeaux', 'olive', 'avion', 'riviera'].map((d) => `<option ${(o.pieceIds || [])[0] === 'l_' + d ? 'selected' : ''}>${d}</option>`).join('')}</select></label>
+    <label>Design<select name="design">${['bordeaux', 'olive', 'avion', 'riviera', 'post', 'postbordeaux', 'gazette'].map((d) => `<option ${(o.pieceIds || [])[0] === 'l_' + d ? 'selected' : ''}>${d}</option>`).join('')}</select></label>
     <button type="submit">Save the wording</button>
   </form>`;
 }
@@ -299,7 +299,7 @@ export function handleAdmin(req, res, { env, root }) {
         const f = new URLSearchParams(body);
         for (const [k, , n] of LETTER_FIELDS) if (f.has(k)) order[k] = String(f.get(k)).replace(/\r/g, '').slice(0, n);
         const d = f.get('design');
-        if (['bordeaux', 'olive', 'avion', 'riviera'].includes(d)) { order.pieceIds = ['l_' + d]; order.design = d; }
+        if (['bordeaux', 'olive', 'avion', 'riviera', 'post', 'postbordeaux', 'gazette'].includes(d)) { order.pieceIds = ['l_' + d]; order.design = d; }
         saveOrder(order);
         back('Wording saved. The letter shows it now.');
       });
