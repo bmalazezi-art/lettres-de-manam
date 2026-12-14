@@ -25,7 +25,7 @@ const CARD_AREA = {
   'C3-Sage': [124, 128, 352, 600]
 };
 // Printed width of each piece, in inches. Height follows the design's proportions.
-const PRINT_WIDTH_IN = { invitation: 5, details: 4.25, rsvp: 4.25, doily: 3.75, vellum: 5.4, welcome: 5, attire: 5, menu: 4, place: 3.5, tablenumbers: 5, seating: 16, envelope: 7.25, note: 5, notehand: 5, wishcards: 5, wishsign: 8, wishdividers: 5, std_arch: 5, std_avion: 7, std_gold: 7, std_riviera: 7, std_lumieres: 5 };
+const PRINT_WIDTH_IN = { invitation: 5, details: 4.25, rsvp: 4.25, doily: 3.75, vellum: 5.4, welcome: 5, attire: 5, menu: 4, place: 3.5, tablenumbers: 5, seating: 16, envelope: 7.25, note: 5, notehand: 5, wishcards: 5, wishsign: 8, portrait: 8, wishdividers: 5, std_arch: 5, std_avion: 7, std_gold: 7, std_riviera: 7, std_lumieres: 5 };
 const PHONE_WIDTH_PX = 1080;
 
 // Pieces printed once per guest, table or envelope: how many pages each needs.

@@ -256,3 +256,26 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .q-also a { color: var(--bordeaux); }
 .q-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
 @media (max-width: 380px) { .q-art { zoom: .8; } }
+
+/* Palette Studio */
+.studio { padding-block: 40px 90px; display: flex; flex-direction: column; gap: 30px; }
+.studio-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 36px; align-items: start; }
+@media (max-width: 860px) { .studio-grid { grid-template-columns: 1fr; } }
+.studio-art { position: sticky; top: 14px; }
+@media (max-width: 860px) { .studio-art { position: static; } }
+.studio-art canvas { width: 100%; height: auto; display: block; box-shadow: 0 18px 44px rgba(70, 50, 35, .16); }
+.studio-form { display: flex; flex-direction: column; gap: 18px; }
+.studio-form select, .studio-form input { font: inherit; font-size: 18px; padding: 10px 12px; border: 1px solid #DCCFBD; background: #FBF8F2; color: var(--ink); }
+.presets { display: flex; flex-wrap: wrap; gap: 8px; }
+.presets button { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border: 1px solid #DCCFBD; background: transparent; font: inherit; font-size: 15px; color: var(--ink); cursor: pointer; }
+.presets button:hover { border-color: var(--bordeaux); }
+.presets i { display: flex; } .presets i b { width: 16px; height: 16px; border-radius: 50%; box-shadow: 0 0 0 1.5px #FBF8F2; } .presets i b + b { margin-left: -5px; }
+.studio-actions { display: flex; flex-wrap: wrap; gap: 10px; } .studio-actions .btn { flex: 1 1 160px; }
+.studio-next { border-top: 1px solid #DCCFBD; padding-top: 16px; display: flex; flex-direction: column; gap: 8px; }
+.studio-link { display: flex; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid #DCCFBD; color: var(--ink); text-decoration: none; font-size: 18px; }
+.studio-link:hover { border-color: var(--bordeaux); } .studio-link span { color: var(--bordeaux); }
+.studio-suites { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.studio-suites a { display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: var(--ink); font-size: 16px; text-align: center; }
+.studio-suites img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border: 1px solid #DCCFBD; }
+.studio .attire-swatches { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); }
+.studio .attire-swatches button { font-size: 15px; }

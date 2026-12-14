@@ -40,7 +40,7 @@
 
   function score() {
     const s = {};
-    Object.keys(C).forEach((id) => { if (!C[id].cards && !C[id].digitalOnly) s[id] = 0; });
+    Object.keys(C).forEach((id) => { if (!C[id].cards && !C[id].digitalOnly && !C[id].portrait) s[id] = 0; });
     picks.forEach((ai, qi) => { for (const [id, p] of Object.entries(QUESTIONS[qi].a[ai][1])) if (id in s) s[id] += p; });
     // ties: the newer, more characterful suites first, then catalogue order
     const order = Object.keys(s);

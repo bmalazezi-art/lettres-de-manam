@@ -18,6 +18,12 @@
   let previewPiece = 'invitation';
   const attire = window.AttireArt ? window.AttireArt.picker(document.querySelector('[data-attire-picker]')) : null;
   const attireBox = document.querySelector('[data-attire-fields]');
+  // arriving from the Palette Studio: its colours, party size and suit
+  if (attire && q.get('attireColours')) { document.getElementById('attireColours').value = q.get('attireColours').split(',').filter((x) => window.AttireArt.colourOf(x)).slice(0, 6).join(','); attire.sync(); }
+  if (q.get('attireCode') && window.AttireArt.CODES[q.get('attireCode')]) document.getElementById('attireCode').value = q.get('attireCode');
+  if (q.has('maids')) document.getElementById('maidsCount').value = q.get('maids');
+  if (q.has('men')) document.getElementById('menCount').value = q.get('men');
+  if (q.get('groomSuit')) document.getElementById('groomSuit').value = q.get('groomSuit');
   // The one dress code preview serves every suite.
   const forSuite = (l, suite) => l.dataset.suite === suite || (l.dataset.suite === 'any' && C[suite].pieces[l.dataset.piece]);
 
@@ -171,9 +177,21 @@
     $('sumName').textContent = s.name;
     $('sumColour').textContent = s.colours[colourSel.value] + (digital ? ' · digital files' : '');
     const picked = chosenPieces();
-    if (attireBox) attireBox.hidden = !picked.includes('attire');
+    // the colour picker serves both the dress code card and the portrait (for the portrait, only the colours)
+    const portraitOnly = picked.includes('portrait') && !picked.includes('attire');
+    if (attireBox) {
+      attireBox.hidden = !picked.includes('attire') && !picked.includes('portrait');
+      attireBox.querySelector('.field-label').textContent = portraitOnly ? 'Your colours' : 'Your dress code card';
+      const code = attireBox.querySelector('#attireCode'), extra = attireBox.querySelector('#attireAvoid');
+      if (code) code.closest('.field').hidden = portraitOnly;
+      if (extra) extra.closest('.row2').hidden = portraitOnly;
+    }
+    // a portrait alone needs no ceremony venue and no number of invitations
+    const onlyExtras = picked.length > 0 && picked.every((id) => P.perGuest(id));
+    form.elements.ceremony.required = !picked.includes('portrait') || picked.some((id) => !P.perGuest(id) && id !== 'portrait');
+    qtyInput.closest('.field').hidden = onlyExtras;
     // Wedding-day pieces: show only the fields they need.
-    const need = { guestList: ['place', 'seating', 'tablenumbers'], tableCount: ['tablenumbers'], menu: ['menu'], addresses: ['envelope'], noteList: ['note', 'notehand'], noteMessage: ['note', 'notehand'], wishCount: ['wishcards'] };
+    const need = { partyList: ['portrait'], groomSuit: ['portrait'], guestList: ['place', 'seating', 'tablenumbers'], tableCount: ['tablenumbers'], menu: ['menu'], addresses: ['envelope'], noteList: ['note', 'notehand'], noteMessage: ['note', 'notehand'], wishCount: ['wishcards'] };
     document.querySelector('[data-hand-hint]').hidden = !picked.includes('notehand');
     const anyDay = Object.values(need).flat().some((id) => picked.includes(id));
     document.querySelector('[data-day-fields]').hidden = digital ? !picked.some((id) => ['menu', 'place', 'tablenumbers', 'seating', 'note', 'wishcards', 'wishsign', 'wishdividers'].includes(id)) : !anyDay;
@@ -233,7 +251,7 @@
     // Save the dates: show the design just chosen.
     if (C[suiteSel.value].cards && e.target.checked) { previewPiece = e.target.value; drawPreview(); }
     // The dress code card: show it as soon as it is chosen.
-    if (['attire', 'menu', 'place', 'tablenumbers', 'seating', 'envelope', 'note', 'notehand', 'wishcards', 'wishsign', 'wishdividers'].includes(e.target.value) && e.target.checked) { previewPiece = e.target.value === 'notehand' ? 'note' : e.target.value; drawPreview(); }
+    if (['attire', 'menu', 'place', 'tablenumbers', 'seating', 'envelope', 'note', 'notehand', 'wishcards', 'wishsign', 'wishdividers', 'portrait'].includes(e.target.value) && e.target.checked) { previewPiece = e.target.value === 'notehand' ? 'note' : e.target.value; drawPreview(); }
     summary();
   });
   form.querySelectorAll('input[name="format"]').forEach((r) => r.addEventListener('change', summary));
@@ -241,7 +259,7 @@
   guestsInput.addEventListener('change', () => { guestsInput.value = guestCount(); summary(); });
   countrySel.addEventListener('change', summary);
   let t;
-  form.addEventListener('input', (e) => { clearTimeout(t); t = setTimeout(drawPreview, 120); if (['guestList', 'tableCount', 'addresses', 'noteList', 'wishCount'].includes(e.target.name)) summary(); });
+  form.addEventListener('input', (e) => { clearTimeout(t); t = setTimeout(drawPreview, 120); if (['guestList', 'tableCount', 'addresses', 'noteList', 'wishCount', 'partyList'].includes(e.target.name)) summary(); });
   // Notes: start from the guest list (names only).
   document.querySelector('[data-copy-guests]').addEventListener('click', () => {
     const names = window.Guests.list(form.elements.guestList.value).map((g) => g.name);

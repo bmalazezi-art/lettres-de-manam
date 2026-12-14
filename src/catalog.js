@@ -138,6 +138,13 @@ window.CATALOG = {
     colours: { bordeaux: 'Ivory & Bordeaux', olive: 'Ivory & Olive', taupe: 'Champagne & Taupe' },
     pieces: { invitation: 'Invitation', vellum: 'Vellum band', details: 'Details card', rsvp: 'Reply card', seal: 'Wax seal on the band' }
   },
+  portrait: {
+    name: 'Wedding Party Portrait',
+    page: 'palette.html',
+    portrait: true,
+    colours: { ivory: 'Ivory paper', linen: 'Warm linen' },
+    pieces: { portrait: 'Wedding party portrait, 8 × 10 in' }
+  },
   belle: {
     name: 'Belle Époque',
     page: 'suite-belle-epoque.html',
@@ -199,6 +206,7 @@ window.DESIGNS = {
       bordeaux: { paper: '#F4EEE3', ink: '#4A1C24', card: '#4A1C24', cream: '#F2E8DA', waxHi: '#7A2533', wax: '#5A1A26', waxLo: '#360E15', waxInk: '#7A2533' },
       olive: { paper: '#F4EEE3', ink: '#3E4A2E', card: '#4A5236', cream: '#F1EBDB', waxHi: '#6E7A50', wax: '#4A5236', waxLo: '#2A2F1C', waxInk: '#6E7A50' },
       taupe: { paper: '#F7F2E9', ink: '#4E443B', card: '#8C7356', cream: '#F6F0E4', waxHi: '#D9BE84', wax: '#B8954F', waxLo: '#8C6A2C', waxInk: '#C9A866' } } },
+  portrait: { pieces: { portrait: 'Party-Portrait' }, colours: { ivory: { paper: '#F8F2E6', ink: '#4A1C24' }, linen: { paper: '#EFE6D6', ink: '#4A1C24' } } },
   belle: { doilyPaper: '#F6F2E8', pieces: { invitation: 'Paris-Nouveau', details: 'Suite-Details', doily: 'Suite-Doily', welcome: 'Welcome-Botanical' },
     colours: { sage: { ink: '#3F4B3B', card: '#3F4B3B' }, gold: { ink: '#8C7356', card: '#8C7356' }, blue: { ink: '#2E3A55', card: '#2E3A55' } } },
   rose: { doilyPaper: '#FBF3EF', pieces: { invitation: 'Pin-BelleRose', details: 'Suite-Details', doily: 'Suite-Doily', welcome: 'Welcome-Champagne' },
@@ -221,7 +229,7 @@ window.DESIGNS = {
 
 // The dress code card goes with every suite: one design, in each suite's paper and ink.
 Object.entries(window.CATALOG).forEach(([id, s]) => {
-  if (s.cards || s.digitalOnly || !window.DESIGNS[id]) return;
+  if (s.cards || s.digitalOnly || s.portrait || !window.DESIGNS[id]) return;
   s.pieces.attire = 'Dress code card';
   window.DESIGNS[id].pieces.attire = 'Attire-Card';
   // Wedding-day pieces and addressed envelopes, priced per guest, per table or once.

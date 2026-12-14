@@ -113,4 +113,19 @@ ${T(250, 308, '{{tag}}', 9.5, CAPS, 'letter-spacing="2.4" font-weight="600"')}`,
   { tab: 'WISHES', title: 'Wishes', sub: 'for the years ahead', tag: 'É &amp; H · MMXXVII', tx0: '28', tx1: '42', tx2: '154', tx3: '168', tcx: '98' });
 }
 
-console.log('Made Note-Card, Wish-Card, Wish-Sign and Wish-Dividers.');
+/* The wedding party portrait (8 × 10 in): the drawing itself is made by the live preview from the couple's party list */
+{
+  const w = 500, h = 625, c = w / 2;
+  const actx = { window: {} };
+  vm.runInNewContext(readFileSync(join(root, 'src', 'attire-art.js'), 'utf8'), actx);
+  const AA = actx.window.AttireArt, demo = AA.party({ colours: ['#A9B596', '#6E7A50', '#E3D2B4', '#C2A064'], maids: 3, men: 3, groomSuit: '#EDE6D6' });
+  write('Party-Portrait', 'Wedding party portrait', w, h, `${frame(w, h, 18, 23)}
+${T(c, 96, '{{names}}', 52, PIN)}
+${T(c, 128, '{{dateCaps}}', 10, CAPS, 'letter-spacing="3" font-weight="600"')}
+${flourish(c, 150, 56)}
+{{partyRaw}}
+{{swatchRaw}}`, { names: 'Élise &amp; Henri', dateCaps: 'THE FOURTEENTH OF AUGUST · MMXXVII',
+    partyRaw: ' ', swatchRaw: ' ' }); // the live preview draws both
+}
+
+console.log('Made Note-Card, Wish-Card, Wish-Sign, Wish-Dividers and Party-Portrait.');
