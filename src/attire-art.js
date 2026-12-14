@@ -18,119 +18,160 @@
   };
 
   const SKIN = ['#EDD9C4', '#DDB898', '#C99A78', '#E8CDB4'];
-  const HAIR = ['#4A3326', '#2B211D', '#9C7650', '#6B4430'];
+  const HAIR = ['#4A3326', '#2B211D', '#2E211C', '#7A5236'];
   const f = (n) => Math.round(n * 10) / 10;
 
-  // A tapered limb from a centre line (points) and widths: a soft filled shape with an ink line.
-  function taper(pts, widths) {
+  const INKLINE = 0.62;
+  const CR = (pts, widths, steps = 8) => { // smooth centre line with widths
     const sm = [];
     for (let i = 0; i < pts.length - 1; i++) {
       const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
-      for (let t = 0; t < 1; t += 0.2) {
-        const t2 = t * t, t3 = t2 * t;
-        const x = 0.5 * (2 * p1[0] + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3);
-        const y = 0.5 * (2 * p1[1] + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3);
-        sm.push([x, y, widths[i] + (widths[i + 1] - widths[i]) * t]);
+      for (let k = 0; k < steps; k++) {
+        const t = k / steps, t2 = t * t, t3 = t2 * t, c = (a) => 0.5 * (2 * p1[a] + (-p0[a] + p2[a]) * t + (2 * p0[a] - 5 * p1[a] + 4 * p2[a] - p3[a]) * t2 + (-p0[a] + 3 * p1[a] - 3 * p2[a] + p3[a]) * t3);
+        sm.push([c(0), c(1), widths[i] + (widths[i + 1] - widths[i]) * t]);
       }
     }
-    const last = pts[pts.length - 1]; sm.push([last[0], last[1], widths[widths.length - 1]]);
-    const L = [], R = [];
-    sm.forEach((q, i) => {
-      const a = sm[Math.max(0, i - 1)], b = sm[Math.min(sm.length - 1, i + 1)];
-      let dx = b[0] - a[0], dy = b[1] - a[1]; const n = Math.hypot(dx, dy) || 1; dx /= n; dy /= n;
-      L.push([q[0] - dy * q[2] / 2, q[1] + dx * q[2] / 2]); R.push([q[0] + dy * q[2] / 2, q[1] - dx * q[2] / 2]);
-    });
-    const e = sm[sm.length - 1], r = e[2] / 2;
-    return 'M' + L.map((q) => f(q[0]) + ' ' + f(q[1])).join('L') + `A${f(r)} ${f(r)} 0 0 0 ` + R.slice().reverse().map((q) => f(q[0]) + ' ' + f(q[1])).join('L') + 'Z';
-  }
-  const skinShape = (d, skin, ink) => `<path d="${d}" fill="${skin}" stroke="${ink}" stroke-width=".85" stroke-linejoin="round" filter="url(#line)"/>`;
-  // A painted shape: a watercolour wash that bleeds a little past its ink line.
-  const paint = (d, fill, ink, op = 0.96) => `<path d="${d}" fill="${fill}" fill-opacity="${op}" filter="url(#wash)"/><path d="${d}" fill="none" stroke="${ink}" stroke-width="1" stroke-linejoin="round" filter="url(#line)"/>`;
-  const line = (d, ink, w = 0.8) => `<path d="${d}" fill="none" stroke="${ink}" stroke-width="${w}" stroke-linecap="round" filter="url(#line)"/>`;
-  const mirror = (pts) => pts.map(([x, y]) => [-x, y]);
-
-  function head(skin, hair, ink, style, neckW) {
-    let back = '';
-    if (style === 'long') back = `<path d="M0 1C-14 1-16.5 14-15.5 26C-14.5 38-19 48-15 58C-10 55-8.5 46-8 37L8 37C8.5 46 10 55 15 58C19 48 14.5 38 15.5 26C16.5 14 14 1 0 1Z" fill="${hair}" filter="url(#wash)"/>`;
-    if (style === 'bun') back = `<ellipse cx="4" cy="0.5" rx="7" ry="5.6" fill="${hair}" filter="url(#wash)"/>`;
-    if (style === 'bob') back = `<path d="M0 1C-14 1-16 13-15 23C-14 30-12 33-8 33L8 33C12 33 14 30 15 23C16 13 14 1 0 1Z" fill="${hair}" filter="url(#wash)"/>`;
-    const neck = skinShape(`M${-neckW / 2} 26L${-neckW / 2 - 0.4} 41L${neckW / 2 + 0.4} 41L${neckW / 2} 26Z`, skin, ink);
-    const cap = style === 'short' ? 'M-10.6 14C-12 2-3-1.5 2-0.5C10 0.5 12.8 7 10.8 14.5C9.5 9 4.5 6.5-2 7C-6 7.5-9 10.5-10.6 14Z' : 'M-10.8 17C-12 4-4 0 1 1C9 1 13 7 11.4 17C8.5 10 2 7.5-3 8.5C-7 9.5-9.8 13-10.8 17Z';
-    return back + neck + `<path d="M0 3.6C6.2 3.6 10.2 9 10.2 16.4C10.2 24 6 30.4 0 30.4C-6 30.4-10.2 24-10.2 16.4C-10.2 9-6.2 3.6 0 3.6Z" fill="${skin}" stroke="${ink}" stroke-width=".9" filter="url(#line)"/>` + `<path d="${cap}" fill="${hair}" filter="url(#wash)"/>`;
-  }
-  // arm poses (left side; the right side is mirrored)
-  const ARMS = {
-    down: [[-14.2, 46.5], [-19, 70], [-20, 94], [-19, 116], [-18, 132]],
-    hip: [[-14.2, 46.5], [-22, 68], [-28, 84], [-19, 98], [-12, 102]],
-    clutch: [[-14.2, 46.5], [-19, 70], [-20, 92], [-10, 104], [-2, 108]]
+    const l = pts.length - 1; sm.push([pts[l][0], pts[l][1], widths[l]]);
+    return sm;
   };
-  const ARM_W = [6.2, 5.4, 4.6, 3.6, 3.4];
-  const hand = (pt, skin, ink) => `<ellipse cx="${pt[0]}" cy="${pt[1] + 3.5}" rx="2.6" ry="4" fill="${skin}" stroke="${ink}" stroke-width=".8"/>`;
+  // A limb that swells and narrows like a brush stroke.
+  function limb(pts, widths) {
+    const sm = CR(pts, widths), L = [], R = [];
+    sm.forEach((q, i) => {
+      const a = sm[Math.max(0, i - 1)], b = sm[Math.min(sm.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], n = Math.hypot(dx, dy) || 1;
+      L.push(`${f(q[0] - (dy / n) * q[2] / 2)} ${f(q[1] + (dx / n) * q[2] / 2)}`); R.push(`${f(q[0] + (dy / n) * q[2] / 2)} ${f(q[1] - (dx / n) * q[2] / 2)}`);
+    });
+    return `M${L.join('L')}L${R.reverse().join('L')}Z`;
+  }
+  const mirror = (pts) => pts.map(([x, y]) => [-x, y]);
+  const line = (d, ink, w = 0.5, op = 0.75) => `<path d="${d}" fill="none" stroke="${ink}" stroke-width="${w}" stroke-opacity="${op}" stroke-linecap="round"/>`;
+  // Several shapes joined into one, with a single ink line around the outside (no seams where they meet).
+  const joined = (ds, fill, ink, wash) => `<path d="${ds.join('')}" fill="none" stroke="${ink}" stroke-width="${INKLINE * 2}" stroke-linejoin="round"/>` + ds.map((d) => `<path d="${d}" fill="#FBF7EF"/>`).join('') + `<g${wash ? ' filter="url(#wash)"' : ''}>${ds.map((d) => `<path d="${d}" fill="${fill}"/>`).join('')}</g>`;
+  // Cloth: the wash, a soft shadow down one side, a lit edge, folds, all kept inside the garment.
+  function cloth(id, d, fill, ink, { folds = '', shade = '', light = '', pattern = '' } = {}) {
+    return `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="#FBF7EF"/><path d="${d}" fill="${fill}" filter="url(#wash)"/>` +
+      `<g clip-path="url(#${id})">${shade ? `<path d="${shade}" fill="#1d1210" fill-opacity=".17" filter="url(#soft)"/>` : ''}${light ? `<path d="${light}" fill="#fff" fill-opacity=".34" filter="url(#soft)"/>` : ''}${pattern}${folds ? line(folds, ink, 0.42, 0.55) : ''}</g>` +
+      `<path d="${d}" fill="none" stroke="${ink}" stroke-width="${INKLINE}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  }
+
+  const HAIR_BACK = {
+    waves: 'M-1 2C-11 1-13 11-12 19C-11.5 27-16 32-14.5 41C-13.5 49-17 54-13 62C-9 60-9 52-8 45C-6 41-3 42 0 42C5 42 9 43 11 41C14 35 11.5 28 12 19C12.5 9 9 2-1 2Z',
+    bob: 'M0 2C-11 2-13.5 11-13 20C-13 26-12 30-9 32C-7 30-7 26-7 22L7 22C7 26 7 30 9 32C12 30 13 26 13 20C13.5 11 11 2 0 2Z',
+    bun: 'M2.6-3.4C7-4.4 9.8-1 8.6 2.6C7.4 6 1 6 0 2.6C-.8-.6 .2-3 2.6-3.4Z', short: ''
+  };
+  const HAIR_TOP = {
+    waves: 'M-8.6 18C-11 8-6 1.5 1 2C9 2.5 10.5 10 8.8 18C8 12 5 8.5 1.5 7C-1 10-6 11-8.6 18Z',
+    bob: 'M-8.8 19C-11 8-6 1.6 0 2C9 2.2 10.8 10 8.9 19C8.4 13 6 9.5 3 8C-2 10-7 11-8.8 19Z',
+    bun: 'M-8.4 16.5C-10 7-5 2 0.5 2C7 2 10 8 8.4 16.5C7.6 11 4.5 7.6 0 7.4C-4.5 7.6-7.6 11-8.4 16.5Z',
+    short: 'M-8.6 15.5C-11 7-7 0.5 0 0.8C5-1 11 4 9 15.5C8.4 11.5 7.4 9 5.4 7.8C1 9-4 7.4-6.2 8.6C-7.6 10-8.2 12.5-8.6 15.5Z'
+  };
+  const FACE = 'M0 4.5C5.6 4.5 8 9 7.8 15C7.6 21.5 4 27 0 27C-4 27-7.6 21.5-7.8 15C-8 9-5.6 4.5 0 4.5Z';
+  const hairPath = (d, hair) => (d ? `<path d="${d}" fill="${hair}" filter="url(#wash)"/>` : '');
 
   // ───── women ─────
-  function woman(o, ink) {
-    const { dress, skin, hair, cut, hairStyle, left = 'down', right = 'down' } = o;
-    let s = head(skin, hair, ink, hairStyle, 6);
-    s += skinShape('M-4 39Q-11 40-14.5 43.5Q-17 47-14.6 52L14.6 52Q17 47 14.5 43.5Q11 40 4 39Z', skin, ink);
-    const heel = (x) => `<path d="M${x - 3.5} 288Q${x} 283 ${x + 4} 287.5L${x + 4} 289L${x - 3.5} 289Z" fill="${ink}" opacity=".72"/>`;
-    const legs = (y) => skinShape(taper([[-5, y], [-5.5, y + 30], [-5, 284]], [7, 5, 3]), skin, ink) + skinShape(taper([[5, y], [6, y + 30], [6.5, 284]], [7, 5, 3]), skin, ink) + heel(-5) + heel(6.5);
-    const bodice = 'M-14 51Q0 55.5 14 51Q14 62 12.5 72Q10 86 9 97L-9 97Q-10 86-12.5 72Q-14 62-14.5 50Z';
-    let skirt = '', folds = '';
-    if (cut === 'column') { skirt = 'M-9 97C-15 110-17 124-17 140C-19 190-21 240-22 288Q-2 291 28 288C25 240 21 190 18 140C18 124 15 110 9 97Z'; folds = 'M4 150C6 200 8 240 11 286'; }
-    if (cut === 'aline') { skirt = 'M-9 97C-19 140-33 210-43 287Q0 294 43 287C33 210 19 140 9 97Z'; folds = 'M-4 110C-10 170-16 230-20 289M5 110C10 170 16 230 21 289'; }
-    if (cut === 'oneshoulder') { skirt = 'M-9 97C-18 140-29 210-37 287Q2 293 39 287C30 210 18 140 9 97Z'; folds = 'M0 108C-3 170-6 230-8 290'; }
-    if (cut === 'midi') { skirt = 'M-9 97C-19 125-31 168-37 212Q0 220 37 212C31 168 19 125 9 97Z'; folds = 'M-2 104C-6 150-10 190-12 216M6 104C10 150 14 190 16 216'; }
-    if (cut === 'slip') { skirt = 'M-9 97C-14 122-18 162-19 198Q1 204 20 198C19 162 15 122 9 97Z'; folds = 'M3 110C4 150 5 180 6 200'; }
-    if (cut === 'flutter') { skirt = 'M-9 97C-21 130-33 180-39 230C-26 236-12 230 0 236C12 230 26 236 39 230C33 180 21 130 9 97Z'; folds = 'M-3 106C-8 150-12 200-14 233M6 106C10 150 14 200 16 233'; }
-    if (cut === 'tiered') { skirt = 'M-9 97C-17 130-27 190-37 287Q0 293 37 287C27 190 17 130 9 97Z'; folds = 'M-16 150Q0 156 17 150M-26 215Q0 222 27 215'; }
-    const legY = { midi: 212, slip: 198, flutter: 230 }[cut];
-    if (legY) s += legs(legY - 1); else s += heel(-9) + heel(10);
-    s += paint(skirt, dress, ink) + line(folds, ink, 0.5);
-    if (cut === 'oneshoulder') s += paint('M-14.5 51Q-3 54 8 40Q13 41 15.5 45Q14 62 12.5 72Q10 86 9 97L-9 97Q-10 86-12.5 72Q-14 62-14.5 51Z', dress, ink);
-    else s += paint(bodice, dress, ink);
-    if (cut === 'slip' || cut === 'midi') s += line('M-11 51L-8 40.5M11 51L8 40.5', ink, 0.6);
-    if (cut === 'flutter') s += paint('M-16 44C-25 47-28 57-25 64C-21 60-17 58-13 56Z', dress, ink) + paint('M16 44C25 47 28 57 25 64C21 60 17 58 13 56Z', dress, ink);
-    s += line('M-9 97Q0 99.5 9 97', ink, 0.6);
-    const aL = ARMS[left], aR = mirror(ARMS[right]);
-    s += skinShape(taper(aL, ARM_W), skin, ink) + hand(aL[aL.length - 1], skin, ink);
-    s += skinShape(taper(aR, ARM_W), skin, ink) + hand(aR[aR.length - 1], skin, ink);
+  const CHEST = 'M-2.9 23C-2.8 30-3 34.5-6 37C-9.5 39.4-13.6 39.8-15.6 43C-16.8 46-15 57-12.6 64L12.6 64C15 57 16.8 46 15.6 43C13.6 39.8 9.5 39.4 6 37C3 34.5 2.8 30 2.9 23Z';
+  const ARM = {
+    down: [[-13.6, 45], [-17, 62], [-18.6, 80], [-21, 100], [-23.4, 116], [-24, 122], [-23.6, 129]],
+    hip: [[-13.6, 45], [-19.5, 60], [-26.5, 77], [-21, 88], [-13.5, 97], [-10.5, 100], [-6.5, 101.5]],
+    clutch: [[-13.6, 45], [-18, 62], [-20.4, 80], [-13, 91], [-4, 99], [-0.5, 101.5], [3.5, 102.5]]
+  };
+  const ARM_W = [5.6, 5.1, 4.3, 3.6, 2.5, 3.3, 1];
+  const V = 'M-12.6 53C-10.6 48-8.6 45-8.4 38.6L-7 38.2C-6 46-2.6 54 0 59C2.6 54 6 46 7 38.2L8.4 38.6C8.6 45 10.6 48 12.6 53';
+  const HEART = 'M-13 54C-11 48.6-4.6 48-0 53.6C4.6 48 11 48.6 13 54';
+  const DRESSES = {
+    column: { d: V + 'C13 64 9.6 78 7.8 91C12 102 15.4 112 16 126C16.6 170 19 222 26 262C31 281 43 287 53 290C34 295-6 294-20 290C-18 240-17.6 172-15.8 126C-15.4 112-12 102-7.8 91C-9.6 78-13 64-12.6 53Z',
+      folds: 'M-5 98C-8 150-10 220-12 290M2 96C4 150 6 210 10 290M7 104C10 160 14 230 30 288M9 130C12 190 19 250 44 289M-7 91C-2 94 4 93 8 88M-6 84C-1 87 4 86 8 82',
+      shade: 'M8 92C13 112 15 180 24 250C30 276 44 284 56 292L24 296C12 240 8 160 8 92Z', light: 'M-12 108C-15 150-15 220-15 286L-9 286C-9 220-9 150-8 108Z' },
+    aline: { d: HEART + 'C13.4 65 10 79 8 91C20 122 38 206 51 281C46 288 41 283 34 288C26 293 18 286 8 290C-2 294-12 287-22 290C-32 294-42 285-51 282C-38 206-20 122-8 91C-10 79-13.4 65-13 54Z',
+      folds: 'M-6 94C-16 140-28 220-34 290M-3 94C-9 150-15 220-18 290M0 94C0 150-2 220-2 292M4 94C10 150 14 220 16 289M6 94C18 140 28 220 33 287M8 96C22 140 36 220 44 285M-7 96C-20 140-36 220-44 286M-9 70C-4 74 3 74 10 69',
+      shade: 'M6 92C16 130 22 220 24 292L54 292C44 210 26 130 8 91Z', light: 'M-8 98C-20 140-32 220-38 288L-27 290C-22 220-12 140-5 98Z' },
+    oneshoulder: { d: 'M-13 56C-8 55-1 47 7 37.4C10 38.6 13 40 15.4 43C16 49 14 60 12 70C10 78 9 84 8 91C15 106 25 180 36 284C24 292 10 288-2 291C-12 293-24 290-34 285C-28 190-18 110-8 91C-9.6 79-13 66-13 56Z',
+      folds: 'M13 43C4 56-6 68-9 82M14 48C8 62-2 76-7 88M8 91C-4 130-16 210-22 289M5 96C0 150-4 220-5 291M8 100C10 150 12 220 14 289M9 104C18 160 24 220 28 287',
+      shade: 'M8 92C16 130 18 220 20 292L38 290C30 190 18 110 8 91Z', light: 'M-9 100C-18 150-24 220-27 286L-19 288C-14 220-8 150-4 100Z',
+      before: 'M12 41C21 46 24 80 27 120C30 170 33 220 40 262C32 266 27 262 23 264C22 200 18 120 8 60Z' },
+    midi: { d: 'M-13.6 46C-6 50.5 6 50.5 13.6 46C14.6 58 10 78 8 91C18 112 31 160 38 205C32 212 26 207 18 211C10 215 2 209-6 212C-16 216-26 208-38 206C-31 160-18 112-8 91C-10 78-14.6 58-13.6 46Z',
+      folds: 'M-6 94C-14 130-22 170-26 210M-3 94C-6 130-9 170-11 213M1 94C3 130 4 170 4 211M5 94C11 130 16 170 18 210M7 95C18 130 25 170 29 208',
+      shade: 'M6 92C13 120 17 170 19 214L40 210C32 160 19 112 8 91Z', light: 'M-7 98C-16 130-24 170-29 208L-20 211C-15 170-8 130-4 98Z', hem: 208 },
+    slip: { d: V + 'C13 64 9.6 78 8 91C13 102 16 114 16.4 126C17 150 18.6 172 20 189C12 194 2 190-6 192C-11 193-15 192-19 190C-18 170-17 150-16.2 126C-15.8 114-12.6 102-8 91C-9.6 78-13 64-12.6 53Z',
+      folds: 'M8 92C0 102-10 108-15.6 116M9 96C2 110-8 118-15.8 126M6 100C5 130 4 160 3 190M10 112C12 140 13 165 14 190',
+      shade: 'M8 94C12 120 12 160 12 194L22 192C19 160 17 112 8 91Z', light: 'M-11 108C-14 130-14 160-14 190L-8 191C-8 160-8 130-7 108Z', hem: 189 },
+    flutter: { d: V + 'C13 64 9.6 78 8 91C18 112 32 172 40 226C34 233 28 227 20 231C12 235 4 229-4 232C-14 236-22 229-30 231C-34 232-38 230-41 227C-32 172-18 112-8 91C-9.6 78-13 64-12.6 53Z',
+      folds: 'M-24 158C-14 163-8 158 0 161C8 164 16 158 25 158M-6 94C-11 120-16 140-19 158M0 94C0 120 1 140 1 160M6 94C11 120 16 140 19 158M-24 162C-27 190-29 210-30 230M-11 162C-12 190-13 210-13 233M4 163C4 190 4 210 4 230M16 162C19 190 21 210 22 230',
+      shade: 'M6 92C16 130 22 190 22 234L42 230C34 172 20 112 8 91Z', light: 'M-8 98C-18 130-28 190-33 230L-24 232C-18 190-10 130-5 98Z', hem: 228, flutter: true, floral: true },
+    tiered: { d: 'M-14.6 49C-8 54 8 54 14.6 49C14 62 10 78 8 91C18 116 34 206 43 284C36 291 28 285 20 289C10 293 0 287-10 290C-22 294-32 287-43 285C-34 206-18 116-8 91C-10 78-14 62-14.6 49Z',
+      folds: 'M-20 148C-10 153 8 153 21 148M-32 214C-16 221 14 221 33 214M-5 94C-9 112-13 130-15 148M0 94C0 112 1 130 1 151M6 94C10 112 14 130 16 149M-18 152C-21 172-25 194-27 214M-6 153C-7 174-8 196-9 218M7 153C9 174 10 196 11 218M18 152C21 172 26 194 28 215M-29 219C-32 240-35 264-36 287M-12 221C-13 244-14 268-15 290M6 221C7 244 8 268 8 288M24 219C27 240 30 264 32 287',
+      shade: 'M6 92C18 140 26 220 27 292L46 288C36 206 20 116 8 91Z', light: 'M-8 98C-20 150-31 220-37 286L-27 288C-21 220-11 150-5 98Z', puff: true }
+  };
+  const FLOWERS = [[-5, 66], [6, 76], [-4, 84], [-9, 108], [7, 106], [0, 122], [-15, 132], [14, 134], [-5, 144], [22, 152], [-22, 170], [-8, 178], [10, 174], [27, 184], [-28, 196], [-14, 206], [3, 200], [18, 208], [32, 216], [-32, 222], [-4, 224]];
+  function woman(id, o, ink) {
+    const { dress, skin, hair, cut, hairStyle, left = 'down', right = 'down' } = o, D = DRESSES[cut];
+    let s = hairPath(HAIR_BACK[hairStyle], hair);
+    if (D.before) s += cloth(id + 'b', D.before, dress, ink, { folds: 'M14 60C22 120 26 200 32 264M11 60C17 120 22 200 27 264', shade: D.before });
+    if (D.hem) {
+      const y = D.hem - 6;
+      s += joined([limb([[-5, y], [-6.4, y + 26], [-5, 262], [-4.4, 278], [-3.6, 288]], [7.6, 7.2, 4.2, 3, 3.4]), limb([[6, y], [8, y + 26], [9, 262], [10, 278], [12, 288]], [7.6, 7.2, 4.2, 3, 3.4])], skin, ink);
+      s += `<path d="M-7 280C-6.6 286-4 290-1 293.4C-3 294.2-5.6 292.6-6.4 290L-7.4 293.6ZM7.6 280C8.4 286 11 290 15 293.4C13 294.2 9.6 292.6 8.6 290L7.4 293.6Z" fill="${ink}"/>`;
+    } else s += `<path d="M-9 288C-6 286-3 290-2 294L-10 293.6Z" fill="${ink}" opacity=".85"/>`;
+    const aL = ARM[left], aR = mirror(ARM[right]);
+    const inFront = (p) => p !== 'down';
+    const arms = [[aL, left], [aR, right]];
+    s += joined([CHEST, ...arms.map(([a]) => limb(a, ARM_W))], skin, ink);
+    s += `<path d="M-2.9 25C-1 29 2 29 2.9 25L3 31C1 33-2 31-2.9 27Z" fill="#5b3426" opacity=".28"/>` + line('M-8.6 41.4C-6 42-3.6 42.4-1.6 43.6M8.6 41.4C6 42 3.6 42.4 1.6 43.6', ink, 0.35, 0.45);
+    s += `<path d="${FACE}" fill="${skin}" stroke="${ink}" stroke-width=".55"/><path d="M-1.9 21.4C-.8 20.6 .8 20.6 1.9 21.4C.9 22.8-.9 22.8-1.9 21.4Z" fill="#A4544C"/>` + line('M-5 14.6C-4 15.5-2.8 15.5-1.9 14.8M1.9 14.8C2.8 15.5 4 15.5 5 14.6', ink, 0.5, 0.8) + hairPath(HAIR_TOP[hairStyle], hair);
+    if (hairStyle !== 'waves') s += `<circle cx="-7.6" cy="20" r=".8" fill="#D8B878"/><circle cx="7.6" cy="20" r=".8" fill="#D8B878"/>`;
+    const pattern = D.floral ? FLOWERS.map(([x, y], i) => `<g transform="translate(${x} ${y}) rotate(${i * 47})"><circle cx="0" cy="-1.5" r="1.35" fill="#fff" fill-opacity=".85"/><circle cx="1.4" cy=".7" r="1.35" fill="#fff" fill-opacity=".85"/><circle cx="-1.4" cy=".7" r="1.35" fill="#fff" fill-opacity=".85"/><circle r=".7" fill="#C2A064"/><path d="M2.6 1.6C4.4 1.4 5.4 2.4 5.8 3.8C4.2 3.8 3 3 2.6 1.6Z" fill="#6E7A50"/></g>`).join('') : '';
+    s += cloth(id, D.d, dress, ink, { folds: D.folds, shade: D.shade, light: D.light, pattern });
+    s += line('M-7.8 91C-3 93.4 3 93.4 7.8 91', ink, 0.55, 0.7);
+    if (D.flutter) s += cloth(id + 'l', 'M-8.4 39C-15 38-22 44-24.6 55C-21 54-19.6 57-16.6 55C-14 57-12.8 54-11.6 52Z', dress, ink, { folds: 'M-10 41C-15 45-18 50-19.6 55M-9.6 43C-12 47-13.6 51-14.4 55' }) + cloth(id + 'r', 'M8.4 39C15 38 22 44 24.6 55C21 54 19.6 57 16.6 55C14 57 12.8 54 11.6 52Z', dress, ink, { folds: 'M10 41C15 45 18 50 19.6 55M9.6 43C12 47 13.6 51 14.4 55', shade: 'M14 40L26 58L12 58Z' });
+    if (D.puff) s += cloth(id + 'l', 'M-14.4 50C-18 44.6-24.6 47-25.4 55C-26 62-22 66-18.4 65C-15.6 64-13.4 59-13 55Z', dress, ink, { folds: 'M-14.6 51C-19 53-21 58-20.6 64M-14.2 53C-16 56-17 60-17.4 64' }) + cloth(id + 'r', 'M14.4 50C18 44.6 24.6 47 25.4 55C26 62 22 66 18.4 65C15.6 64 13.4 59 13 55Z', dress, ink, { folds: 'M14.6 51C19 53 21 58 20.6 64M14.2 53C16 56 17 60 17.4 64', shade: 'M20 46L28 66L16 66Z' });
+    // a hand resting on the hip or holding a clutch comes in front of the dress
+    arms.forEach(([a, p]) => { if (inFront(p)) s += joined([limb(a.slice(2), ARM_W.slice(2))], skin, ink) + `<circle cx="${a[2][0]}" cy="${a[2][1]}" r="2.05" fill="${skin}"/>`; });
     if (o.clutch) {
-      const h = (right === 'clutch' ? aR : aL)[4], x = right === 'clutch' || left === 'clutch' ? h[0] - 6 : 18, y = right === 'clutch' || left === 'clutch' ? h[1] + 1 : 128;
-      s += paint(`M${x} ${y}L${x + 13} ${y}Q${x + 13.5} ${y + 8} ${x + 12} ${y + 8.5}L${x + 1} ${y + 8.5}Q${x - 0.5} ${y + 8} ${x} ${y}Z`, o.clutch, ink, 0.95);
+      const h = right === 'clutch' ? aR[6] : left === 'clutch' ? aL[6] : [22, 126];
+      s += cloth(id + 'c', `M${h[0] - 8} ${h[1] - 1}C${h[0] - 3} ${h[1] - 2.4} ${h[0] + 3} ${h[1] - 2.4} ${h[0] + 7} ${h[1] - 1}L${h[0] + 6.4} ${h[1] + 7}C${h[0] + 2} ${h[1] + 8.4} ${h[0] - 3} ${h[1] + 8.4} ${h[0] - 7.4} ${h[1] + 7}Z`, o.clutch, ink, { folds: `M${h[0] - 8} ${h[1]}L${h[0] - 0.5} ${h[1] + 4}L${h[0] + 7} ${h[1]}` }) + `<circle cx="${f(h[0] - 0.5)}" cy="${f(h[1] + 4)}" r=".8" fill="#D8B878"/>`;
     }
     return s;
   }
 
   // ───── men ─────
-  const SLEEVE = [[-23, 50], [-27, 72], [-28, 96], [-27, 120], [-26, 132]];
-  const SLEEVE_W = [10, 9, 8.4, 7.6, 7.2];
-  const POCKET_SLEEVE = [[-23, 50], [-27, 72], [-25, 92], [-19, 110], [-15, 118]];
-  function man(o, ink) {
+  const MSLEEVE = { down: [[-14.5, 46.6], [-20.4, 54], [-22.6, 68], [-23.6, 86], [-24.4, 106], [-24.6, 120]], pocket: [[-14.5, 46.6], [-20.6, 54], [-24.4, 68], [-27, 84], [-22.4, 102], [-17.6, 116]] };
+  const MS_W = [4, 9.6, 9.8, 8.4, 7.2, 6.2];
+  const JACKET = 'M-5.2 36.6C-9 40-16 40.6-20.4 43.4C-24 46-23.6 54-21.6 64C-18.6 80-15.4 90-15.8 102C-16.4 116-18 128-18.4 138C-12.6 141.4-6.4 140.6-3.4 136C-2 124-.6 114 .6 105C2 116 4.6 128 8.4 137.6C12 140.4 16 140 18.6 138C18 128 16.4 116 15.8 102C15.4 90 18.6 80 21.6 64C23.6 54 24 46 20.4 43.4C16 40.6 9 40 5.2 36.6Z';
+  const SHIRT = 'M-5 37C-12 40-18 41.4-21 45C-23 52-19 72-17.4 90C-16.6 108-17 124-17.6 136C-8 139.6 8 139.6 17.6 136C17 124 16.6 108 17.4 90C19 72 23 52 21 45C18 41.4 12 40 5 37Z';
+  const TROUSERS = 'M-16 130C-17.8 170-17 230-15.6 285C-12 287-8.6 287-5.4 285C-5.4 240-3.4 190 .4 154C3.4 190 6 240 7.4 285C10.6 287 14.6 287 18 285C19 230 18.4 170 16 130Z';
+  function man(id, o, ink) {
     const { suit, shirt, tie, trousers, skin, hair, cut, left = 'down' } = o;
-    let s = head(skin, hair, ink, 'short', 8.5);
-    s += paint('M-19.5 134C-20 180-19.5 240-18.5 286L-3.2 286L0 150L3.2 286L18.5 286C19.5 240 20 180 19.5 134Z', trousers, ink);
-    s += `<path d="M-19 286.5Q-12 284-2.5 286.5L-2 290L-20 290Z M2 286.5Q12 284 19 286.5L20 290L2 290Z" fill="${ink}" opacity=".8"/>`;
-    const sleeveL = left === 'pocket' ? POCKET_SLEEVE : SLEEVE, sleeveR = mirror(SLEEVE);
+    let s = `<path d="M-15.4 283C-19 288-21.4 291-21 293.6L-6 293.6L-5.4 283ZM7.4 283L8 293.6L23.4 293.6C23.6 291 21 288 17.8 283Z" fill="#2b1c17"/>`;
+    s += cloth(id + 't', TROUSERS, trousers, ink, { folds: 'M-10.6 146C-11.6 190-11 240-10.6 285M12 146C13 190 13.4 240 12.8 285M0 138L.4 154', shade: 'M9 132C14 190 14.6 240 15.4 290L20 290L18.6 130ZM-3 160C-5 200-5.4 250-6.4 290L-4 290L0 156Z', light: 'M-15 140C-16 190-15 240-14 284L-12 284C-13 240-13 190-12 140Z' });
+    const aL = MSLEEVE[left], aR = mirror(MSLEEVE.down), handR = limb([[24.6, 120], [24.9, 126], [24.4, 134]], [4.4, 5, 1.6]), handL = limb([[-24.6, 120], [-24.9, 126], [-24.4, 134]], [4.4, 5, 1.6]);
+    const neck = 'M-4 22C-3.8 30-4.4 34-7 38L0 47L7 38C4.4 34 3.8 30 4 22Z';
     if (cut === 'shirt') {
-      s += paint('M-7 40Q-16 42-23 47Q-25 52-23 60L-20 100L-19.5 137L19.5 137L20 100L23 60Q25 52 23 47Q16 42 7 40Z', shirt, ink);
-      s += skinShape('M-5.5 40L0 54L5.5 40Z', skin, ink) + line('M-7 40L-2.5 51M7 40L2.5 51M0 54L0 135', ink, 0.55);
-      s += line('M-19.5 136Q0 138 19.5 136', ink, 0.7);
-      const half = (pts) => pts.slice(0, 3);
-      s += paint(taper(half(SLEEVE), [10, 9, 8.2]), shirt, ink) + paint(taper(half(mirror(SLEEVE)), [10, 9, 8.2]), shirt, ink);
-      s += skinShape(taper([[-28, 94], [-27.5, 114], [-26.5, 132]], [5.2, 4.4, 3.6]), skin, ink) + hand([-26.5, 132], skin, ink);
-      s += skinShape(taper([[28, 94], [27.5, 114], [26.5, 132]], [5.2, 4.4, 3.6]), skin, ink) + hand([26.5, 132], skin, ink);
-      return s;
+      const fore = (m) => limb(m([[-23.6, 84], [-24.4, 104], [-24.8, 118], [-25, 124], [-24.4, 132]]), [5.6, 4.8, 3.6, 4.6, 1.4]);
+      s += joined([fore((p) => p), fore(mirror)], skin, ink);
+      const slv = [limb(MSLEEVE.down.slice(0, 4).concat([[-23.8, 90]]), [4, 9.6, 9.8, 8.8, 8.8]), limb(mirror(MSLEEVE.down.slice(0, 4).concat([[-23.8, 90]])), [4, 9.6, 9.8, 8.8, 8.8])];
+      s += joined([SHIRT, ...slv], shirt, ink, true);
+      s += `<path d="M12 46C17 80 14 110 15 137L18 136L18 90L21 60Z" fill="#1d1210" fill-opacity=".14" filter="url(#soft)"/>`;
+      s += line('M0 52L.4 137.6M-17.4 68C-18.4 76-19 82-19.6 88M17.4 68C18.4 76 19 82 19.6 88M-12 120C-6 124-3 122 0 126M13 108C8 114 5 116 1 117M-28 87C-25 88.6-22 88.6-19.4 87.6M28 87C25 88.6 22 88.6 19.4 87.6', ink, 0.45, 0.6);
+      s += [64, 78, 92, 106, 120].map((y) => `<circle cx=".2" cy="${y}" r=".75" fill="#FBF7EF" stroke="${ink}" stroke-width=".3"/>`).join('');
+      s += `<path d="${neck}" fill="${skin}"/><path d="M-5.4 35.4L-9.4 40.6L-4.6 49.6L0 49ZM5.4 35.4L9.4 40.6L4.6 49.6L0 49Z" fill="${shirt}" stroke="${ink}" stroke-width=".55" stroke-linejoin="round"/>` + line('M-5.4 36L0 49L5.4 36', ink, 0.45, 0.7);
+    } else {
+      s += joined(left === 'pocket' ? [handR] : [handL, handR], skin, ink);
+      s += `<path d="M-27.6 118L-21.4 118L-21.4 122.4L-27.8 122.4ZM27.6 118L21.4 118L21.4 122.4L27.8 122.4Z" fill="#FBF7EF" stroke="${ink}" stroke-width=".4"${left === 'pocket' ? ' clip-path="inset(0 0 0 50%)"' : ''}/>`;
+      s += `<path d="M-8 37L0 106L8 37Z" fill="${shirt}"/>` + joined([JACKET, limb(aL, MS_W), limb(aR, MS_W)], suit, ink, true);
+      s += `<path d="M11 44C18 70 11 100 13 138L19 138L16 100L22 60ZM-19 58C-17 80-14 94-15 112L-12 110C-11 92-14 76-16 58Z" fill="#000" fill-opacity=".16" filter="url(#soft)"/>`;
+      s += `<path d="M-5.6 36.6L0 104L5.6 36.6Z" fill="${shirt}"/><path d="${neck}" fill="${skin}"/>`;
+      s += `<path d="M-5 34.6L-7.4 38.6L-2.6 45.6L0 42.6L2.6 45.6L7.4 38.6L5 34.6L0 42.4Z" fill="#FBF7EF" stroke="${ink}" stroke-width=".45" stroke-linejoin="round"/>`;
+      if (cut === 'tux') s += `<path d="M0 44.6C-2 42.6-5.6 42.2-6.4 43.2C-6.8 45-6.8 47-6.2 48.2C-4.6 48.8-2 47.4 0 45.8C2 47.4 4.6 48.8 6.2 48.2C6.8 47 6.8 45 6.4 43.2C5.6 42.2 2 42.6 0 44.6Z" fill="${tie}"/>` + [58, 70, 82].map((y) => `<circle cy="${y}" r=".8" fill="#2b1c17"/>`).join('');
+      else s += `<path d="M-1.8 43.4L1.8 43.4L2 47L3.2 88L.2 96L-2.8 88L-2 47Z" fill="${tie}" stroke="${ink}" stroke-width=".4" stroke-linejoin="round"/>`;
+      const lap = cut === 'tux' ? 'M-6.6 36.4C-11 48-10 70 .4 105C-1.6 84-4 60-5.4 38ZM6.6 36.4C11 48 10 70 .4 105C1.6 84 4 60 5.4 38Z' : 'M-6.6 36.4C-9.6 44-12 52-12.4 57L-8.6 57.6L-10.4 62C-8 78-4 92 .4 105C-1.6 84-4 60-5.4 38ZM6.6 36.4C9.6 44 12 52 12.4 57L8.6 57.6L10.4 62C8 78 4 92 .4 105C1.6 84 4 60 5.4 38Z';
+      s += `<path d="${lap}" fill="${suit}"/><path d="${lap}" fill="${cut === 'tux' ? '#0b0a0c' : '#fff'}" fill-opacity="${cut === 'tux' ? 0.34 : 0.08}" stroke="${ink}" stroke-width=".5" stroke-linejoin="round"/>`;
+      s += line('M-17.4 66C-18 78-18.6 92-19 108M17.4 66C18 78 18.6 92 19 108M.6 105C0 116-1.6 128-3.4 136M-14.6 114L-7.6 115.4M14.6 114L9 115.4', ink, 0.5, 0.65) + `<circle cx=".2" cy="107" r="1" fill="${ink}"/>`;
+      s += `<path d="M11 61.6L12.4 57.6L14 60L15.6 57.4L17 61Z" fill="${o.pocket || shirt}" stroke="${ink}" stroke-width=".3"/>`;
     }
-    // jacket: sloping shoulders, a shaped waist, the fronts cut away below the button
-    s += paint('M-7 40Q-17 42-24 46Q-27 50-26 58L-21 80Q-18 96-18.5 108L-20 138L-2 138L0 120L2 138L20 138L18.5 108Q18 96 21 80L26 58Q27 50 24 46Q17 42 7 40Z', suit, ink);
-    s += `<path d="M-6.5 40L0 90L6.5 40Z" fill="${shirt}" stroke="${ink}" stroke-width=".85" filter="url(#line)"/>`;
-    s += line('M-6.5 40L-11.5 60L-1.5 90M6.5 40L11.5 60L1.5 90', ink, 0.7) + `<circle cx="0" cy="104" r="1.1" fill="${ink}"/>`;
-    if (cut === 'tux') s += `<path d="M-6.5 44.5L0 47L6.5 44.5L6.5 50L0 47.6L-6.5 50Z" fill="${tie}" stroke="${ink}" stroke-width=".6"/><path d="M-6.5 40L-11.5 60L-1.5 90L-5 60Z M6.5 40L11.5 60L1.5 90L5 60Z" fill="#000" opacity=".2"/>`;
-    else s += `<path d="M-2 44L2 44L3 50L1.6 82L0 86L-1.6 82L-3 50Z" fill="${tie}" stroke="${ink}" stroke-width=".6"/>`;
-    s += `<path d="M13 61L19 60L18.6 63.5L13.4 64.4Z" fill="${o.pocket || shirt}" opacity=".95"/>`;
-    s += paint(taper(sleeveL, SLEEVE_W), suit, ink) + paint(taper(sleeveR, SLEEVE_W), suit, ink);
-    if (left !== 'pocket') s += hand(sleeveL[4], skin, ink);
-    s += hand(sleeveR[4], skin, ink);
+    s += `<path d="M-3.9 25C-1.4 30 2.4 30 3.9 25L4.2 32C1.6 34.6-2.6 33-3.9 28Z" fill="#5b3426" opacity=".28"/><path d="M-7.6 14C-9.6 13-10 18-7.4 19ZM7.6 14C9.6 13 10 18 7.4 19Z" fill="${skin}" stroke="${ink}" stroke-width=".45"/>`;
+    s += `<path d="${FACE}" fill="${skin}" stroke="${ink}" stroke-width=".55"/>`;
+    if (o.beard) s += `<path d="M-7.7 15.6C-7.4 22 4-27.6 0 27.6Z" fill="none"/><path d="M-7.7 15.4C-6.6 18.4-4.6 19-2.4 18.8C-.8 18.2 .8 18.2 2.4 18.8C4.6 19 6.6 18.4 7.7 15.4C7.4 22.6 4 27.8 0 27.8C-4 27.8-7.4 22.6-7.7 15.4Z" fill="${hair}" fill-opacity=".8"/>`;
+    s += line('M-4.8 14.6C-3.8 15.3-2.8 15.3-2 14.8M2 14.8C2.8 15.3 3.8 15.3 4.8 14.6M-1.6 21.6C-.6 22.1 .6 22.1 1.6 21.6', ink, 0.5, o.beard ? 0.9 : 0.75) + hairPath(HAIR_TOP.short, hair);
     return s;
   }
 
@@ -138,22 +179,22 @@
   // The four people for each dress code. c = four colours from the couple's palette.
   function people(code, c) {
     if (code === 'blacktie') return [
-      ['w', { cut: 'column', dress: c[0], hairStyle: 'long', clutch: c[3], right: 'clutch' }],
+      ['w', { cut: 'column', dress: c[0], hairStyle: 'waves', clutch: c[3], right: 'clutch' }],
       ['m', { cut: 'tux', left: 'pocket', suit: CHARCOAL, shirt: IVORY, tie: CHARCOAL, trousers: CHARCOAL, pocket: IVORY }],
       ['w', { cut: 'aline', dress: c[1], hairStyle: 'bun', left: 'hip' }],
       ['m', { cut: 'tux', suit: c[2], shirt: IVORY, tie: CHARCOAL, trousers: CHARCOAL, pocket: IVORY }]];
     if (code === 'formal') return [
       ['w', { cut: 'oneshoulder', dress: c[0], hairStyle: 'bun', left: 'hip' }],
       ['m', { cut: 'suit', suit: c[2], shirt: IVORY, tie: c[1], trousers: c[2] }],
-      ['w', { cut: 'column', dress: c[1], hairStyle: 'long', clutch: c[0], right: 'clutch' }],
+      ['w', { cut: 'column', dress: c[1], hairStyle: 'waves', clutch: c[0], right: 'clutch' }],
       ['m', { cut: 'suit', suit: CHARCOAL, shirt: IVORY, tie: c[3], trousers: CHARCOAL, pocket: c[3], left: 'pocket' }]];
     if (code === 'cocktail') return [
-      ['w', { cut: 'midi', dress: c[0], hairStyle: 'long', clutch: c[2], right: 'clutch' }],
+      ['w', { cut: 'midi', dress: c[0], hairStyle: 'waves', clutch: c[2], right: 'clutch' }],
       ['m', { cut: 'suit', suit: c[2], shirt: IVORY, tie: c[3], trousers: c[2] }],
       ['w', { cut: 'slip', dress: c[1], hairStyle: 'bob', left: 'hip' }],
       ['m', { cut: 'suit', suit: c[3], shirt: IVORY, tie: c[0], trousers: c[3], pocket: c[0], left: 'pocket' }]];
     return [
-      ['w', { cut: 'flutter', dress: c[0], hairStyle: 'long', left: 'hip' }],
+      ['w', { cut: 'flutter', dress: c[0], hairStyle: 'waves', left: 'hip' }],
       ['m', { cut: 'shirt', shirt: c[2], trousers: IVORY }],
       ['w', { cut: 'tiered', dress: c[1], hairStyle: 'bun', clutch: c[3], right: 'clutch' }],
       ['m', { cut: 'shirt', shirt: c[3], trousers: '#D9CDB6' }]];
@@ -164,14 +205,13 @@
     const c = [0, 1, 2, 3].map((i) => colours[i % colours.length]);
     const xs = [62, 168, 272, 378];
     return people(code, c).map(([kind, o], i) => {
-      const look = { ...o, skin: SKIN[i], hair: HAIR[i] };
-      return `<g transform="translate(${xs[i]} ${i % 2 ? 4 : 0})">${kind === 'w' ? woman(look, ink) : man(look, ink)}</g>`;
+      const look = { ...o, skin: SKIN[i], hair: HAIR[i], beard: i === 1 };
+      return `<g transform="translate(${xs[i]} ${i % 2 ? 4 : 0})">${kind === 'w' ? woman(`at${code}${i}`, look, ink) : man(`at${code}${i}`, look, ink)}</g>`;
     }).join('');
   }
 
-  // Watercolour bleed for the paint, and a slightly wavering hand-drawn line.
-  const defs = () => `<filter id="wash" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.2" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="9" result="p"/><feColorMatrix in="p" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.45 1.08" result="pa"/><feComposite in="d" in2="pa" operator="in" result="patchy"/><feGaussianBlur in="patchy" stdDeviation="0.35"/></filter>` +
-    `<filter id="line" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="0.9" xChannelSelector="R" yChannelSelector="G"/></filter>`;
+  // Watercolour: the paint pools and thins, and bleeds a hair past the line. "soft" blurs the shadows.
+  const defs = () => `<filter id="wash" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency="0.022 0.012" numOctaves="3" seed="9" result="p"/><feColorMatrix in="p" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.75 1.24" result="pa"/><feComposite in="d" in2="pa" operator="in"/></filter><filter id="soft" x="-30%" y="-10%" width="160%" height="120%"><feGaussianBlur stdDeviation="1.7"/></filter>`;
 
   // The form fields for choosing a dress code, built into a page's form.
   function picker(box) {
