@@ -255,6 +255,42 @@
     const d = new Date(f.weddingDate + 'T12:00:00');
     return { dateRoman: `${d.getDate()} · ${roman(d.getMonth() + 1)}`, yearRoman: roman(d.getFullYear()) };
   };
+  // The salon suites (Montvallon, Ondine, Riva, Les Cygnes, Le Cygne): the same words, laid out each its own way.
+  const splitIni = (t) => { const p = (t || '').split(/[\s&.,·]+/).filter(Boolean); return p.length > 1 ? p : (p[0] || '').length === 2 ? [...p[0]] : p; };
+  function salon(w, f) {
+    const dc = capsDate(w) && capsDate(w).toUpperCase();
+    const yt = w.yearWords && (w.timeWords ? `${w.yearWords} · ${w.fr ? 'À' : 'AT'} ${w.timeWords.toUpperCase()}` : w.yearWords);
+    const ini = splitIni(w.initialsSpace);
+    const out = {
+      headTop: w.fr ? 'AVEC LEURS FAMILLES' : undefined, request: w.fr ? 'vous prient d’assister à leur mariage' : undefined,
+      name1: w.name1, name2: w.name2, name1Size: fit(w.name1, 72, 9), name2Size: fit(w.name2, 72, 9),
+      dateCaps: dc, dateSize: fit(dc, 11.4, 34), yearTime: yt, yearSize: fit(yt, 9.6, 50),
+      venue: w.venue, venueSize: fit(w.venue, 22, 30), town: w.town,
+      evening: w.reception ? (w.fr ? `puis à ${w.reception}` : `and afterwards at ${w.reception}`) : w.fr ? 'dîner & soirée dansante' : undefined,
+      i1: ini[0] || undefined, i2: ini[1] || undefined, initials: w.initialsSpace
+    };
+    return out;
+  }
+  Object.assign(MAP, {
+    'Montvallon-Invitation': (w, f) => { const o = salon(w, f); const a = w.name1 && w.name1.toUpperCase(), b = w.name2 && w.name2.toUpperCase();
+      return { ...o, name1Caps: a, name2Caps: b, name1CapsSize: fit(a, 34, 9), name2CapsSize: fit(b, 34, 9), andWord: w.fr ? 'et' : undefined, inviteLine: w.fr ? 'vous invitent à leur mariage' : undefined }; },
+    'Ondine-Invitation': (w, f) => salon(w, f),
+    'Riva-Invitation': (w, f) => { const o = salon(w, f); return { ...o, kicker: w.fr ? 'NOUS NOUS MARIONS' : undefined, name1Size: fit(w.name1, 88, 8), name2Size: fit(w.name2, 88, 8), dateLine: w.dateLine, dateLineSize: fit(w.dateLine, 20, 36), yearWords: w.yearWords, timeCaps: w.timeWords && `${w.fr ? 'À' : 'AT'} ${w.timeWords.toUpperCase()}`, venueSize: fit(w.venue, 24, 28) }; },
+    'Cygnes-Invitation': (w, f) => { const o = salon(w, f); const d = w.dateCaps || o.dateCaps;
+      return { ...o, name1Size: fit(w.name1, 64, 10), name2Size: fit(w.name2, 64, 10), request: w.fr ? 'avec leurs familles, vous invitent à leur mariage' : undefined, dateCaps: d, dateSize: fit(d, 11, 38), venueSize: fit(w.venue, 21, 30) }; },
+    'Cygne-Invitation': (w, f) => { const o = salon(w, f); const d = w.dateCaps || o.dateCaps; return { ...o, dateCaps: d, dateSize: fit(d, 11, 38), name1Size: fit(w.name1, 62, 10), name2Size: fit(w.name2, 62, 10), venueSize: fit(w.venue, 19, 32), evening: w.timeWords ? (w.fr ? `à ${w.timeWords}` : `at ${w.timeWords}`) : undefined }; }
+  });
+  MAP['Salon-Invitation'] = (w, f) => { const o = MAP['Montvallon-Invitation'](w, f); const t = w.timeWords && w.timeWords.toUpperCase();
+    const d = w.dateCaps && (t ? `${w.dateCaps} · ${t}` : w.dateCaps);
+    const ev = w.reception ? (w.fr ? `PUIS À ${w.reception}` : `AND AFTERWARDS AT ${w.reception}`).toUpperCase() : w.fr ? 'DÎNER & SOIRÉE DANSANTE' : undefined;
+    return { ...o, name1CapsSize: fit(o.name1Caps, 46, 10), name2CapsSize: fit(o.name2Caps, 46, 10), andWord: w.fr ? 'et' : undefined, dateCaps: d, dateSize: fit(d, 10.8, 42), venueSize: fit(w.venue, 21, 30), evCaps: ev,
+      request: w.fr ? 'vous prient d’assister à leur mariage' : undefined }; };
+  for (const n of ['Montvallon', 'Ondine', 'Riva', 'Cygnes', 'Cygne', 'Salon']) {
+    MAP[n + '-Details'] = (w) => ({ ...detailsFit(w), ...(n === 'Ondine' ? { i1: splitIni(w.initialsSpace)[0], i2: splitIni(w.initialsSpace)[1] } : {}) });
+    MAP[n + '-RSVP'] = (w) => rsvpCaps(w);
+    MAP[n + '-Flatlay'] = (w, f) => ({ ...MAP[n + '-Details'](w, f), ...MAP[n + '-RSVP'](w, f), ...MAP[n + '-Invitation'](w, f), initials: w.initialsSpace });
+  }
+
   // The dress code card: the code the couple chose, their colours, and what to avoid.
   function attireProps(w, f) {
     const A = window.AttireArt;

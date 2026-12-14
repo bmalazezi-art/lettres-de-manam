@@ -43,6 +43,12 @@ window.SHOP = {
     kensington: { invitation: 5.90, details: 2.90, doily: 2.40, seal: 1.90, welcome: 1.40 },   // gold print + real wax seal
     ashcombe:   { invitation: 4.50, details: 2.20, doily: 2.40, seal: 1.90, welcome: 1.40 },
     rose:       { invitation: 5.20, details: 2.20, doily: 2.40, pearls: 1.60, welcome: 1.40 },
+    montvallon: { invitation: 5.20, details: 2.20, rsvp: 2.20, seal: 1.90 },
+    ondine:     { invitation: 5.40, details: 2.20, rsvp: 2.20, seal: 1.90 },   // two layers
+    riva:       { invitation: 5.40, details: 2.20, rsvp: 2.20, seal: 1.90 },   // two layers
+    cygnes:     { invitation: 5.20, details: 2.20, rsvp: 2.20, seal: 1.90 },
+    cygne:      { invitation: 5.20, details: 2.20, rsvp: 2.20, seal: 1.90 },
+    salon:      { invitation: 5.60, details: 2.40, rsvp: 2.20, seal: 1.90 },   // full-colour florals
     portrait:   { portrait: 29 },                                   // the wedding party portrait print, 8 × 10 in
     hartwell:   { invitation: 5.90, details: 2.40, rsvp: 2.20 },               // letterpress-style print
     oliveraie:  { invitation: 6.40, details: 2.40, rsvp: 2.20, seal: 1.90 },   // gold-effect print + real wax seal

@@ -46,6 +46,8 @@ const FONTS = 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,
 
 function pageHtml(root, design, props) {
   const t = liveTemplate(design, props);
+  // Pictures inside a design (Le Salon's flowers) go in as data, since the print page has no address of its own.
+  t.template = t.template.replace(/href="(salon-flowers-[\w-]+\.webp)"/g, (m, f) => `href="data:image/webp;base64,${readFileSync(join(root, 'src', f)).toString('base64')}"`);
   const previewJs = ['attire-art.js', 'guests.js', 'qr.js', 'preview.js'].map((f) => readFileSync(join(root, 'src', f), 'utf8')).join('\n');
   return {
     width: t.width,

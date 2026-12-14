@@ -138,6 +138,42 @@ window.CATALOG = {
     colours: { bordeaux: 'Ivory & Bordeaux', olive: 'Ivory & Olive', taupe: 'Champagne & Taupe' },
     pieces: { invitation: 'Invitation', vellum: 'Vellum band', details: 'Details card', rsvp: 'Reply card', seal: 'Wax seal on the band' }
   },
+  montvallon: {
+    name: 'Montvallon',
+    page: 'suite-montvallon.html',
+    colours: { espresso: 'Espresso & Champagne', burgundy: 'Burgundy & Champagne', olive: 'Olive & Cream' },
+    pieces: { invitation: 'Invitation', details: 'Details card', rsvp: 'Reply card', seal: 'Wax seal for the envelope' }
+  },
+  ondine: {
+    name: 'Ondine',
+    page: 'suite-ondine.html',
+    colours: { burgundy: 'Burgundy & Ivory', chocolate: 'Chocolate & Ivory', periwinkle: 'Periwinkle & Plum' },
+    pieces: { invitation: 'Invitation', details: 'Details card', rsvp: 'Reply card', seal: 'Wax seal for the envelope' }
+  },
+  riva: {
+    name: 'Riva',
+    page: 'suite-riva.html',
+    colours: { coolblue: 'Cool Blue & Burgundy', plum: 'Periwinkle & Plum', sage: 'Sage & Burgundy' },
+    pieces: { invitation: 'Invitation', details: 'Details card', rsvp: 'Reply card', seal: 'Wax seal for the envelope' }
+  },
+  cygnes: {
+    name: 'Les Cygnes',
+    page: 'suite-cygnes.html',
+    colours: { blue: 'Swan Blue on Ivory', plum: 'Periwinkle on Plum', burgundy: 'Burgundy on Champagne' },
+    pieces: { invitation: 'Invitation', details: 'Details card', rsvp: 'Reply card', seal: 'Wax seal for the envelope' }
+  },
+  cygne: {
+    name: 'Le Cygne',
+    page: 'suite-cygne.html',
+    colours: { burgundy: 'Burgundy on Champagne', plum: 'Plum on Periwinkle', navy: 'Navy on Ivory' },
+    pieces: { invitation: 'Invitation', details: 'Details card', rsvp: 'Reply card', seal: 'Wax seal for the envelope' }
+  },
+  salon: {
+    name: 'Le Salon',
+    page: 'suite-salon.html',
+    colours: { velvet: 'Plum Velvet', silver: 'Silver & Plum' },
+    pieces: { invitation: 'Invitation', details: 'Details card', rsvp: 'Reply card', seal: 'Wax seal for the envelope' }
+  },
   portrait: {
     name: 'Wedding Party Portrait',
     page: 'palette.html',
@@ -206,6 +242,19 @@ window.DESIGNS = {
       bordeaux: { paper: '#F4EEE3', ink: '#4A1C24', card: '#4A1C24', cream: '#F2E8DA', waxHi: '#7A2533', wax: '#5A1A26', waxLo: '#360E15', waxInk: '#7A2533' },
       olive: { paper: '#F4EEE3', ink: '#3E4A2E', card: '#4A5236', cream: '#F1EBDB', waxHi: '#6E7A50', wax: '#4A5236', waxLo: '#2A2F1C', waxInk: '#6E7A50' },
       taupe: { paper: '#F7F2E9', ink: '#4E443B', card: '#8C7356', cream: '#F6F0E4', waxHi: '#D9BE84', wax: '#B8954F', waxLo: '#8C6A2C', waxInk: '#C9A866' } } },
+  montvallon: { pieces: { invitation: 'Montvallon-Invitation', details: 'Montvallon-Details', rsvp: 'Montvallon-RSVP' },
+    colours: { espresso: { paper: '#3B2821', ink: '#E6D2B0', env: '#E8D8BE', liner: '#3B2821', liner2: '#5A4033', wax: '#B8954F', waxInk: '#C9A866' }, burgundy: { paper: '#4A1820', ink: '#E6D2B0', env: '#EADCC6', liner: '#4A1820', liner2: '#6B2C36', wax: '#B8954F', waxInk: '#C9A866' }, olive: { paper: '#3A4029', ink: '#EADFC6', env: '#EADFC6', liner: '#3A4029', liner2: '#56603E', wax: '#B8954F', waxInk: '#C9A866' } } },
+  ondine: { pieces: { invitation: 'Ondine-Invitation', details: 'Ondine-Details', rsvp: 'Ondine-RSVP' },
+    colours: { burgundy: { back: '#5A1E29', paper: '#FAF3E8', ink: '#4A1C24', env: '#F3EADB', liner: '#5A1E29', liner2: '#F6F0E4', wax: '#B8954F', waxInk: '#C9A866' }, chocolate: { back: '#3B2821', paper: '#F8F1E6', ink: '#3B2821', env: '#EFE4D2', liner: '#3B2821', liner2: '#F3EADB', wax: '#B8954F', waxInk: '#C9A866' }, periwinkle: { back: '#8E96CF', paper: '#FAF4EC', ink: '#4A1F3D', env: '#F2ECE6', liner: '#4A1F3D', liner2: '#F2ECE6', wax: '#4A1F3D', waxInk: '#6E4566' } } },
+  riva: { pieces: { invitation: 'Riva-Invitation', details: 'Riva-Details', rsvp: 'Riva-RSVP' },
+    colours: { coolblue: { border: '#5A1E29', card: '#6E8DB0', ink: '#F6F0E4', env: '#EEE6D8', liner: '#5A1E29', liner2: '#7A2E3B', wax: '#5A1A26', waxInk: '#7A2533' }, plum: { border: '#3E1A34', card: '#8E96CF', ink: '#FAF4EC', env: '#EEE8EE', liner: '#3E1A34', liner2: '#5A2B4E', wax: '#4A1F3D', waxInk: '#6E4566' }, sage: { border: '#5A1E29', card: '#8E9C80', ink: '#FAF5EA', env: '#EEE6D8', liner: '#5A1E29', liner2: '#7A2E3B', wax: '#5A1A26', waxInk: '#7A2533' } } },
+  cygnes: { pieces: { invitation: 'Cygnes-Invitation', details: 'Cygnes-Details', rsvp: 'Cygnes-RSVP' },
+    colours: { blue: { paper: '#F8F3EA', ink: '#3E5C84', env: '#EFE8DA', liner: '#3E5C84', liner2: '#5B7AA4', wax: '#B8954F', waxInk: '#C9A866' }, plum: { paper: '#3E1A34', ink: '#A9B0E2', env: '#B7BDE6', liner: '#3E1A34', liner2: '#5A2B4E', wax: '#4A1F3D', waxInk: '#6E4566' }, burgundy: { paper: '#F3EBDD', ink: '#5A1E29', env: '#F1E8D8', liner: '#5A1E29', liner2: '#F6F0E4', wax: '#5A1A26', waxInk: '#7A2533' } } },
+  cygne: { pieces: { invitation: 'Cygne-Invitation', details: 'Cygne-Details', rsvp: 'Cygne-RSVP' },
+    colours: { burgundy: { back: '#F3EBDD', paper: '#F3EBDD', ink: '#5A1E29', wavyShow: 'none', plainShow: 'inline', env: '#F1E8D8', liner: '#5A1E29', liner2: '#F6F0E4', wax: '#5A1A26', waxInk: '#7A2533' }, plum: { back: '#8E96CF', paper: '#FAF4EC', ink: '#4A1F3D', wavyShow: 'inline', plainShow: 'none', env: '#F2ECE6', liner: '#4A1F3D', liner2: '#F2ECE6', wax: '#4A1F3D', waxInk: '#6E4566' }, navy: { back: '#F7F3EB', paper: '#F7F3EB', ink: '#25304A', wavyShow: 'none', plainShow: 'inline', env: '#EFE8DA', liner: '#25304A', liner2: '#F6F0E4', wax: '#B8954F', waxInk: '#C9A866' } } },
+  salon: { pieces: { invitation: 'Salon-Invitation', details: 'Salon-Details', rsvp: 'Salon-RSVP' },
+    colours: { velvet: { paper: '#2A0E25', ink: '#F4EEF2', soft: '#C9C3CF', velvetShow: 'inline', silverShow: 'none', env: '#B7BDE6', liner: '#3E1A34', liner2: '#5A2B4E', wax: '#4A1F3D', waxInk: '#6E4566', linen: '#CFC8CF' },
+      silver: { paper: '#D7D4DA', ink: '#3E1A34', soft: '#3E1A34', velvetShow: 'none', silverShow: 'inline', env: '#3E1A34', liner: '#3E1A34', liner2: '#5A2B4E', wax: '#4A1F3D', waxInk: '#6E4566', linen: '#D6D0D4' } } },
   portrait: { pieces: { portrait: 'Party-Portrait' }, colours: { ivory: { paper: '#F8F2E6', ink: '#4A1C24' }, linen: { paper: '#EFE6D6', ink: '#4A1C24' } } },
   belle: { doilyPaper: '#F6F2E8', pieces: { invitation: 'Paris-Nouveau', details: 'Suite-Details', doily: 'Suite-Doily', welcome: 'Welcome-Botanical' },
     colours: { sage: { ink: '#3F4B3B', card: '#3F4B3B' }, gold: { ink: '#8C7356', card: '#8C7356' }, blue: { ink: '#2E3A55', card: '#2E3A55' } } },
