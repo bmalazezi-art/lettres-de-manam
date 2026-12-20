@@ -24,7 +24,7 @@ const safeId = (id) => String(id).replace(/[^\w-]/g, '');
 const money = (n, c = 'EUR') => (n == null ? '—' : (c === 'EUR' ? '€' : c + ' ') + Number(n).toFixed(2));
 const when = (iso) => (iso ? new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—');
 
-const STATUSES = ['awaiting payment', 'paid', 'ready to print', 'printing', 'shipped', 'delivered', 'completed', 'cancelled'];
+const STATUSES = ['awaiting payment', 'awaiting bank transfer', 'paid', 'ready to print', 'printing', 'shipped', 'delivered', 'completed', 'cancelled'];
 
 function authorised(req, env) {
   const pass = env.ADMIN_PASSWORD || '';
@@ -162,6 +162,9 @@ function detailPage(o, files, mailOn, message) {
   ${isLettre(o) || o.cleanedAt ? '' : `<h2>Files</h2>
   ${files.length ? `<ul class="files">${files.map((f) => `<li><a href="/admin/files/${esc(o.id)}/${encodeURIComponent(f)}" target="_blank" rel="noopener">${esc(f)}</a></li>`).join('')}</ul>` : '<p class="note">No files yet. They are made automatically when the order is paid.</p>'}
   <form method="post" action="/admin/order/${esc(o.id)}/files" style="margin-top:12px"><button class="line" type="submit">${files.length ? 'Make the files again' : 'Make the files now'}${o.format === 'digital' && mailOn ? ' and email them' : ''}</button></form>`}
+  ${/awaiting|received \(payments/.test(o.status || '') ? `<h2>Payment</h2>
+  <p>Check your bank for <b>${esc(o.currency === 'EUR' ? '€' : (o.currency || '') + ' ')}${Number(o.amountToPay || 0).toFixed(2)}</b> with the reference <b>${esc(o.id)}</b>.</p>
+  <form method="post" action="/admin/order/${esc(o.id)}/paid" onsubmit="return confirm('Mark ${esc(o.id)} as paid? ${o.format === 'digital' ? 'The customer will receive their order by email.' : 'You will receive the print files.'}')"><button type="submit">TRANSFER RECEIVED</button></form>` : ''}
   <h2>Update</h2>
   <form class="inline" method="post" action="/admin/order/${esc(o.id)}/status">
     <label>Status<select name="status">${opts}</select></label>
@@ -303,6 +306,15 @@ export function handleAdmin(req, res, { env, root }) {
         }
         back(msg);
       });
+      return true;
+    }
+    if (req.method === 'POST' && parts[3] === 'paid') {
+      // A bank transfer arrived: mark the order paid and send it out, the same as a card payment.
+      if (String(order.status || '').startsWith('paid')) { back('Already marked as paid.'); return true; }
+      order.status = 'paid'; order.paidAt = new Date().toISOString(); order.paidBy = 'bank transfer';
+      saveOrder(order);
+      if (order.deliveredAt || order.cleanedAt) { back('Marked as paid.'); return true; }
+      deliverOrder(root, env, id).then((r) => back('Marked as paid. ' + r.status)).catch((e) => back('Marked as paid, but sending failed: ' + e.message));
       return true;
     }
     if (req.method === 'POST' && (parts[3] === 'keep' || parts[3] === 'forget')) {

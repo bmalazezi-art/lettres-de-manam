@@ -15,6 +15,7 @@ import { scheduleCleanup } from './server/cleanup.mjs';
 import { handleWishes } from './server/wishes.mjs';
 import { handlePromo, checkCode } from './server/promo.mjs';
 import { countVisit } from './server/stats.mjs';
+import { bankDetails, sendBankInstructions } from './server/bank.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const distDir = join(root, 'dist');
@@ -108,11 +109,16 @@ createServer((req, res) => {
         const price = priceOrder(join(root, 'src'), order, promoOff);
         const photo = takePhoto(order);
         const id = 'LM-' + new Date().toISOString().slice(2, 10).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
-        const record = { id, status: payseraConfigured(env) ? 'awaiting payment' : 'received (payments not set up)', ...order, quantity: price.quantity, guests: price.guests, printCounts: price.extraLines && price.extraLines.length ? price.extraLines.map((l) => l[0]) : undefined, amountToPay: price.total, shippingCost: price.shippingCost || 0, currency: price.currency };
+        const bank = payseraConfigured(env) ? null : bankDetails(root);
+        const record = { id, status: payseraConfigured(env) ? 'awaiting payment' : bank ? 'awaiting bank transfer' : 'received (payments not set up)', ...order, quantity: price.quantity, guests: price.guests, printCounts: price.extraLines && price.extraLines.length ? price.extraLines.map((l) => l[0]) : undefined, amountToPay: price.total, shippingCost: price.shippingCost || 0, currency: price.currency };
         if (photo) record.photoFile = savePhoto(id, photo);
         saveOrder(record);
         console.log(`New order: ${id} · ${order.suite} · ${price.currency} ${price.total} · ${order.fullName} <${order.email}>`);
         const out = { ok: true, id };
+        if (bank) {
+          out.bank = { ...bank, amount: price.total, currency: price.currency, reference: id };
+          sendBankInstructions(env, record, bank).catch((e) => console.error(`${id}: payment email failed: ${e.message}`));
+        }
         if (payseraConfigured(env)) {
           const site = env.SITE_URL || `http://localhost:${port}`;
           out.payUrl = paymentUrl(env, {

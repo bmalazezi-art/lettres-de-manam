@@ -375,6 +375,7 @@
       }
       $('orderId').textContent = out.id || '—';
       $('thanksEmail').textContent = order.email;
+      window.showBankPayment($('payBox'), out.bank);
       document.querySelector('.order-layout').hidden = true;
       const th = $('thanks');
       th.hidden = false;

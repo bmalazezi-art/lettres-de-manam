@@ -5,6 +5,19 @@ window.SHOP = {
   // Where customers can write to you. Shown on every page.
   contactEmail: 'lettresdemanam@gmail.com',
 
+  // Payment by bank transfer. Customers see these details after ordering and in their order email,
+  // and pay with their order number as the reference. Paste your details between the quotes.
+  // Nothing is shown until the IBAN is filled in. When the money arrives, open the order in admin
+  // and press "Transfer received": digital orders are then sent out automatically.
+  bankTransfer: {
+    active: true,
+    accountHolder: '',   // the name on the account, exactly as the bank has it
+    iban: '',            // starts with XK, 20 characters (spaces are fine)
+    bic: '',             // the bank's SWIFT/BIC code, for payments from abroad
+    bankName: '',        // e.g. 'ProCredit Bank Kosovo'
+    payWithinDays: 7     // unpaid orders after this many days can be cancelled
+  },
+
   // Your business details for the Terms of sale page. Fill in what is on your business registration.
   // Leave empty and the page says "a business registered in the Republic of Kosovo".
   legal: {

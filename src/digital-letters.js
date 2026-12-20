@@ -93,6 +93,7 @@
       if (out.payUrl) { btn.textContent = 'OPENING SECURE PAYMENT…'; location.href = out.payUrl; return; }
       $('orderId').textContent = out.id || '—';
       $('thanksEmail').textContent = order.email;
+      window.showBankPayment($('payBox'), out.bank);
       document.querySelector('#order .order-layout').hidden = true;
       $('thanks').hidden = false; $('thanks').focus();
       $('order').scrollIntoView({ behavior: 'smooth' });
