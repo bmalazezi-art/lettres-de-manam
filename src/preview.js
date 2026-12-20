@@ -285,6 +285,28 @@
     const ev = w.reception ? (w.fr ? `PUIS À ${w.reception}` : `AND AFTERWARDS AT ${w.reception}`).toUpperCase() : w.fr ? 'DÎNER & SOIRÉE DANSANTE' : undefined;
     return { ...o, name1CapsSize: fit(o.name1Caps, 46, 10), name2CapsSize: fit(o.name2Caps, 46, 10), andWord: w.fr ? 'et' : undefined, dateCaps: d, dateSize: fit(d, 10.8, 42), venueSize: fit(w.venue, 21, 30), evCaps: ev,
       request: w.fr ? 'vous prient d’assister à leur mariage' : undefined }; };
+  // Glicine, Vigna, Zagara, Hollis: blank venue/town lines stay blank instead of showing the sample place.
+  const place = (w) => (w.name1 || w.venue ? { venue: w.venue || '\u00a0', town: w.venue ? (w.town || '\u00a0') : '\u00a0' } : {});
+  for (const n of ['Glicine', 'Vigna', 'Zagara']) {
+    MAP[n + '-Invitation'] = (w, f) => { const o = salon(w, f);
+      return { ...o, ...place(w), name1Size: fit(w.name1, 62, 9), name2Size: fit(w.name2, 62, 9), venueSize: fit(w.venue, 22, 30), andWord: w.fr ? 'et' : undefined,
+        evening: w.reception ? o.evening : w.fr ? 'dîner & soirée dansante' : (w.name1 ? 'dinner and dancing to follow' : undefined) }; };
+  }
+  MAP['Hollis-Invitation'] = (w, f) => { const o = salon(w, f); const hosts = (f.hosts || '').trim();
+    const ini = splitIni(w.initialsSpace);
+    return { ...o, ...place(w), ...romanDate(f), name1Size: fit(w.name1, 58, 9), name2Size: fit(w.name2, 58, 9), venueSize: fit(w.venue, 22, 30), i1: ini[0] || undefined, i2: ini[1] || undefined,
+      headTop: hosts ? hosts.toUpperCase() : w.name1 ? (w.fr ? 'AVEC LEURS FAMILLES' : 'TOGETHER WITH THEIR FAMILIES') : undefined,
+      request1: !w.name1 && !hosts ? undefined : hosts ? (w.fr ? 'ont l’honneur de vous inviter' : 'request the pleasure of your company') : (w.fr ? 'vous invitent à célébrer' : 'invite you to celebrate'),
+      request2: !w.name1 && !hosts ? undefined : hosts ? (w.fr ? 'au mariage de' : 'at the marriage of') : (w.fr ? 'le mariage de' : 'the marriage of'),
+      andWord: w.name1 ? (w.fr ? 'et' : 'and') : undefined,
+      evening: w.reception ? o.evening : w.name1 ? '\u00a0' : undefined,
+      town: w.reception ? (w.fr ? 'RÉCEPTION À SUIVRE' : 'RECEPTION TO FOLLOW') : (w.town || (w.name1 ? '\u00a0' : undefined)) }; };
+  MAP['Hollis-Details'] = (w) => { const ini = splitIni(w.initialsSpace); return { ...detailsFit(w), i1: ini[0] || undefined, i2: ini[1] || undefined }; };
+  for (const n of ['Glicine', 'Vigna', 'Zagara', 'Hollis']) {
+    if (!MAP[n + '-Details']) MAP[n + '-Details'] = (w) => detailsFit(w);
+    MAP[n + '-RSVP'] = (w) => rsvpCaps(w);
+    MAP[n + '-Flatlay'] = (w, f) => ({ ...MAP[n + '-Details'](w, f), ...MAP[n + '-RSVP'](w, f), ...MAP[n + '-Invitation'](w, f), initials: w.initialsSpace });
+  }
   for (const n of ['Montvallon', 'Ondine', 'Riva', 'Cygnes', 'Cygne', 'Salon']) {
     MAP[n + '-Details'] = (w) => ({ ...detailsFit(w), ...(n === 'Ondine' ? { i1: splitIni(w.initialsSpace)[0], i2: splitIni(w.initialsSpace)[1] } : {}) });
     MAP[n + '-RSVP'] = (w) => rsvpCaps(w);

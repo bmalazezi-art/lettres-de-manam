@@ -1,0 +1,38 @@
+/* Wording guide and planning timeline */
+.guide-main { padding-block: 40px 100px; max-width: 900px; }
+.guide-main h1 { margin: 0 0 14px; font-family: var(--display); font-weight: 400; font-size: clamp(36px, 7vw, 52px); line-height: 1.08; }
+.guide-main h2 { font-family: var(--display); font-weight: 400; font-size: 34px; margin: 56px 0 14px; scroll-margin-top: 20px; }
+.guide-main h3 { font-family: var(--display); font-weight: 400; font-size: 25px; margin: 4px 0 6px; }
+.guide-main p, .guide-main li, .guide-main dd { line-height: 1.65; }
+.guide-kicker { margin: 0; font-size: clamp(44px, 11vw, 58px); color: var(--bordeaux); }
+.guide-lead { font-size: 20px; max-width: 38em; margin: 0 0 26px; }
+.guide-toc { display: flex; flex-wrap: wrap; gap: 8px 22px; padding: 16px 0; border-block: 1px solid #DCCFBD; font-size: 15px; letter-spacing: 0.04em; }
+.guide-toc a { color: var(--ink); }
+.guide-steps { padding-left: 22px; }
+.guide-steps li { margin: 6px 0; }
+.guide-list { padding-left: 20px; }
+.guide-list li { margin: 8px 0; }
+.guide-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 18px; margin: 10px 0 18px; }
+.wording { margin: 0; background: #FFFDF8; border: 1px solid #E3D7C5; box-shadow: 0 10px 24px rgba(60, 40, 20, 0.07); padding: 26px 20px 28px; text-align: center; }
+.wording figcaption { font-size: 12px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--taupe); margin-bottom: 14px; }
+.wording p { margin: 0; font-family: var(--display); font-size: 17px; line-height: 1.55; }
+.wording i { font-family: var(--script); font-style: normal; font-size: 32px; line-height: 1.25; color: var(--bordeaux); }
+.guide-cta { margin-top: 64px; padding: 40px 24px; border: 1px solid #DCCFBD; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.guide-cta .script { margin: 0; font-size: 46px; color: var(--bordeaux); }
+.guide-cta p { margin: 0; }
+.guide-cta .btn { min-width: 240px; }
+.guide-date { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 18px 20px; border: 1px solid #DCCFBD; background: rgba(255, 255, 255, 0.4); margin-bottom: 30px; }
+.guide-date label { font-size: 13px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--taupe); }
+.guide-date input { font: inherit; font-size: 18px; padding: 8px 10px; border: 1px solid #CDBFAA; background: #FFFDF9; color: var(--ink); }
+.guide-date p { margin: 0; flex-basis: 100%; font-size: 15px; }
+.timeline { list-style: none; margin: 0; padding: 0 0 0 30px; border-left: 1px solid #CDBFAA; }
+.timeline li { position: relative; padding: 0 0 34px 10px; }
+.timeline li::before { content: ''; position: absolute; left: -37px; top: 6px; width: 13px; height: 13px; border-radius: 50%; background: var(--ivory, #F4EEE4); border: 1px solid var(--bordeaux); }
+.timeline li.now::before { background: var(--bordeaux); }
+.timeline li.past { opacity: 0.5; }
+.timeline .when { font-size: 13px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--taupe); }
+.timeline .date { margin-left: 10px; font-size: 14px; font-style: italic; color: var(--bordeaux); }
+.timeline p { margin: 0 0 6px; }
+.timeline a { color: var(--bordeaux); font-size: 15px; }
+.guide-faq dt { font-family: var(--display); font-size: 22px; margin-top: 22px; }
+.guide-faq dd { margin: 4px 0 0; }

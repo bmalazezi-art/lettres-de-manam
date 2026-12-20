@@ -5,6 +5,14 @@ window.SHOP = {
   // Where customers can write to you. Shown on every page.
   contactEmail: 'lettresdemanam@gmail.com',
 
+  // Your business details for the Terms of sale page. Fill in what is on your business registration.
+  // Leave empty and the page says "a business registered in the Republic of Kosovo".
+  legal: {
+    name: '',          // e.g. 'Lettres de Manam, sole proprietor Jane Doe'
+    address: '',       // e.g. 'Rruga ..., 10000 Prishtinë, Kosovo'
+    registration: ''   // e.g. 'Business no. 81xxxxxx'
+  },
+
   social: {
     pinterest: 'lettresdemanam',
     tiktok: 'lettresdemanam',
@@ -12,6 +20,11 @@ window.SHOP = {
     // Pinterest → Settings → Claim website gives you a code like "a1b2c3…". Paste it here.
     pinterestVerify: ''
   },
+
+  // Real words from your couples, shown on the home page. The section stays hidden until you add one.
+  // Only add reviews customers really sent you (with their OK to show them). Example:
+  //   { quote: 'Our guests kept the invitations on their fridge.', names: 'Sara & Luka', place: 'Prishtinë', suite: 'Champagne & Bordeaux' },
+  reviews: [],
 
   currency: '€',
   minimumInvitations: 25,
@@ -46,6 +59,10 @@ window.SHOP = {
     montvallon: { invitation: 5.20, details: 2.20, rsvp: 2.20, seal: 1.90 },
     ondine:     { invitation: 5.40, details: 2.20, rsvp: 2.20, seal: 1.90 },   // two layers
     riva:       { invitation: 5.40, details: 2.20, rsvp: 2.20, seal: 1.90 },   // two layers
+    glicine:    { invitation: 5.40, details: 2.20, rsvp: 2.20, seal: 1.90 },
+    vigna:      { invitation: 5.40, details: 2.20, rsvp: 2.20, seal: 1.90 },
+    zagara:     { invitation: 5.60, details: 2.20, rsvp: 2.20, seal: 1.90 },
+    hollis:     { invitation: 5.60, details: 2.20, rsvp: 2.20, seal: 1.90 },
     cygnes:     { invitation: 5.20, details: 2.20, rsvp: 2.20, seal: 1.90 },
     cygne:      { invitation: 5.20, details: 2.20, rsvp: 2.20, seal: 1.90 },
     salon:      { invitation: 5.60, details: 2.40, rsvp: 2.20, seal: 1.90 },   // full-colour florals
@@ -137,6 +154,15 @@ window.SHOP = {
     { from: 100, percentOff: 10 },
     { from: 150, percentOff: 15 }
   ],
+
+  // The welcome gift for people who join your email list (shown in the sign-up box, checked on the server).
+  // Each email address can use the code on one paid order. Switch off with active: false.
+  welcomeOffer: {
+    active: true,
+    code: 'BIENVENUE10',
+    percentOff: 10,
+    label: 'Welcome gift'
+  },
 
   // A real sale on top of your normal prices. Switch on with active: true.
   // Only use it when these normal prices have really been charged before:

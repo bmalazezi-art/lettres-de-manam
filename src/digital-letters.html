@@ -175,6 +175,7 @@
 <div class="submit-row">
 <label class="consent" for="consent"><input id="consent" name="consent" type="checkbox" required> I have checked my letter in the preview, including the spelling of every name, date and place.</label>
 <p class="hint" style="margin:0">We use your details only to make and deliver your order. <a href="privacy.html" target="_blank">Privacy policy</a></p>
+<p class="hint" style="margin:0">By ordering you agree to our <a href="terms.html" target="_blank">Terms of sale</a>. Your invitation is personalised, so it cannot be returned once we start making it.</p>
 <p class="form-error" id="formError" role="alert" hidden></p>
 <button type="submit" class="btn btn-dark" id="submitBtn">ORDER MY LETTER</button>
 <p class="hint">Need a change after it goes out? Reply to your email and we update the letter. Your guests' link stays the same.</p>
@@ -184,7 +185,7 @@
 <aside class="live" aria-label="Your letter, live preview">
 <div class="phone"><div class="screen"><iframe id="livePreview" title="Your letter, live preview"></iframe></div></div>
 <div class="live-buttons"><button type="button" id="replayBtn">SEE IT OPEN</button><a class="btn btn-line" style="padding:10px 14px;font-size:12px" id="fullBtn" href="#" target="_blank" rel="noopener">FULL SCREEN</a></div>
-<div class="price-box"><div class="sum-total"><span>Your letter</span><strong id="letterTotal"></strong></div><p class="hint">One price for any number of guests. Link, RSVP and your private replies page included.</p></div>
+<div class="price-box"><div class="sum-total"><span>Your letter</span><strong id="letterTotal"></strong></div><p class="hint">One price for any number of guests. Link, RSVP and your private replies page included.</p><div data-promo></div></div>
 </aside>
 </div>
 
@@ -210,7 +211,7 @@
 <div class="wrap site-footer" id="contact">
 <div class="col"><span style="font-family:var(--display);font-size:24px;letter-spacing:0.3em">LETTRES DE MANAM</span><span class="muted">Wedding stationery inspired by Paris &amp; London</span></div>
 <div class="col"><span class="label">CONTACT</span><span data-email><a href="mailto:lettresdemanam@gmail.com">lettresdemanam@gmail.com</a></span><span data-social></span></div>
-<div class="col"><span class="label">GOOD TO KNOW</span><a href="shipping.html" style="color:var(--ink)">Shipping</a><a href="privacy.html" style="color:var(--ink)">Privacy</a></div>
+<div class="col"><span class="label">GOOD TO KNOW</span><a href="shipping.html" style="color:var(--ink)">Shipping</a><a href="privacy.html" style="color:var(--ink)">Privacy</a><a href="terms.html" style="color:var(--ink)">Terms</a><a href="wedding-invitation-wording.html" style="color:var(--ink)">Wording guide</a><a href="wedding-planning-timeline.html" style="color:var(--ink)">Planning timeline</a></div>
 </div>
 </footer>
 <script src="shop-config.js"></script>
@@ -218,6 +219,7 @@
 <script src="social.js"></script>
 <script src="prices.js"></script>
 <script src="attire-art.js"></script>
+<script src="promo.js"></script>
 <script src="digital-letters.js"></script>
 </body>
 </html>

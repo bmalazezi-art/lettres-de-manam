@@ -68,8 +68,8 @@
   }
 
   // Suites whose colours sit well with a palette (best first).
-  const MATCH = { sage: ['sage', 'ashcombe', 'belle', 'jardin'], olive: ['oliveraie', 'ashcombe', 'hartwell'], emerald: ['foret', 'kensington'], champagne: ['champagne', 'montvallon', 'signature', 'ivoire'], ivory: ['ivoire', 'valmont', 'signature'], gold: ['oliveraie', 'kensington', 'opera'],
-    bordeaux: ['opera', 'ondine', 'valmont', 'cygne'], navy: ['kensington', 'cotedazur', 'cygnes'], dustyblue: ['riva', 'cygnes', 'lys', 'voile'], lavender: ['salon', 'lys', 'cygne', 'ondine'], dustyrose: ['roseantique', 'rose'], terracotta: ['riviera', 'oliveraie'], taupe: ['ivoire', 'champagne', 'montvallon'], butter: ['jardin', 'oliveraie'], charcoal: ['kensington', 'signature'] };
+  const MATCH = { sage: ['sage', 'ashcombe', 'belle', 'jardin'], olive: ['oliveraie', 'ashcombe', 'hartwell'], emerald: ['foret', 'kensington'], champagne: ['champagne', 'montvallon', 'signature', 'ivoire'], ivory: ['ivoire', 'valmont', 'signature'], gold: ['hollis', 'oliveraie', 'kensington', 'opera'],
+    bordeaux: ['vigna', 'opera', 'ondine', 'valmont', 'cygne'], navy: ['hollis', 'kensington', 'cotedazur', 'cygnes'], dustyblue: ['riva', 'cygnes', 'lys', 'voile'], lavender: ['glicine', 'salon', 'lys', 'cygne', 'ondine'], dustyrose: ['roseantique', 'rose'], terracotta: ['vigna', 'zagara', 'riviera', 'oliveraie'], taupe: ['ivoire', 'champagne', 'montvallon'], butter: ['jardin', 'oliveraie'], charcoal: ['kensington', 'signature'] };
   function suitesFor(ids) {
     const score = {};
     ids.forEach((id, i) => (MATCH[id] || []).forEach((s, j) => { score[s] = (score[s] || 0) + (5 - i) * (4 - j); }));

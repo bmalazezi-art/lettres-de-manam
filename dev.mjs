@@ -3,7 +3,8 @@ import { createServer } from 'node:http';
 import { readFileSync, existsSync, statSync, watch, mkdirSync, writeFileSync } from 'node:fs';
 import { join, extname, dirname, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { build } from './build.mjs';
+import { build, publicPages } from './build.mjs';
+import { readdirSync } from 'node:fs';
 import { priceOrder } from './server/pricing.mjs';
 import { payseraConfigured, paymentUrl, readCallback } from './server/paysera.mjs';
 import { deliverOrder } from './server/deliver.mjs';
@@ -12,6 +13,8 @@ import { openDb, saveOrder, getOrder } from './server/db.mjs';
 import { handleLettre } from './server/lettre.mjs';
 import { scheduleCleanup } from './server/cleanup.mjs';
 import { handleWishes } from './server/wishes.mjs';
+import { handlePromo, checkCode } from './server/promo.mjs';
+import { countVisit } from './server/stats.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const distDir = join(root, 'dist');
@@ -53,7 +56,9 @@ function savePhoto(id, photo) {
   return `photos/${name}`;
 }
 const port = Number(process.env.PORT) || 4321;
-const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
+const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.xml': 'application/xml; charset=utf-8', '.txt': 'text/plain; charset=utf-8' };
+// The site's own address, for link previews and Google: SITE_URL from .env, or the address the visitor used.
+const siteOf = (req) => (env.SITE_URL || `${String(req.headers['x-forwarded-proto'] || 'http').split(',')[0]}://${req.headers.host || 'localhost:' + port}`).replace(/\/$/, '');
 const clients = new Set();
 // Only the top page listens for changes: pages inside phone previews (iframes) would otherwise use up the browser's connections.
 const reloadScript = `<script>if (window === top) new EventSource('/__reload').onmessage = () => location.reload();</script>`;
@@ -80,6 +85,7 @@ createServer((req, res) => {
   if (handleAdmin(req, res, { env, root })) return;
   if (handleLettre(req, res, { root })) return;
   if (handleWishes(req, res, { root })) return;
+  if (handlePromo(req, res, { root, env, site: siteOf(req) })) return;
   if (url === '/__reload') {
     res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
     res.write('\n');
@@ -92,7 +98,14 @@ createServer((req, res) => {
     readBody(req, (body) => {
       try {
         const order = JSON.parse(body);
-        const price = priceOrder(join(root, 'src'), order);
+        // a welcome code: checked here, never trusted from the page
+        let promoOff = 0;
+        if (String(order.promoCode || '').trim()) {
+          const c = checkCode(root, order.promoCode, order.email);
+          if (!c.ok) throw new Error(c.error);
+          order.promoCode = c.code; promoOff = c.percentOff;
+        } else delete order.promoCode;
+        const price = priceOrder(join(root, 'src'), order, promoOff);
         const photo = takePhoto(order);
         const id = 'LM-' + new Date().toISOString().slice(2, 10).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
         const record = { id, status: payseraConfigured(env) ? 'awaiting payment' : 'received (payments not set up)', ...order, quantity: price.quantity, guests: price.guests, printCounts: price.extraLines && price.extraLines.length ? price.extraLines.map((l) => l[0]) : undefined, amountToPay: price.total, shippingCost: price.shippingCost || 0, currency: price.currency };
@@ -154,13 +167,30 @@ createServer((req, res) => {
     else handle(Object.fromEntries(new URL(req.url, 'http://x').searchParams));
     return;
   }
+  if (url === '/robots.txt') {
+    res.writeHead(200, { 'Content-Type': types['.txt'] });
+    res.end(`User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /lettre.html\nDisallow: /lettre-replies.html\nDisallow: /wishes.html\nDisallow: /thank-you.html\n\nSitemap: ${siteOf(req)}/sitemap.xml\n`);
+    return;
+  }
+  if (url === '/sitemap.xml') {
+    const site = siteOf(req);
+    const pages = publicPages(readdirSync(join(root, 'src'))).sort((a, b) => (a === 'index.html' ? -1 : b === 'index.html' ? 1 : a.localeCompare(b)));
+    const xml = pages.map((f) => `<url><loc>${site}/${f === 'index.html' ? '' : f}</loc><lastmod>${statSync(join(distDir, f)).mtime.toISOString().slice(0, 10)}</lastmod></url>`).join('\n');
+    res.writeHead(200, { 'Content-Type': types['.xml'] });
+    res.end(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${xml}\n</urlset>\n`);
+    return;
+  }
   let file = normalize(join(distDir, url === '/' ? 'index.html' : url));
   if (!file.startsWith(distDir)) { res.writeHead(403); res.end(); return; }
   if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
   if (!existsSync(file)) { res.writeHead(404, { 'Content-Type': 'text/plain' }); res.end('Page not found'); return; }
   const type = types[extname(file)] || 'application/octet-stream';
   let body = readFileSync(file);
-  if (type.startsWith('text/html')) body = body.toString().replace('</body>', reloadScript + '</body>');
+  if (type.startsWith('text/html')) {
+    const name = file.slice(distDir.length + 1);
+    if (publicPages([name]).length || name === 'thank-you.html') countVisit(root, req, name === 'index.html' ? '/' : '/' + name);
+  }
+  if (type.startsWith('text/html')) body = body.toString().replaceAll('__SITE__', siteOf(req)).replace('</body>', reloadScript + '</body>');
   res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-store' });
   res.end(body);
 }).listen(port, () => {

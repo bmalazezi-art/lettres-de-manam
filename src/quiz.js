@@ -8,29 +8,31 @@
       ['Paris', { cygne: 3, cygnes: 2, ondine: 2, valmont: 3, champagne: 3, manam: 3, belle: 3, rose: 3, opera: 3 }],
       ['London', { kensington: 4, hartwell: 3, ashcombe: 2, signature: 2, ivoire: 1 }],
       ['The Riviera', { riva: 3, riviera: 4, cotedazur: 4, voile: 3, oliveraie: 2, lumieres: 1 }],
+      ['Italy', { glicine: 4, vigna: 4, zagara: 4, riva: 2 }],
+      ['America', { hollis: 5, kensington: 2, signature: 2 }],
       ['The countryside', { montvallon: 3, ashcombe: 4, hartwell: 3, oliveraie: 3, jardin: 2, sage: 2, lys: 1 }]] },
     { q: 'Where will you say yes?', a: [
       ['A château', { cygnes: 3, montvallon: 2, valmont: 4, manam: 3, champagne: 2, belle: 1, opera: 1 }],
-      ['A garden or a vineyard', { jardin: 3, lys: 3, oliveraie: 3, sage: 3, roseantique: 1 }],
-      ['By the sea', { riva: 3, riviera: 3, cotedazur: 3, voile: 3, lumieres: 1 }],
-      ['A country house or a church', { ashcombe: 3, hartwell: 3, ivoire: 2, kensington: 1 }],
+      ['A garden or a vineyard', { vigna: 4, glicine: 3, jardin: 3, lys: 3, oliveraie: 3, sage: 3, roseantique: 1 }],
+      ['By the sea', { zagara: 3, glicine: 2, riva: 3, riviera: 3, cotedazur: 3, voile: 3, lumieres: 1 }],
+      ['A country house or a church', { hollis: 3, ashcombe: 3, hartwell: 3, ivoire: 2, kensington: 1 }],
       ['A grand ballroom in town', { ondine: 2, cygne: 2, opera: 3, kensington: 3, signature: 3, champagne: 1 }],
       ['A forest or under old trees', { foret: 5, jardin: 2 }]] },
     { q: 'Which colours feel like you?', colours: true, a: [
       ['Ivory & champagne', { ivoire: 3, signature: 3, champagne: 2, valmont: 2, manam: 1 }, ['#EFE7D6', '#E3D2B4']],
-      ['Bordeaux & gold', { ondine: 3, montvallon: 2, cygne: 2, opera: 4, manam: 2, valmont: 2, hartwell: 2, champagne: 1 }, ['#5A1E29', '#C2A064']],
+      ['Bordeaux & gold', { vigna: 2, hollis: 1, ondine: 3, montvallon: 2, cygne: 2, opera: 4, manam: 2, valmont: 2, hartwell: 2, champagne: 1 }, ['#5A1E29', '#C2A064']],
       ['Sage & olive', { sage: 3, belle: 3, oliveraie: 3, ashcombe: 2, jardin: 2, foret: 1 }, ['#A9B596', '#6E7A50']],
       ['Blush & dusty rose', { rose: 4, roseantique: 4 }, ['#E8CFCB', '#C9A0A0']],
-      ['Navy & midnight', { riva: 2, cygnes: 2, kensington: 3, cotedazur: 3, lumieres: 3, riviera: 1 }, ['#25304A', '#9DB1C6']],
-      ['Lavender & soft blue', { salon: 4, cygnes: 3, cygne: 2, riva: 2, lys: 5, voile: 1 }, ['#B5AACB', '#C9D4E3']]] },
+      ['Navy & midnight', { hollis: 3, zagara: 2, riva: 2, cygnes: 2, kensington: 3, cotedazur: 3, lumieres: 3, riviera: 1 }, ['#25304A', '#9DB1C6']],
+      ['Lavender & soft blue', { glicine: 4, salon: 4, cygnes: 3, cygne: 2, riva: 2, lys: 5, voile: 1 }, ['#B5AACB', '#C9D4E3']]] },
     { q: 'And the feeling?', a: [
-      ['Timeless & formal', { montvallon: 3, kensington: 3, signature: 3, hartwell: 2, ivoire: 2, opera: 1 }],
-      ['Romantic & soft', { cygne: 3, cygnes: 3, rose: 2, roseantique: 2, valmont: 2, voile: 2, ivoire: 1, lys: 1 }],
+      ['Timeless & formal', { hollis: 4, montvallon: 3, kensington: 3, signature: 3, hartwell: 2, ivoire: 2, opera: 1 }],
+      ['Romantic & soft', { glicine: 3, cygne: 3, cygnes: 3, rose: 2, roseantique: 2, valmont: 2, voile: 2, ivoire: 1, lys: 1 }],
       ['A little enchanted', { foret: 3, jardin: 3, lys: 2, manam: 1 }],
-      ['Effortless & sunlit', { oliveraie: 3, riviera: 2, cotedazur: 2, sage: 2, belle: 1 }]] },
+      ['Effortless & sunlit', { zagara: 3, vigna: 2, oliveraie: 3, riviera: 2, cotedazur: 2, sage: 2, belle: 1 }]] },
     { q: 'When does the party begin?', a: [
-      ['In the afternoon sun', { oliveraie: 2, jardin: 2, sage: 2, ashcombe: 2, belle: 1, hartwell: 1 }],
-      ['At golden hour', { riviera: 3, cotedazur: 2, voile: 2, champagne: 1, rose: 1 }],
+      ['In the afternoon sun', { glicine: 2, vigna: 2, oliveraie: 2, jardin: 2, sage: 2, ashcombe: 2, belle: 1, hartwell: 1 }],
+      ['At golden hour', { zagara: 2, vigna: 1, riviera: 3, cotedazur: 2, voile: 2, champagne: 1, rose: 1 }],
       ['Under candlelight & stars', { salon: 3, montvallon: 3, ondine: 2, lumieres: 4, opera: 2, foret: 2, valmont: 1, manam: 1 }]] }
   ];
   const ROMAN = ['I', 'II', 'III', 'IV', 'V'];

@@ -10,6 +10,8 @@ import { cleanupPlan, cleanOrder, cleanBackups, dueAt } from './cleanup.mjs';
 import { wishCount } from './wishes.mjs';
 import { sendMail, mailConfigured } from './mailer.mjs';
 import { isLettre, replyCount } from './lettre.mjs';
+import { statsSummary } from './stats.mjs';
+import { listSubscribers } from './promo.mjs';
 
 const LETTER_FIELDS = [['name1', 'Partner 1 (first name)', 40], ['name2', 'Partner 2 (first name)', 40], ['hosts', 'Line above the names', 90], ['weddingDate', 'Date (YYYY-MM-DD)', 10], ['weddingTime', 'Time (HH:MM)', 5],
   ['ceremony', 'Venue', 80], ['town', 'Town & country', 80], ['venueAddress', 'Address for the map', 160], ['rsvpBy', 'Reply by (YYYY-MM-DD)', 10],
@@ -92,7 +94,7 @@ function listPage(orders, filter, plan) {
     <div class="card"><span>EARNED THIS MONTH</span><b>${money(sum(thisMonth))}</b></div>
     <div class="card"><span>EARNED IN TOTAL</span><b>${money(sum(paid))}</b></div>
   </div>
-  <div style="display:flex;flex-wrap:wrap;gap:10px;margin:-6px 0 18px"><a href="/admin/export.csv" style="text-decoration:none"><button class="line" type="button">EXPORT TO EXCEL</button></a><form method="post" action="/admin/backup" style="margin:0"><button class="line" type="submit">BACK UP NOW</button></form></div>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin:-6px 0 18px"><a href="/admin/stats" style="text-decoration:none"><button class="line" type="button">VISITORS</button></a><a href="/admin/subscribers" style="text-decoration:none"><button class="line" type="button">EMAIL SIGN-UPS</button></a><a href="/admin/export.csv" style="text-decoration:none"><button class="line" type="button">EXPORT TO EXCEL</button></a><form method="post" action="/admin/backup" style="margin:0"><button class="line" type="submit">BACK UP NOW</button></form></div>
   ${plan.due.length || plan.soon.length ? `<div class="card" style="margin-bottom:18px"><span>PERSONAL DETAILS DELETED SOON</span>
     <p class="note" style="margin:6px 0">Their wording, guest lists and files are deleted by themselves on these dates, as the privacy policy promises. Open a printed or digital order to keep it for a reprint.</p>
     ${[...plan.due, ...plan.soon].map(({ order, due }) => `<div><a href="/admin/order/${esc(order.id)}">${esc(order.id)}</a> · ${esc(order.fullName || '')} · ${due <= Date.now() ? 'today' : day(due)}</div>`).join('')}</div>` : ''}
@@ -197,6 +199,38 @@ export function handleAdmin(req, res, { env, root }) {
   if (parts.length === 1) {
     const note = url.searchParams.get('msg');
     send(200, listPage(listOrders(), url.searchParams.get('show') || '', cleanupPlan(root)).replace('<h1>Orders</h1>', '<h1>Orders</h1>' + (note ? `<p class="note">${esc(note)}</p>` : '')));
+    return true;
+  }
+  if (parts[1] === 'stats') {
+    const days = [7, 30, 90, 365].includes(Number(url.searchParams.get('days'))) ? Number(url.searchParams.get('days')) : 30;
+    const st = statsSummary(root, days);
+    const paid = listOrders().filter((o) => String(o.status || '').startsWith('paid') && String(o.paidAt || o.submittedAt || '') >= st.from);
+    const max = Math.max(1, ...st.perDay.map((r) => r.visitors));
+    const bars = st.perDay.map((r) => `<div title="${esc(r.day)}: ${r.visitors}" style="flex:1;min-width:3px;background:var(--bordeaux);opacity:.8;height:${Math.max(2, Math.round((r.visitors / max) * 120))}px"></div>`).join('');
+    const table = (rows, a, b, label) => `<table style="min-width:0"><tr><th>${label}</th><th style="text-align:right">${b === 'views' ? 'Page views' : 'Visits'}</th></tr>${rows.map((r) => `<tr><td>${esc(r[a])}</td><td style="text-align:right">${r[b]}</td></tr>`).join('') || '<tr><td colspan="2" class="note">Nothing yet.</td></tr>'}</table>`;
+    send(200, layout('Visitors', `<p><a href="/admin">← Orders</a></p><h1>Visitors</h1>
+      <p>${[7, 30, 90, 365].map((d) => d === days ? `<b>${d} days</b>` : `<a href="/admin/stats?days=${d}">${d} days</a>`).join(' · ')}</p>
+      <p style="font-size:22px"><b>${st.visitors}</b> visitors · <b>${st.views}</b> page views · <b>${paid.length}</b> paid orders${st.visitors ? ` · ${(paid.length / st.visitors * 100).toFixed(1)}% of visitors ordered` : ''} · ${st.visitors ? Math.round(st.mobile / st.visitors * 100) : 0}% on a phone</p>
+      <div style="display:flex;align-items:flex-end;gap:2px;height:124px;border-bottom:1px solid var(--line);margin:10px 0 28px">${bars}</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:28px">
+      <div><h2>Where they came from</h2>${table(st.sources, 'source', 'visits', 'Source')}<p class="note">Add <code>?utm_source=tiktok</code> (or instagram, pinterest) to the link in your bio to see each one exactly.</p></div>
+      <div><h2>Pages they opened</h2>${table(st.pages, 'path', 'views', 'Page')}</div></div>
+      <p class="note">Counted on your own server, without cookies and without saving anyone's IP address.</p>`));
+    return true;
+  }
+  if (parts[1] === 'subscribers' || parts[1] === 'subscribers.csv') {
+    const list = listSubscribers(root);
+    if (parts[1] === 'subscribers.csv') {
+      const rows = [['Email', 'Joined', 'From page', 'Unsubscribed'], ...list.map((r) => [r.email, r.created_at.slice(0, 10), r.source || '', r.unsubscribed_at ? r.unsubscribed_at.slice(0, 10) : ''])];
+      res.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="email-signups.csv"', 'Cache-Control': 'no-store' });
+      res.end('\ufeff' + rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\r\n'));
+      return true;
+    }
+    const active = list.filter((r) => !r.unsubscribed_at);
+    send(200, layout('Email sign-ups', `<p><a href="/admin">← Orders</a></p><h1>Email sign-ups</h1>
+      <p><b>${active.length}</b> people want your emails${list.length > active.length ? ` (${list.length - active.length} unsubscribed)` : ''}. <a href="/admin/subscribers.csv">Download the list</a> to import it into your email tool.</p>
+      <table><tr><th>Email</th><th>Joined</th><th>From page</th><th></th></tr>${list.map((r) => `<tr><td>${esc(r.email)}</td><td>${esc(r.created_at.slice(0, 10))}</td><td>${esc(r.source || '')}</td><td>${r.unsubscribed_at ? 'unsubscribed' : ''}</td></tr>`).join('') || '<tr><td colspan="4" class="note">No sign-ups yet.</td></tr>'}</table>
+      <p class="note">Only write to people on this list who have not unsubscribed. An email tool such as Brevo or Mailchimp adds an unsubscribe link to every email for you.</p>`));
     return true;
   }
   if (parts[1] === 'export.csv') {

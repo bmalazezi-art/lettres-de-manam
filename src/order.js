@@ -208,7 +208,9 @@
       const lines = picked.map((id) => [s.pieces[id], P.money(P.digital(id, suiteSel.value))]);
       if (P.sale) lines.push([P.sale.label, `−${P.sale.percentOff}%`]);
       if (dt.setOff) lines.push([`Set of ${picked.length} designs`, `−${dt.setOff}%`]);
-      const total = dt.total;
+      const off = window.PROMO ? window.PROMO.percentOff : 0;
+      if (off) lines.push([window.PROMO.label, `−${off}%`]);
+      const total = Math.round(dt.total * (1 - off / 100) * 100) / 100;
       $('sumLines').innerHTML = lines.map(([a, b]) => `<li><span>${a}</span><span>${b}</span></li>`).join('');
       $('sumTotal').textContent = picked.length ? P.money(total) : '—';
       $('sumNote').textContent = 'You receive a print-ready PDF and a phone version of each design by email. Print as many as you like.';
@@ -234,7 +236,9 @@
     const country = countrySel.value;
     const ship = P.shippingFor(country);
     lines.push([country ? `Shipping to ${country} · ${P.shipping.deliveryDays || '3 to 7'} working days` : `Shipping · ${P.shippingText()}`, ship ? P.money(ship) : 'free']);
-    const total = (suiteIds.length ? each * qty : 0) + ex.total + (regular || ex.total ? ship : 0);
+    const off = window.PROMO ? window.PROMO.percentOff : 0;
+    if (off) lines.splice(lines.length - 1, 0, [window.PROMO.label, `−${off}% (not on shipping)`]);
+    const total = Math.round((((suiteIds.length ? each * qty : 0) + ex.total) * (1 - off / 100) + (regular || ex.total ? ship : 0)) * 100) / 100;
     const next = P.nextTier(qty);
     $('sumLines').innerHTML = lines.map(([a, b]) => `<li><span>${a}</span><span>${b}</span></li>`).join('');
     $('sumTotal').textContent = total ? P.money(total) : '[YOUR PRICE]';
@@ -243,6 +247,7 @@
   }
 
   const refresh = () => { summary(); drawPreview(); };
+  addEventListener('promo-change', () => summary());
   suiteSel.addEventListener('change', () => { fillSuite(null, null); refresh(); });
   colourSel.addEventListener('change', refresh);
   piecesBox.addEventListener('change', (e) => {
@@ -347,6 +352,7 @@
       quantity: qty,
       guests: guests || undefined,
       estimatedTotal: total ? P.money(total) : null,
+      promoCode: window.PROMO ? window.PROMO.code : undefined,
       approvedPreview: true,
       submittedAt: new Date().toISOString()
     };

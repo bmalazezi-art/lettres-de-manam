@@ -8,7 +8,8 @@
   const frame = $('livePreview');
   const DRAFT = 'lettre-draft';
 
-  const price = (design) => P.afterSale(P.digital('l_' + design, 'lettre'));
+  const price = (design) => Math.round(P.afterSale(P.digital('l_' + design, 'lettre')) * (1 - (window.PROMO ? window.PROMO.percentOff : 0) / 100) * 100) / 100;
+  addEventListener('promo-change', () => { $('letterTotal').textContent = priceText(design()); });
   const priceText = (d) => (price(d) ? P.money(price(d)) : 'Price coming soon');
   document.querySelectorAll('[data-letter-price]').forEach((el) => { if (price('bordeaux')) el.textContent = `${P.money(price('bordeaux'))} · one price, as many guests as you like`; });
 
@@ -79,6 +80,7 @@
       quantity: 1,
       initials: `${(data.name1 || ' ')[0]} & ${(data.name2 || ' ')[0]}`,
       estimatedTotal: price(d) ? P.money(price(d)) : null,
+      promoCode: window.PROMO ? window.PROMO.code : undefined,
       approvedPreview: true,
       submittedAt: new Date().toISOString()
     };

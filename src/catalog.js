@@ -150,6 +150,30 @@ window.CATALOG = {
     colours: { burgundy: 'Burgundy & Ivory', chocolate: 'Chocolate & Ivory', periwinkle: 'Periwinkle & Plum' },
     pieces: { invitation: 'Invitation', details: 'Details card', rsvp: 'Reply card', seal: 'Wax seal for the envelope' }
   },
+  glicine: {
+    name: 'Glicine',
+    page: 'suite-glicine.html',
+    colours: { lake: "Lake Blue & Wisteria", pistachio: "Pistachio & Wisteria", plum: "Plum & Wisteria" },
+    pieces: { invitation: 'Invitation', details: 'Details card', rsvp: 'Reply card', seal: 'Wax seal for the envelope' }
+  },
+  vigna: {
+    name: 'Vigna',
+    page: 'suite-vigna.html',
+    colours: { wine: "Wine & Sepia", cypress: "Cypress & Sepia", sienna: "Sienna & Sepia" },
+    pieces: { invitation: 'Invitation', details: 'Details card', rsvp: 'Reply card', seal: 'Wax seal for the envelope' }
+  },
+  zagara: {
+    name: 'Zagara',
+    page: 'suite-zagara.html',
+    colours: { cobalt: "Cobalt & Saffron", verde: "Verde & Lemon", bordeaux: "Bordeaux & Saffron" },
+    pieces: { invitation: 'Invitation', details: 'Details card', rsvp: 'Reply card', seal: 'Wax seal for the envelope' }
+  },
+  hollis: {
+    name: 'Hollis',
+    page: 'suite-hollis.html',
+    colours: { navy: "Navy & Gilt", green: "Racing Green & Gilt", bordeaux: "Bordeaux & Gilt" },
+    pieces: { invitation: 'Invitation', details: 'Details card', rsvp: 'Reply card', seal: 'Wax seal for the envelope' }
+  },
   riva: {
     name: 'Riva',
     page: 'suite-riva.html',
@@ -246,6 +270,14 @@ window.DESIGNS = {
     colours: { espresso: { paper: '#3B2821', ink: '#E6D2B0', env: '#E8D8BE', liner: '#3B2821', liner2: '#5A4033', wax: '#B8954F', waxInk: '#C9A866' }, burgundy: { paper: '#4A1820', ink: '#E6D2B0', env: '#EADCC6', liner: '#4A1820', liner2: '#6B2C36', wax: '#B8954F', waxInk: '#C9A866' }, olive: { paper: '#3A4029', ink: '#EADFC6', env: '#EADFC6', liner: '#3A4029', liner2: '#56603E', wax: '#B8954F', waxInk: '#C9A866' } } },
   ondine: { pieces: { invitation: 'Ondine-Invitation', details: 'Ondine-Details', rsvp: 'Ondine-RSVP' },
     colours: { burgundy: { back: '#5A1E29', paper: '#FAF3E8', ink: '#4A1C24', env: '#F3EADB', liner: '#5A1E29', liner2: '#F6F0E4', wax: '#B8954F', waxInk: '#C9A866' }, chocolate: { back: '#3B2821', paper: '#F8F1E6', ink: '#3B2821', env: '#EFE4D2', liner: '#3B2821', liner2: '#F3EADB', wax: '#B8954F', waxInk: '#C9A866' }, periwinkle: { back: '#8E96CF', paper: '#FAF4EC', ink: '#4A1F3D', env: '#F2ECE6', liner: '#4A1F3D', liner2: '#F2ECE6', wax: '#4A1F3D', waxInk: '#6E4566' } } },
+  glicine: { pieces: { invitation: 'Glicine-Invitation', details: 'Glicine-Details', rsvp: 'Glicine-RSVP' },
+    colours: {"lake": {"paper": "#F5F1E9", "ink": "#4A5E70", "accent": "#B3A6D0", "accent2": "#7D6AA8", "leaf": "#98A67F", "stem": "#6B5A4A", "env": "#EEE8DD", "liner": "#4A5E70", "liner2": "#DCD3E6", "wax": "#C9BEDC", "waxInk": "#A99CC4"}, "pistachio": {"paper": "#F6F3E8", "ink": "#5B6A48", "accent": "#B9AAD4", "accent2": "#8370AE", "leaf": "#A3B184", "stem": "#6E5E48", "env": "#EFEADC", "liner": "#5B6A48", "liner2": "#E1DCC8", "wax": "#B9C29E", "waxInk": "#98A27C"}, "plum": {"paper": "#F7F1EA", "ink": "#4A1F3D", "accent": "#A796C9", "accent2": "#6E4F8E", "leaf": "#8E9A76", "stem": "#5A3E44", "env": "#F1EAE6", "liner": "#4A1F3D", "liner2": "#E4DCEA", "wax": "#4A1F3D", "waxInk": "#6E4566"}} },
+  vigna: { pieces: { invitation: 'Vigna-Invitation', details: 'Vigna-Details', rsvp: 'Vigna-RSVP' },
+    colours: {"wine": {"paper": "#F3EADA", "ink": "#6B1F2B", "sepia": "#7B5A3E", "accent2": "#6B1F2B", "env": "#EDE2CF", "liner": "#6B1F2B", "liner2": "#E6D6BC", "wax": "#6B1F2B", "waxInk": "#8A3542"}, "cypress": {"paper": "#F2EBDC", "ink": "#33402F", "sepia": "#6E5A40", "accent2": "#33402F", "env": "#ECE3D0", "liner": "#33402F", "liner2": "#DCD3BC", "wax": "#3B4A35", "waxInk": "#5A6B50"}, "sienna": {"paper": "#F5ECDD", "ink": "#8A4A2B", "sepia": "#6B4A33", "accent2": "#8A4A2B", "env": "#EFE3CF", "liner": "#8A4A2B", "liner2": "#E8D3B8", "wax": "#8A4A2B", "waxInk": "#A9653F"}} },
+  zagara: { pieces: { invitation: 'Zagara-Invitation', details: 'Zagara-Details', rsvp: 'Zagara-RSVP' },
+    colours: {"cobalt": {"paper": "#FBF6EA", "ink": "#24468A", "accent": "#E6B13E", "leaf": "#4C7A5A", "accent2": "#24468A", "env": "#F1EADB", "liner": "#24468A", "liner2": "#FBF6EA", "wax": "#24468A", "waxInk": "#4565A6"}, "verde": {"paper": "#FAF6EA", "ink": "#2F5D4E", "accent": "#E8C14E", "leaf": "#6B8F5A", "accent2": "#2F5D4E", "env": "#F0EADB", "liner": "#2F5D4E", "liner2": "#FAF6EA", "wax": "#2F5D4E", "waxInk": "#4F7D6C"}, "bordeaux": {"paper": "#FAF4E8", "ink": "#6A1E2B", "accent": "#D9A344", "leaf": "#5E6E47", "accent2": "#6A1E2B", "env": "#F0E8DA", "liner": "#6A1E2B", "liner2": "#FAF4E8", "wax": "#6A1E2B", "waxInk": "#8A3542"}} },
+  hollis: { pieces: { invitation: 'Hollis-Invitation', details: 'Hollis-Details', rsvp: 'Hollis-RSVP' },
+    colours: {"navy": {"paper": "#FBF8F1", "ink": "#1F2A44", "gilt": "#B8954F", "accent2": "#1F2A44", "env": "#F1ECE1", "liner": "#1F2A44", "liner2": "#2E3B5A", "wax": "#1F2A44", "waxInk": "#3C4A6B"}, "green": {"paper": "#FBF8F1", "ink": "#24402F", "gilt": "#B8954F", "accent2": "#24402F", "env": "#F1ECE1", "liner": "#24402F", "liner2": "#355640", "wax": "#24402F", "waxInk": "#44624E"}, "bordeaux": {"paper": "#FBF8F1", "ink": "#5A1E29", "gilt": "#B8954F", "accent2": "#5A1E29", "env": "#F1ECE1", "liner": "#5A1E29", "liner2": "#7A2E3B", "wax": "#5A1A26", "waxInk": "#7A2533"}} },
   riva: { pieces: { invitation: 'Riva-Invitation', details: 'Riva-Details', rsvp: 'Riva-RSVP' },
     colours: { coolblue: { border: '#5A1E29', card: '#6E8DB0', ink: '#F6F0E4', env: '#EEE6D8', liner: '#5A1E29', liner2: '#7A2E3B', wax: '#5A1A26', waxInk: '#7A2533' }, plum: { border: '#3E1A34', card: '#8E96CF', ink: '#FAF4EC', env: '#EEE8EE', liner: '#3E1A34', liner2: '#5A2B4E', wax: '#4A1F3D', waxInk: '#6E4566' }, sage: { border: '#5A1E29', card: '#8E9C80', ink: '#FAF5EA', env: '#EEE6D8', liner: '#5A1E29', liner2: '#7A2E3B', wax: '#5A1A26', waxInk: '#7A2533' } } },
   cygnes: { pieces: { invitation: 'Cygnes-Invitation', details: 'Cygnes-Details', rsvp: 'Cygnes-RSVP' },
