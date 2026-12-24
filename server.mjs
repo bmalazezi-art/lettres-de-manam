@@ -1,0 +1,77 @@
+// The real (online) server.  Run:  npm start
+// Differences from dev.mjs: no live reload, no file watching, refuses to take orders it cannot charge,
+// checks the settings at start, makes a database backup every day, and works behind Caddy (HTTPS).
+import { createServer } from 'node:http';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { build } from './build.mjs';
+import { createApp, loadEnv } from './server/app.mjs';
+import { setTrustProxy } from './server/net.mjs';
+import { backupDb, pruneBackups } from './server/db.mjs';
+import { payseraConfigured } from './server/paysera.mjs';
+import { mailConfigured } from './server/mailer.mjs';
+
+const root = dirname(fileURLToPath(import.meta.url));
+const env = loadEnv(root);
+const port = Number(env.PORT) || 4321;
+// Behind Caddy the site only listens on the server itself; Caddy is the door to the internet.
+const host = env.HOST || '127.0.0.1';
+setTrustProxy(env.TRUST_PROXY !== '0');
+
+// ---- Settings check: stop if something would lose money or customer data, warn about the rest.
+const problems = [];
+const warnings = [];
+const paymentsOff = env.PAYMENTS === 'off';
+if (!/^https:\/\/[^/]+/.test(env.SITE_URL || '')) problems.push('SITE_URL must be the shop\'s https:// address, e.g. https://lettresdemanam.com (payment confirmations and digital letter links use it).');
+if ((env.ADMIN_PASSWORD || '').length < 16) problems.push('ADMIN_PASSWORD must be at least 16 characters.');
+if (paymentsOff) {
+  // Open without online payment: orders come in by email and you arrange the payment yourself.
+  warnings.push('PAYMENTS=off: customers order without paying online. You get each order by email and arrange the payment yourself.');
+  if (!mailConfigured(env)) problems.push('With PAYMENTS=off, email must work (SMTP_HOST, SMTP_USER, SMTP_PASS): it is how customers get their confirmation.');
+  if (!env.SHOP_EMAIL) problems.push('With PAYMENTS=off, SHOP_EMAIL must be set: it is how you hear about each new order.');
+} else {
+  if (!payseraConfigured(env)) problems.push('PAYSERA_PROJECT_ID and PAYSERA_PASSWORD are empty: customers could not pay. (To open without online payment for now, set PAYMENTS=off.)');
+  if (env.PAYSERA_TEST !== '0') warnings.push('PAYSERA_TEST is not 0: only TEST payments work, no real money. Set PAYSERA_TEST=0 when you are ready to sell.');
+  if (!mailConfigured(env)) warnings.push('Email is not set up (SMTP_HOST, SMTP_USER, SMTP_PASS): customers will not receive their files.');
+  if (!env.SHOP_EMAIL) warnings.push('SHOP_EMAIL is empty: you will not be emailed about printed orders.');
+}
+for (const w of warnings) console.warn('  ! ' + w);
+if (problems.length && env.ALLOW_UNSAFE_START !== '1') {
+  console.error('\n  The shop did not start. Fix these lines in .env first:\n');
+  for (const p of problems) console.error('  ✗ ' + p);
+  console.error('');
+  process.exit(1);
+}
+
+build();
+
+// ---- Daily database backup, keeping the last 30 days in data/backups/.
+function dailyBackup() {
+  try {
+    const file = backupDb();
+    const removed = pruneBackups(30);
+    console.log(`Backup saved: ${file}${removed ? ` (${removed} old backup(s) removed)` : ''}`);
+  } catch (e) {
+    console.error('Backup failed:', e.message);
+  }
+}
+setTimeout(dailyBackup, 60e3);
+setInterval(dailyBackup, 24 * 3600e3).unref();
+
+process.on('unhandledRejection', (e) => console.error('Unhandled error:', e && e.stack || e));
+
+const server = createServer(createApp({ root, env, port, production: true }));
+server.requestTimeout = 120e3;
+server.headersTimeout = 30e3;
+server.listen(port, host, () => {
+  console.log(`Lettres de Manam is running on ${host}:${port} for ${env.SITE_URL || '(no SITE_URL)'}`);
+});
+
+// Finish the requests in progress before stopping (e.g. during an update).
+for (const sig of ['SIGTERM', 'SIGINT']) {
+  process.on(sig, () => {
+    console.log('Stopping…');
+    server.close(() => process.exit(0));
+    setTimeout(() => process.exit(0), 10e3).unref();
+  });
+}

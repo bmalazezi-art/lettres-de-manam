@@ -2,7 +2,7 @@
 // Each order is one row. The main facts have their own columns (for sorting, searching and totals),
 // and the full order, with the customer's wording, is kept as JSON in `data`.
 import { DatabaseSync } from 'node:sqlite';
-import { mkdirSync, existsSync, readdirSync, readFileSync, renameSync, copyFileSync } from 'node:fs';
+import { mkdirSync, existsSync, readdirSync, readFileSync, renameSync, copyFileSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
 
 let db = null;
@@ -93,10 +93,20 @@ export function listOrders() {
 export function backupDb() {
   const dir = join(dataDir, 'backups');
   mkdirSync(dir, { recursive: true });
-  db.exec('PRAGMA wal_checkpoint(TRUNCATE)');
   const file = join(dir, `shop-${new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)}.db`);
-  copyFileSync(join(dataDir, 'shop.db'), file);
+  if (existsSync(file)) return file;
+  // VACUUM INTO writes a complete, consistent copy even while orders are coming in.
+  db.exec(`VACUUM INTO '${file.replace(/'/g, "''")}'`);
   return file;
+}
+
+// Keeps the newest `keep` backups in data/backups/ and deletes older ones. Returns how many were deleted.
+export function pruneBackups(keep = 30) {
+  const dir = join(dataDir, 'backups');
+  if (!existsSync(dir)) return 0;
+  const old = readdirSync(dir).filter((f) => /^shop-.*\.db$/.test(f)).sort().reverse().slice(keep);
+  for (const f of old) unlinkSync(join(dir, f));
+  return old.length;
 }
 
 // Orders saved before the database existed (orders/*.json) are moved in once.

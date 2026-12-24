@@ -91,3 +91,9 @@ On the order page, MANAM customers upload a photo. It's resized in their browser
 arch with their names, and saved privately in `orders/photos/` (never on GitHub). You see it on the
 order's admin page, and it's used in the print-ready PDF and the digital files.
 Prices: `prices.manam` and `digitalOverrides.manam` in `src/shop-config.js`.
+
+## Putting it online
+
+`npm run dev` is only for your computer. The online shop runs with `npm start` (`server.mjs`): no live reload,
+it refuses to start until `.env` is complete, refuses orders it can't charge, and backs up the database every day.
+Step-by-step guide for the server: **[DEPLOY.md](DEPLOY.md)**.

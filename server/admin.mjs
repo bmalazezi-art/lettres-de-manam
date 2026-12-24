@@ -4,6 +4,7 @@
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { join, basename, dirname } from 'node:path';
 import { timingSafeEqual } from 'node:crypto';
+import { clientIp } from './net.mjs';
 import { deliverOrder } from './deliver.mjs';
 import { openDb, listOrders, getOrder, saveOrder, backupDb } from './db.mjs';
 import { sendMail, mailConfigured } from './mailer.mjs';
@@ -21,6 +22,19 @@ const money = (n, c = 'EUR') => (n == null ? '—' : (c === 'EUR' ? '€' : c + 
 const when = (iso) => (iso ? new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—');
 
 const STATUSES = ['awaiting payment', 'paid', 'ready to print', 'printing', 'shipped', 'delivered', 'completed', 'cancelled'];
+
+// After 10 wrong passwords in 15 minutes, that address has to wait.
+const failures = new Map();
+const WINDOW = 15 * 60e3;
+const recentFails = (ip) => (failures.get(ip) || []).filter((t) => Date.now() - t < WINDOW);
+const lockedOut = (ip) => recentFails(ip).length >= 10;
+function failedLogin(ip) {
+  const list = recentFails(ip);
+  list.push(Date.now());
+  failures.set(ip, list);
+  if (failures.size > 5000) for (const [k] of failures) { if (!recentFails(k).length) failures.delete(k); }
+  if (list.length === 10) console.error(`Admin: 10 wrong passwords from ${ip}. Locked for 15 minutes.`);
+}
 
 function authorised(req, env) {
   const pass = env.ADMIN_PASSWORD || '';
@@ -162,14 +176,23 @@ export function handleAdmin(req, res, { env, root }) {
     send(503, layout('Locked', '<h1>Admin is locked</h1><p>Add a line <code>ADMIN_PASSWORD=your-own-password</code> to the <code>.env</code> file, then restart the site.</p>'));
     return true;
   }
+  const ip = clientIp(req);
+  if (lockedOut(ip)) {
+    send(429, layout('Wait', '<h1>Too many tries</h1><p>Wait 15 minutes, then try again.</p>'), { 'Retry-After': '900' });
+    return true;
+  }
   if (!authorised(req, env)) {
+    // Only wrong passwords count, not the first visit that makes the browser ask.
+    if (req.headers.authorization) failedLogin(ip);
     send(401, layout('Sign in', '<h1>Sign in needed</h1><p>Use any username and your admin password.</p>'), { 'WWW-Authenticate': 'Basic realm="Lettres de Manam admin", charset="UTF-8"' });
     return true;
   }
   // Forms must come from this site.
   if (req.method === 'POST') {
     const origin = req.headers.origin;
-    if (origin && new URL(origin).host !== req.headers.host) { send(403, layout('Refused', '<h1>Refused</h1>')); return true; }
+    let sameSite = true;
+    if (origin) { try { sameSite = new URL(origin).host === req.headers.host; } catch { sameSite = false; } }
+    if (!sameSite) { send(403, layout('Refused', '<h1>Refused</h1>')); return true; }
   }
 
   const parts = url.pathname.split('/').filter(Boolean); // ['admin', 'order', id, action]
@@ -233,6 +256,8 @@ export function handleAdmin(req, res, { env, root }) {
         order.status = status;
         if (tracking) order.tracking = tracking;
         if (status === 'shipped' && !order.shippedAt) order.shippedAt = new Date().toISOString();
+        // Paid by hand (bank transfer, cash…) while online payment is off.
+        if (status === 'paid' && !order.paidAt) { order.paidAt = new Date().toISOString(); order.paidBy = 'marked paid in admin'; }
         saveOrder(order);
         let msg = 'Saved.';
         if (changed && f.get('notify') && ['printing', 'shipped', 'cancelled'].includes(status)) {

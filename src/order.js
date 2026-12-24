@@ -342,6 +342,8 @@
       }
       $('orderId').textContent = out.id || '—';
       $('thanksEmail').textContent = order.email;
+      // While online payment is off, the server says how payment will happen.
+      if (out.note) { const p = document.createElement('p'); p.className = 'muted'; p.textContent = out.note; $('thanks').insertBefore(p, $('thanks').querySelector('a.btn')); }
       document.querySelector('.order-layout').hidden = true;
       const th = $('thanks');
       th.hidden = false;

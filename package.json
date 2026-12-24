@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "start": "node server.mjs",
     "dev": "node dev.mjs",
     "build": "node build.mjs",
     "deliver": "node scripts/deliver.mjs",
@@ -18,5 +19,8 @@
   "dependencies": {
     "nodemailer": "^6.9.16",
     "puppeteer": "^23.11.1"
+  },
+  "engines": {
+    "node": ">=22.13"
   }
 }

@@ -89,6 +89,8 @@
       if (out.payUrl) { btn.textContent = 'OPENING SECURE PAYMENT…'; location.href = out.payUrl; return; }
       $('orderId').textContent = out.id || '—';
       $('thanksEmail').textContent = order.email;
+      // While online payment is off, the server says how payment will happen.
+      if (out.note) { const p = document.createElement('p'); p.className = 'muted'; p.textContent = out.note; const a = $('thanks').querySelector('a.btn'); a ? $('thanks').insertBefore(p, a) : $('thanks').appendChild(p); }
       document.querySelector('#order .order-layout').hidden = true;
       $('thanks').hidden = false; $('thanks').focus();
       $('order').scrollIntoView({ behavior: 'smooth' });

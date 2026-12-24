@@ -1,0 +1,28 @@
+# Keeps the shop running, starts it when the server boots and restarts it if it ever stops.
+# Install:  sudo cp deploy/lettres-de-manam.service /etc/systemd/system/
+#           sudo systemctl daemon-reload && sudo systemctl enable --now lettres-de-manam
+# Logs:     journalctl -u lettres-de-manam -f
+
+[Unit]
+Description=Lettres de Manam shop
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=shop
+Group=shop
+WorkingDirectory=/home/shop/lettres-de-manam
+ExecStart=/usr/bin/node server.mjs
+Environment=NODE_ENV=production
+Restart=always
+RestartSec=3
+
+# Safety: the shop can only write to its own folder.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/shop/lettres-de-manam /home/shop/.cache
+
+[Install]
+WantedBy=multi-user.target

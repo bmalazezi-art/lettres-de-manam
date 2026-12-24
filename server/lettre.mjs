@@ -11,6 +11,7 @@ import { mkdirSync, writeFileSync, readFileSync, existsSync, unlinkSync } from '
 import { openDb, getOrder, saveOrder } from './db.mjs';
 import { DatabaseSync } from 'node:sqlite';
 import { join } from 'node:path';
+import { clientIp, makeLimiter } from './net.mjs';
 
 export const LETTRE_SUITE = 'lettre';
 export const isLettre = (order) => order && order.suiteId === LETTRE_SUITE;
@@ -94,12 +95,7 @@ const keyMatches = (a, b) => {
   return x.length === y.length && x.length > 0 && timingSafeEqual(x, y);
 };
 // a small limit per address, so nobody can flood a couple's replies
-const recent = new Map();
-function tooMany(ip) {
-  const now = Date.now(), list = (recent.get(ip) || []).filter((t) => now - t < 10 * 60e3);
-  list.push(now); recent.set(ip, list);
-  return list.length > 20;
-}
+const tooMany = makeLimiter(20, 10 * 60e3);
 
 function readJson(req, limit, done) {
   let body = '', size = 0;
@@ -127,7 +123,7 @@ export function handleLettre(req, res, { root }) {
         const d = JSON.parse(body);
         const o = live(d.id);
         if (!o) return send(res, 404, { error: 'This invitation is not active.' });
-        if (tooMany(req.socket.remoteAddress || '')) return send(res, 429, { error: 'Too many replies from here.' });
+        if (tooMany(clientIp(req))) return send(res, 429, { error: 'Too many replies from here.' });
         const name = clean(d.name, 80);
         if (!name) return send(res, 400, { error: 'Please write your name.' });
         if (d.come !== 'yes' && d.come !== 'no') return send(res, 400, { error: 'Please let us know if you can come.' });

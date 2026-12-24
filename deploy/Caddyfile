@@ -1,0 +1,19 @@
+# Caddy: the door to the internet. It gets the free HTTPS certificate by itself and passes
+# every visit to the shop, which listens only on the server itself (127.0.0.1:4321).
+# Put your own domain on the first line, then:  sudo cp deploy/Caddyfile /etc/caddy/Caddyfile && sudo systemctl reload caddy
+
+lettresdemanam.com, www.lettresdemanam.com {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+
+	# Order photos can be up to ~9 MB.
+	request_body {
+		max_size 10MB
+	}
+
+	reverse_proxy 127.0.0.1:4321
+}
