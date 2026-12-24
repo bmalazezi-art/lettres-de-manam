@@ -29,11 +29,11 @@ writeFileSync(join(root, 'dist', 'index.html'), '<html><head></head><body>shop</
 const logged = [];
 for (const k of ['log', 'error']) console[k] = (...a) => { logged.push(a.join(' ')); if (process.env.SHOW_LOG) process.stderr.write(a.join(' ') + '\n'); };
 
-const PASSWORD = 'a long test password 123';
+const USER = 'Owner@Example.com', PASSWORD = 'a long test password 123';
 const { publicKey, privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
 let paySeraKey = publicKey;
 const env = { SITE_URL: 'https://shop.example', PAYSERA_PROJECT_ID: '4242', PAYSERA_PASSWORD: 'test-project-password-0123456789', PAYSERA_TEST: '0',
-  SMTP_HOST: 'mail.invalid', SMTP_USER: 'shop@example.com', SMTP_PASS: 'smtp-secret-value', SHOP_EMAIL: 'owner@example.com', ADMIN_PASSWORD_HASH: await hashPassword(PASSWORD) };
+  SMTP_HOST: 'mail.invalid', SMTP_USER: 'shop@example.com', SMTP_PASS: 'smtp-secret-value', SHOP_EMAIL: 'owner@example.com', ADMIN_USER: USER, ADMIN_PASSWORD_HASH: await hashPassword(PASSWORD) };
 
 const sent = [];
 let failFiles = 0, failEmail = 0, failWith = () => new Error('421 try again later for person@example.com');
@@ -85,8 +85,8 @@ function paysera(o, x = {}, how = {}) {
 }
 
 // ---- Signing in to /admin
-async function signIn(password = PASSWORD, from = '10.9.9.9') {
-  const r = await call('POST', '/admin/login', { from, body: new URLSearchParams({ password, next: '/admin' }).toString(), headers: { origin: 'https://shop.example', 'content-type': 'application/x-www-form-urlencoded' } });
+async function signIn(password = PASSWORD, from = '10.9.9.9', username = USER) {
+  const r = await call('POST', '/admin/login', { from, body: new URLSearchParams({ username, password, next: '/admin' }).toString(), headers: { origin: 'https://shop.example', 'content-type': 'application/x-www-form-urlencoded' } });
   return { ...r, cookie: String(r.headers['set-cookie'] || '').split(';')[0] };
 }
 const admin = { cookie: (await signIn()).cookie };
@@ -444,8 +444,24 @@ test('/admin: the password, the lock after ten wrong tries, and signing out', as
   for (let i = 0; i < 10; i++) assert.equal((await signIn('wrong ' + i, '10.8.0.2')).status, 401);
   assert.equal((await signIn(PASSWORD, '10.8.0.2')).status, 429, 'locked, even with the right password');
   assert.equal((await signIn(PASSWORD, '10.8.0.3')).status, 303, 'other people are not');
-  const r = await call('POST', '/admin/login', { from: '10.8.0.4', body: new URLSearchParams({ password: PASSWORD, next: '//evil.example' }).toString() });
+  const r = await call('POST', '/admin/login', { from: '10.8.0.4', body: new URLSearchParams({ username: USER, password: PASSWORD, next: '//evil.example' }).toString() });
   assert.equal(r.headers.location, '/admin', 'never sent on to another website');
+  for (let i = 0; i < 12; i++) assert.equal((await signIn('', '10.8.0.5')).status, 400, 'an empty password is not a wrong try');
+  assert.equal((await signIn(PASSWORD, '10.8.0.5', '')).status, 400, 'nor is an empty username');
+  assert.equal((await signIn(PASSWORD, '10.8.0.5')).status, 303);
+  // The password alone is not enough, and the answer never tells which of the two was wrong.
+  const wrongUser = await signIn(PASSWORD, '10.8.0.6', 'manam'), wrongPassword = await signIn('not the password 1', '10.8.0.7', 'manam');
+  assert.equal(wrongUser.status, 401); assert.equal(wrongUser.cookie, '');
+  assert.equal(wrongUser.text, wrongPassword.text);
+  assert.equal((await signIn(PASSWORD, '10.8.0.6', '  owner@example.COM ')).status, 303, 'capital letters and spaces do not matter in the username');
+  assert.ok(!(await signIn('x', '10.8.0.8', '"><script>1</script>')).text.includes('<script'), 'what was typed is shown as text');
+  for (let i = 0; i < 10; i++) await signIn(PASSWORD, '10.8.0.9', 'guess' + i);
+  assert.equal((await signIn(PASSWORD, '10.8.0.9')).status, 429, 'guessing usernames locks too');
+  const door = (await call('GET', '/admin/login?next=%2Fadmin%3Fshow%3Dpaid')).text;
+  assert.match(door, /name="next" value="\/admin\?show=paid"/);
+  assert.match(door, /<label for="username">/); assert.match(door, /<label for="password">/);
+  assert.ok(!door.toLowerCase().includes(USER.toLowerCase()), 'the page does not give the username away');
+  assert.ok(!door.includes('<script'), 'the admin page allows no scripts, so the sign-in must work without');
 });
 
 test('customers\u2019 words are shown as words, on the page and in the spreadsheet', async () => {
@@ -472,7 +488,7 @@ test('reading amounts as people type them', () => {
 
 test('the log holds no passwords, addresses, links or customers', () => {
   const all = logged.join('\n');
-  assert.ok(all.includes('payment_confirmed') && all.includes('files_failed') && all.includes('email_failed') && all.includes('admin_wrong_password') && all.includes('payment_message_refused'));
+  assert.ok(all.includes('payment_confirmed') && all.includes('files_failed') && all.includes('email_failed') && all.includes('admin_wrong_sign_in') && all.includes('payment_message_refused'));
   const secrets = [PASSWORD, env.PAYSERA_PASSWORD, env.SMTP_PASS, env.ADMIN_PASSWORD_HASH, 'XK051212012345678906', 'Test Customer', '1 Test Street', 'owner@example.com', '@example.com'];
   for (const o of listOrders()) secrets.push(o.accessKey, o.guestKey, ...(o.lettreKey ? [o.lettreKey] : []));
   for (const s of secrets) assert.ok(!all.includes(s), 'found in the log: ' + String(s).slice(0, 12));

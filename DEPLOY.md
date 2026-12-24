@@ -101,6 +101,7 @@ Fill in every line:
 - `PAYSERA_TEST=1` for now
 - `SITE_URL=https://lettresdemanam.com` (your real domain, with https)
 - `SMTP_PASS`: the Gmail app password
+- `ADMIN_USER`: the username (or an email address) you want to sign in to `/admin` with
 - `ADMIN_PASSWORD_HASH`: leave it empty; the next command fills it in
 
 Save with `Ctrl+O`, `Enter`, `Ctrl+X`. Then set the password for `/admin` (a **new** one, at least 16 characters;
@@ -113,6 +114,7 @@ exit
 ```
 
 Only a scrambled form of the password is saved. If you forget it, run the same command again and restart the shop.
+If you forget the username, look at the `ADMIN_USER` line in `.env`.
 
 ## 6. Start it
 
@@ -220,7 +222,7 @@ The shop itself never moves money. After a full refund the customer's downloads 
 journalctl -u lettres-de-manam -o cat -n 200 | grep -E '"level":"(warn|error)"'
 ```
 
-One line per event, for example `payment_message_refused`, `files_failed`, `email_failed`, `admin_wrong_password`, `request_failed`.
+One line per event, for example `payment_message_refused`, `files_failed`, `email_failed`, `admin_wrong_sign_in`, `request_failed`.
 Orders are named by their number only: no passwords, addresses, links or bank details are written there.
 
 ## Backups
@@ -257,7 +259,7 @@ Practise this once before you open, and again every few months.
 - No files are made for an unpaid order: the database itself refuses it.
 - Payment, files and email are tracked apart. If one fails, the others stay as they are.
 - Customers open their order with a long random private link, never with the order number. Guests' links are random too.
-- `/admin`: the password is stored scrambled, 10 wrong ones lock that address for 15 minutes, and you are signed out after
+- `/admin`: needs your username and password. The password is stored scrambled, 10 wrong tries lock that address for 15 minutes, and you are signed out after
   2 hours without use (12 hours at most). Forms from other websites are refused.
 - `.env`, `data/` and `orders/` are never sent to GitHub and never served on the website.
 
@@ -266,7 +268,7 @@ Practise this once before you open, and again every few months.
 - [ ] `src/shop-config.js`: `bankTransfer` (account holder, IBAN) and `legal` are filled in
 - [ ] `src/privacy.html`: no `[SQUARE BRACKETS]` left
 - [ ] `npm test` passes on the server
-- [ ] `/admin` opens with the new password, from your phone too
+- [ ] `/admin` opens with the new username and password, from your phone too
 - [ ] one digital and one printed test order went all the way, and the PDFs look right **printed on paper**
 - [ ] the emails arrive at a Gmail and at another address, and not in spam
 - [ ] a backup was made, checked with `--check`, and put back once

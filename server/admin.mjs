@@ -5,6 +5,7 @@ import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, basename, dirname } from 'node:path';
 import { clientIp, readBody } from './net.mjs';
 import { sameOrigin } from './auth.mjs';
+import { signInPage, lockedPage } from './signin.mjs';
 import { openDb, listOrders, getOrder, changeOrder, backupDb, verifyBackup, transaction } from './db.mjs';
 import { confirmPayment, recordRefund, paymentEvents, centsOf, addAttention } from './payments.mjs';
 import { enqueue, orderJobs, orderAttempts, failedJobs, retryJob, dismissJob } from './jobs.mjs';
@@ -50,6 +51,7 @@ const tone = (s = '') => (/cancel|check|fail/i.test(s) ? 'bad' : /awaiting|pendi
 function layout(title, body, signedIn = true) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow"><title>${esc(title)} · Admin · Lettres de Manam</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap">
 <style>
 :root{--ivory:#F7F2EA;--linen:#EFE7DA;--ink:#2E2522;--soft:#4E443B;--taupe:#8C7356;--line:#DCCFBD;--bordeaux:#5A1E29}
@@ -239,9 +241,6 @@ function detailPage(o, { files, mailOn, message, events, jobs, attempts, page })
 }
 
 const DESIGNS = ['bordeaux', 'olive', 'avion', 'riviera', 'post', 'postbordeaux', 'gazette'];
-const loginPage = (next, message) => layout('Sign in', `<div style="max-width:380px;margin:8vh auto"><h1>Sign in</h1>${message ? `<p class="alert">${esc(message)}</p>` : ''}
-  <form method="post" action="/admin/login" style="display:flex;flex-direction:column;gap:14px"><input type="hidden" name="next" value="${esc(next)}"><input type="text" name="username" value="manam" autocomplete="username" hidden>
-  <label>Password<input type="password" name="password" autocomplete="current-password" required autofocus maxlength="500"></label><button type="submit">SIGN IN</button></form></div>`, false);
 const safeNext = (v) => (/^\/admin(?:[/?][\w\-/?=&.]*)?$/.test(String(v || '')) ? String(v) : '/admin');
 
 // Returns true when the request is for the admin page. Every page and action below needs a signed-in session.
@@ -270,18 +269,21 @@ async function answer(req, res, url, { env, root, auth }) {
   if (!post && req.method !== 'GET' && req.method !== 'HEAD') return send(405, layout('Not possible', '<h1>Not possible</h1>', false));
 
   // ---- Signing in
-  if (!auth.configured) return send(503, layout('Locked', '<h1>Admin is locked</h1><p>Set a password first: run <code>npm run admin-password</code>, then restart the site.</p>', false));
+  if (!auth.configured) return send(503, lockedPage());
   if (post && !sameOrigin(req)) { log.warn('admin_refused_other_site', { ip }); return send(403, layout('Refused', '<h1>Refused</h1>', false)); }
   const form = post ? new URLSearchParams(await readBody(req, 150000)) : null;
   const session = await auth.session(req);
   if (parts[1] === 'login') {
-    if (!post) return session ? go('/admin') : send(200, loginPage(safeNext(url.searchParams.get('next'))));
-    if (auth.blocked(ip)) return send(429, loginPage(safeNext(form.get('next')), 'Too many wrong passwords. Please wait 15 minutes, then try again.'), { 'Retry-After': '900' });
-    const cookie = await auth.signIn(form.get('password'), ip);
-    if (!cookie) return send(401, loginPage(safeNext(form.get('next')), 'That password is not right.'));
+    if (!post) return session ? go('/admin') : send(200, signInPage(safeNext(url.searchParams.get('next'))));
+    const user = (form.get('username') || '').trim().slice(0, 160), password = form.get('password') || '';
+    const again = (code, message, headers) => send(code, signInPage(safeNext(form.get('next')), message, user), headers);
+    if (auth.blocked(ip)) return again(429, 'Too many wrong tries. Please wait 15 minutes, then try again.', { 'Retry-After': '900' });
+    if (!user || !password) return again(400, !user && !password ? 'Please type your username and password.' : !user ? 'Please type your username or email too.' : 'Please type your password too.'); // not a wrong try
+    const cookie = await auth.signIn(user, password, ip);
+    if (!cookie) return again(401, 'The username or the password is not right. Please try again.');
     return go(safeNext(form.get('next')), { 'Set-Cookie': cookie });
   }
-  if (!session) return post ? send(401, loginPage('/admin', 'You were signed out. Nothing was changed. Please sign in and try again.')) : go('/admin/login?next=' + encodeURIComponent(safeNext(url.pathname + url.search)));
+  if (!session) return post ? send(401, signInPage('/admin', 'You were signed out. Nothing was changed. Please sign in and try again.')) : go('/admin/login?next=' + encodeURIComponent(safeNext(url.pathname + url.search)));
   // Every form carries this session's own key, so no other website can press a button here for you.
   if (post && !auth.csrfOk(session, form.get('_key'))) { log.warn('admin_refused_form_key', { ip }); return send(403, layout('Refused', '<h1>Refused</h1><p>This page was too old. Nothing was changed. <a href="/admin">Back to all orders</a></p>')); }
   const show = (code, html) => send(code, html.replace(/(<form\b[^>]*method="post"[^>]*>)/g, `$1<input type="hidden" name="_key" value="${session.csrf}">`));

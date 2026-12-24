@@ -25,3 +25,4 @@ const kept = readFileSync(file, 'utf8').split('\n').filter((l) => !/^\s*ADMIN_PA
 writeFileSync(file + '.new', `${kept}ADMIN_PASSWORD_HASH=${await hashPassword(one)}\n`, { mode: 0o600 });
 renameSync(file + '.new', file);
 console.log('Saved in .env. Restart the shop; everyone who was signed in must sign in again.');
+if (!/^\s*ADMIN_USER\s*=\s*[^\s"']/m.test(kept)) console.log('Also choose a username: fill in the line ADMIN_USER= in .env (a word or an email address).');

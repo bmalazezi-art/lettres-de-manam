@@ -60,13 +60,14 @@ npm run deliver -- LM-261130-AB12CD
 
 ## Your admin page (orders)
 
-Open **http://localhost:4321/admin** (later: yoursite.com/admin). Set its password once:
+Open **http://localhost:4321/admin** (later: yoursite.com/admin). You sign in with a username (or email address)
+and a password. Write the username in `.env`, on the line `ADMIN_USER=`, and set the password once:
 
 ```bash
 npm run admin-password
 ```
 
-Restart the site and sign in with that password. On the admin page you see every order, what the customer wrote
+Restart the site and sign in. On the admin page you see every order, what the customer wrote
 for their invitation, where to ship it, how it was paid, and the files. Payment, files and emails each have their
 own status. If something didn't work, the order is listed under **Needs your attention** with a **Try again** button.
 You can set a paid order to "printing" or "shipped" (with a tracking number), and the customer is emailed automatically.

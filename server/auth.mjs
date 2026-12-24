@@ -1,4 +1,5 @@
-// Signing in to /admin.
+// Signing in to /admin, with a username (or email address) and a password.
+// · ADMIN_USER in .env is the username or email. Capital letters make no difference in it.
 // · The password itself is never saved: .env holds ADMIN_PASSWORD_HASH, made with  npm run admin-password
 // · A signed-in browser gets a random key in a cookie. The database keeps only a scrambled form of it.
 // · Signed out after 2 hours without use, and after 12 hours in any case.
@@ -19,6 +20,7 @@ export const validHash = (v) => { const h = parseHash(v); return Boolean(h && h.
 
 const IDLE = 2 * 3600e3, LONGEST = 12 * 3600e3;
 const sha = (v) => createHash('sha256').update(v).digest('hex');
+const plain = (v) => String(v || '').normalize('NFC').trim().toLowerCase();
 const same = (a, b) => { const x = Buffer.from(String(a || '')), y = Buffer.from(String(b || '')); return x.length > 0 && x.length === y.length && timingSafeEqual(x, y); };
 
 /** Everything the admin page needs to know who is signed in. secure: the shop runs on https. */
@@ -28,25 +30,28 @@ export function createAuth({ env, secure }) {
   const wrong = makeMissLimiter(10, 15 * 60e3); // 10 wrong passwords: that address waits up to 15 minutes
   // On your own computer the old ADMIN_PASSWORD line still works; it is hashed in memory when the site starts.
   const stored = validHash(env.ADMIN_PASSWORD_HASH) ? Promise.resolve(env.ADMIN_PASSWORD_HASH) : !secure && env.ADMIN_PASSWORD ? hashPassword(env.ADMIN_PASSWORD) : null;
-  const tag = stored && stored.then((h) => sha('admin:' + h)); // a new password signs everyone out
+  const user = plain(env.ADMIN_USER) || (secure ? '' : 'manam'); // on the live shop you choose your own
+  const tag = stored && stored.then((h) => sha(`admin:${user}:${h}`)); // a new username or password signs everyone out
   let queue = Promise.resolve(); // one password check at a time: each needs 32 MB of memory
 
   const cookieOf = (req) => { for (const part of String(req.headers.cookie || '').split(';')) { const i = part.indexOf('='); if (part.slice(0, i).trim() === cookieName) return part.slice(i + 1).trim(); } return ''; };
   const setCookie = (value, age) => `${cookieName}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${age}${secure ? '; Secure' : ''}`;
 
   return {
-    configured: Boolean(stored),
+    configured: Boolean(stored && user),
     blocked: (ip) => wrong.blocked(ip),
 
-    // Returns the Set-Cookie header when the password is right, otherwise null.
-    async signIn(password, ip) {
-      if (!stored || typeof password !== 'string' || !password || password.length > 500) { wrong.miss(ip); return null; }
+    // Returns the Set-Cookie header when both are right, otherwise null. It never says which one was wrong,
+    // and a wrong username takes just as long as a wrong password.
+    async signIn(username, password, ip) {
+      if (!stored || !user || typeof password !== 'string' || !password || password.length > 500) { wrong.miss(ip); return null; }
       const h = parseHash(await stored);
       const check = queue.then(() => derive(password, h.salt, h.n, h.r, h.p));
       queue = check.catch(() => {});
-      if (!timingSafeEqual(await check, h.hash)) {
+      const passwordOk = timingSafeEqual(await check, h.hash), userOk = same(sha(plain(username)), sha(user));
+      if (!passwordOk || !userOk) {
         const n = wrong.miss(ip);
-        log.warn('admin_wrong_password', { ip, tries: n, locked: n >= 10 });
+        log.warn('admin_wrong_sign_in', { ip, tries: n, locked: n >= 10 });
         return null;
       }
       const token = randomBytes(32).toString('base64url'), now = Date.now(), t = await tag;

@@ -29,6 +29,7 @@ const paymentsOff = env.PAYMENTS === 'off';
 const bank = bankDetails(root);
 const payOnline = payseraConfigured(env) && !paymentsOff;
 if (!/^https:\/\/[^/]+/.test(env.SITE_URL || '')) problems.push('SITE_URL must be the shop\'s https:// address, e.g. https://lettresdemanam.com (payment confirmations and digital letter links use it).');
+if (!(env.ADMIN_USER || '').trim()) problems.push('ADMIN_USER is empty: choose the username (or email address) you sign in to /admin with.');
 if (!validHash(env.ADMIN_PASSWORD_HASH)) problems.push('The admin password is not set. Run:  npm run admin-password  (it writes ADMIN_PASSWORD_HASH to .env; the old ADMIN_PASSWORD line is no longer used online).');
 if (!payOnline && bank) {
   warnings.push('Customers pay by bank transfer (the account in src/shop-config.js). Confirm each payment in /admin when the money arrives.');
