@@ -7,21 +7,25 @@ import { timingSafeEqual } from 'node:crypto';
 import { clientIp } from './net.mjs';
 import { deliverOrder } from './deliver.mjs';
 import { openDb, listOrders, getOrder, saveOrder, backupDb } from './db.mjs';
+import { cleanupPlan, cleanOrder, cleanBackups, dueAt } from './cleanup.mjs';
+import { wishCount } from './wishes.mjs';
 import { sendMail, mailConfigured } from './mailer.mjs';
 import { isLettre, replyCount } from './lettre.mjs';
+import { statsSummary } from './stats.mjs';
+import { listSubscribers } from './promo.mjs';
 
 const LETTER_FIELDS = [['name1', 'Partner 1 (first name)', 40], ['name2', 'Partner 2 (first name)', 40], ['hosts', 'Line above the names', 90], ['weddingDate', 'Date (YYYY-MM-DD)', 10], ['weddingTime', 'Time (HH:MM)', 5],
   ['ceremony', 'Venue', 80], ['town', 'Town & country', 80], ['venueAddress', 'Address for the map', 160], ['rsvpBy', 'Reply by (YYYY-MM-DD)', 10],
-  ['programme', 'Programme (one per line)', 1200], ['story', 'Story (one chapter per line)', 2000], ['details', 'Details (Topic: text, one per line)', 3000],
+  ['programme', 'Programme (one per line)', 1200], ['story', 'Story (one chapter per line)', 2000], ['details', 'Details (Topic: text, one per line)', 3000], ['menu', 'Newspaper menu (Course: dish, one per line)', 1000],
   ['opensOn', 'Keep sealed until (YYYY-MM-DD, optional)', 10], ['video', 'Video message (YouTube or Vimeo link)', 300], ['thanks', 'Thank-you note, shown after the wedding', 2400], ['gallery', 'Link to all their photos (after the wedding)', 300],
-  ['attireCode', 'Dress code (blacktie, formal, cocktail or garden)', 10], ['attireColours', 'Guest colours (e.g. champagne,sage,navy)', 120], ['attireAvoid', 'Dress code: kindly avoid', 40], ['attireNote', 'Dress code: short note', 60]];
+  ['guestNotes', 'Personal notes (Name: note, one per line)', 6000], ['attireCode', 'Dress code (blacktie, formal, cocktail or garden)', 10], ['attireColours', 'Guest colours (e.g. champagne,sage,navy)', 120], ['attireAvoid', 'Dress code: kindly avoid', 40], ['attireNote', 'Dress code: short note', 60]];
 
 const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const safeId = (id) => String(id).replace(/[^\w-]/g, '');
 const money = (n, c = 'EUR') => (n == null ? '—' : (c === 'EUR' ? '€' : c + ' ') + Number(n).toFixed(2));
 const when = (iso) => (iso ? new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—');
 
-const STATUSES = ['awaiting payment', 'paid', 'ready to print', 'printing', 'shipped', 'delivered', 'completed', 'cancelled'];
+const STATUSES = ['awaiting payment', 'awaiting bank transfer', 'paid', 'ready to print', 'printing', 'shipped', 'delivered', 'completed', 'cancelled'];
 
 // After 10 wrong passwords in 15 minutes, that address has to wait.
 const failures = new Map();
@@ -79,7 +83,9 @@ ul.files{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;g
 </style></head><body><header><b>LETTRES DE MANAM</b><nav><a href="/admin">All orders</a> · <a href="/" target="_blank" rel="noopener">View shop</a></nav></header><main>${body}</main></body></html>`;
 }
 
-function listPage(orders, filter) {
+const day = (t) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+
+function listPage(orders, filter, plan) {
   const paid = orders.filter((o) => /^paid|ready|printing|shipped|delivered|completed/.test(o.status || ''));
   const month = new Date().toISOString().slice(0, 7);
   const thisMonth = paid.filter((o) => String(o.paidAt || o.submittedAt || '').startsWith(month));
@@ -102,7 +108,10 @@ function listPage(orders, filter) {
     <div class="card"><span>EARNED THIS MONTH</span><b>${money(sum(thisMonth))}</b></div>
     <div class="card"><span>EARNED IN TOTAL</span><b>${money(sum(paid))}</b></div>
   </div>
-  <div style="display:flex;flex-wrap:wrap;gap:10px;margin:-6px 0 18px"><a href="/admin/export.csv" style="text-decoration:none"><button class="line" type="button">EXPORT TO EXCEL</button></a><form method="post" action="/admin/backup" style="margin:0"><button class="line" type="submit">BACK UP NOW</button></form></div>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin:-6px 0 18px"><a href="/admin/stats" style="text-decoration:none"><button class="line" type="button">VISITORS</button></a><a href="/admin/subscribers" style="text-decoration:none"><button class="line" type="button">EMAIL SIGN-UPS</button></a><a href="/admin/export.csv" style="text-decoration:none"><button class="line" type="button">EXPORT TO EXCEL</button></a><form method="post" action="/admin/backup" style="margin:0"><button class="line" type="submit">BACK UP NOW</button></form></div>
+  ${plan.due.length || plan.soon.length ? `<div class="card" style="margin-bottom:18px"><span>PERSONAL DETAILS DELETED SOON</span>
+    <p class="note" style="margin:6px 0">Their wording, guest lists and files are deleted by themselves on these dates, as the privacy policy promises. Open a printed or digital order to keep it for a reprint.</p>
+    ${[...plan.due, ...plan.soon].map(({ order, due }) => `<div><a href="/admin/order/${esc(order.id)}">${esc(order.id)}</a> · ${esc(order.fullName || '')} · ${due <= Date.now() ? 'today' : day(due)}</div>`).join('')}</div>` : ''}
   <div class="filters">${f('', 'All')}${f('todo', 'To do')}${f('paid', 'Paid')}${f('unpaid', 'Not paid yet')}</div>
   ${shown.length ? `<div class="table"><table><thead><tr><th>ORDER</th><th>STATUS</th><th>CUSTOMER</th><th>SUITE</th><th>FORMAT</th><th>COUNTRY</th><th>TOTAL</th></tr></thead><tbody>${rows}</tbody></table></div>`
     : '<div class="empty">No orders here yet. New orders appear here as soon as a customer orders.</div>'}`);
@@ -120,9 +129,21 @@ function letterSection(o) {
   <form method="post" action="/admin/order/${esc(o.id)}/letter" class="letter-edit" style="display:flex;flex-direction:column;gap:10px;max-width:640px">
     <p class="note">Change their wording here when they ask. Guests see the change at once; their link stays the same.</p>
     ${LETTER_FIELDS.map(([k, label, n]) => `<label>${esc(label)}${n > 400 ? `<textarea name="${k}" rows="4" style="width:100%">${esc(o[k] || '')}</textarea>` : `<input name="${k}" value="${esc(o[k] || '')}" maxlength="${n}" style="width:100%">`}</label>`).join('')}
-    <label>Design<select name="design">${['bordeaux', 'olive', 'avion', 'riviera'].map((d) => `<option ${(o.pieceIds || [])[0] === 'l_' + d ? 'selected' : ''}>${d}</option>`).join('')}</select></label>
+    <label>Design<select name="design">${['bordeaux', 'olive', 'avion', 'riviera', 'post', 'postbordeaux', 'gazette'].map((d) => `<option ${(o.pieceIds || [])[0] === 'l_' + d ? 'selected' : ''}>${d}</option>`).join('')}</select></label>
     <button type="submit">Save the wording</button>
   </form>`;
+}
+
+// When this order's personal details go, with "keep for a reprint" and "delete now" (when a customer asks).
+function privacySection(o) {
+  if (o.cleanedAt) return '';
+  const due = dueAt(o), done = /^(shipped|delivered|completed)/.test(o.status || '');
+  const text = due !== null ? `Deleted by itself on ${day(due)}.`
+    : isLettre(o) ? (done ? 'This letter has no valid wedding date, so it will not be deleted by itself. Add the date above.' : 'Deleted twelve months after the wedding, once the letter is live.')
+      : o.keepForReprint ? 'Kept for a reprint: it will not be deleted until you untick this.' : 'Deleted within three months after delivery. The clock starts when you mark the order as shipped (or delivered).';
+  return `<h2>Personal details</h2><p class="note">${text} The sales record always stays.</p>
+  ${isLettre(o) ? '' : `<form class="inline" method="post" action="/admin/order/${esc(o.id)}/keep"><label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="keep" value="1" ${o.keepForReprint ? 'checked' : ''} style="min-width:0"> Keep for a reprint (only if the customer asked)</label><button class="line" type="submit">Save</button></form>`}
+  ${/^(paid|ready|printing)/.test(o.status || '') ? '' : `<form class="inline" method="post" action="/admin/order/${esc(o.id)}/forget" style="margin-top:12px"><label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="sure" value="1" required style="min-width:0"> The customer asked. Delete their wording, files${isLettre(o) ? ', letter, photos and guests\u2019 replies' : ' and photo'} for good</label><button type="submit">Delete now</button></form>`}`;
 }
 
 function detailPage(o, files, mailOn, message) {
@@ -145,23 +166,28 @@ function detailPage(o, files, mailOn, message) {
       ${row('Tracking', o.tracking)}${row('Shipped', o.shippedAt ? when(o.shippedAt) : '')}
     </dl></div>
   </div>
-  <h2>Their wording</h2><dl>
+  ${o.cleanedAt ? `<p class="note">Their wording, files and any photos or replies were deleted on ${day(o.cleanedAt)}, as the privacy policy promises. The sales record is kept.</p>` : `<h2>Their wording</h2><dl>
     ${row('Partner 1', o.name1)}${row('Partner 2', o.name2)}${row('Hosts / families', o.hosts)}
     ${row('Date', o.weddingDate)}${row('Time', o.weddingTime)}${row('Ceremony', o.ceremony)}${row('Reception', o.reception)}
     ${row('Initials', o.initials)}${row('R.S.V.P. by', o.rsvpBy)}${row('Language', o.language)}${row('Details card', o.details)}${row('Notes', o.notes)}
   </dl>
-  ${isLettre(o) ? letterSection(o) : ''}
+  ${isLettre(o) ? letterSection(o) : ''}`}
   ${o.photoFile ? `<h2>Their photo</h2><a href="/admin/photo/${esc(o.id)}" target="_blank" rel="noopener"><img src="/admin/photo/${esc(o.id)}" alt="Customer photo" style="max-width:260px;max-height:340px;border:1px solid var(--line)"></a>` : ''}
-  ${isLettre(o) ? '' : `<h2>Files</h2>
+  ${isLettre(o) || o.cleanedAt ? '' : `<h2>Files</h2>
   ${files.length ? `<ul class="files">${files.map((f) => `<li><a href="/admin/files/${esc(o.id)}/${encodeURIComponent(f)}" target="_blank" rel="noopener">${esc(f)}</a></li>`).join('')}</ul>` : '<p class="note">No files yet. They are made automatically when the order is paid.</p>'}
   <form method="post" action="/admin/order/${esc(o.id)}/files" style="margin-top:12px"><button class="line" type="submit">${files.length ? 'Make the files again' : 'Make the files now'}${o.format === 'digital' && mailOn ? ' and email them' : ''}</button></form>`}
+  ${/awaiting|received \(payments/.test(o.status || '') ? `<h2>Payment</h2>
+  <p>Check your bank for <b>${esc(o.currency === 'EUR' ? '€' : (o.currency || '') + ' ')}${Number(o.amountToPay || 0).toFixed(2)}</b> with the reference <b>${esc(o.id)}</b>.</p>
+  <form method="post" action="/admin/order/${esc(o.id)}/paid" onsubmit="return confirm('Mark ${esc(o.id)} as paid? ${o.format === 'digital' ? 'The customer will receive their order by email.' : 'You will receive the print files.'}')"><button type="submit">TRANSFER RECEIVED</button></form>` : ''}
   <h2>Update</h2>
   <form class="inline" method="post" action="/admin/order/${esc(o.id)}/status">
     <label>Status<select name="status">${opts}</select></label>
     <label>Tracking number (when shipped)<input name="tracking" value="${esc(o.tracking || '')}" placeholder="e.g. 00340434…"></label>
     <label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="notify" value="1" checked style="min-width:0"> Email the customer${mailOn ? '' : ' (email not set up yet)'}</label>
     <button type="submit">SAVE</button>
-  </form>`);
+  </form>
+  ${o.wishKey ? `<h2>Wish Library</h2><dl><dt>For guests</dt><dd><a href="/wishes.html?id=${esc(o.id)}" target="_blank" rel="noopener">/wishes.html?id=${esc(o.id)}</a></dd><dt>The couple's library</dt><dd><a href="/wishes.html?id=${esc(o.id)}&k=${esc(o.wishKey)}" target="_blank" rel="noopener">open (private)</a></dd><dt>Wishes</dt><dd>${o._wishes || 0}, open until ${esc(o.wishUntil || '')}</dd></dl>` : ''}
+  ${privacySection(o)}`);
 }
 
 // Returns true when it handled the request.
@@ -198,7 +224,39 @@ export function handleAdmin(req, res, { env, root }) {
   const parts = url.pathname.split('/').filter(Boolean); // ['admin', 'order', id, action]
   if (parts.length === 1) {
     const note = url.searchParams.get('msg');
-    send(200, listPage(listOrders(), url.searchParams.get('show') || '').replace('<h1>Orders</h1>', '<h1>Orders</h1>' + (note ? `<p class="note">${esc(note)}</p>` : '')));
+    send(200, listPage(listOrders(), url.searchParams.get('show') || '', cleanupPlan(root)).replace('<h1>Orders</h1>', '<h1>Orders</h1>' + (note ? `<p class="note">${esc(note)}</p>` : '')));
+    return true;
+  }
+  if (parts[1] === 'stats') {
+    const days = [7, 30, 90, 365].includes(Number(url.searchParams.get('days'))) ? Number(url.searchParams.get('days')) : 30;
+    const st = statsSummary(root, days);
+    const paid = listOrders().filter((o) => String(o.status || '').startsWith('paid') && String(o.paidAt || o.submittedAt || '') >= st.from);
+    const max = Math.max(1, ...st.perDay.map((r) => r.visitors));
+    const bars = st.perDay.map((r) => `<div title="${esc(r.day)}: ${r.visitors}" style="flex:1;min-width:3px;background:var(--bordeaux);opacity:.8;height:${Math.max(2, Math.round((r.visitors / max) * 120))}px"></div>`).join('');
+    const table = (rows, a, b, label) => `<table style="min-width:0"><tr><th>${label}</th><th style="text-align:right">${b === 'views' ? 'Page views' : 'Visits'}</th></tr>${rows.map((r) => `<tr><td>${esc(r[a])}</td><td style="text-align:right">${r[b]}</td></tr>`).join('') || '<tr><td colspan="2" class="note">Nothing yet.</td></tr>'}</table>`;
+    send(200, layout('Visitors', `<p><a href="/admin">← Orders</a></p><h1>Visitors</h1>
+      <p>${[7, 30, 90, 365].map((d) => d === days ? `<b>${d} days</b>` : `<a href="/admin/stats?days=${d}">${d} days</a>`).join(' · ')}</p>
+      <p style="font-size:22px"><b>${st.visitors}</b> visitors · <b>${st.views}</b> page views · <b>${paid.length}</b> paid orders${st.visitors ? ` · ${(paid.length / st.visitors * 100).toFixed(1)}% of visitors ordered` : ''} · ${st.visitors ? Math.round(st.mobile / st.visitors * 100) : 0}% on a phone</p>
+      <div style="display:flex;align-items:flex-end;gap:2px;height:124px;border-bottom:1px solid var(--line);margin:10px 0 28px">${bars}</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:28px">
+      <div><h2>Where they came from</h2>${table(st.sources, 'source', 'visits', 'Source')}<p class="note">Add <code>?utm_source=tiktok</code> (or instagram, pinterest) to the link in your bio to see each one exactly.</p></div>
+      <div><h2>Pages they opened</h2>${table(st.pages, 'path', 'views', 'Page')}</div></div>
+      <p class="note">Counted on your own server, without cookies and without saving anyone's IP address.</p>`));
+    return true;
+  }
+  if (parts[1] === 'subscribers' || parts[1] === 'subscribers.csv') {
+    const list = listSubscribers(root);
+    if (parts[1] === 'subscribers.csv') {
+      const rows = [['Email', 'Joined', 'From page', 'Unsubscribed'], ...list.map((r) => [r.email, r.created_at.slice(0, 10), r.source || '', r.unsubscribed_at ? r.unsubscribed_at.slice(0, 10) : ''])];
+      res.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="email-signups.csv"', 'Cache-Control': 'no-store' });
+      res.end('\ufeff' + rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\r\n'));
+      return true;
+    }
+    const active = list.filter((r) => !r.unsubscribed_at);
+    send(200, layout('Email sign-ups', `<p><a href="/admin">← Orders</a></p><h1>Email sign-ups</h1>
+      <p><b>${active.length}</b> people want your emails${list.length > active.length ? ` (${list.length - active.length} unsubscribed)` : ''}. <a href="/admin/subscribers.csv">Download the list</a> to import it into your email tool.</p>
+      <table><tr><th>Email</th><th>Joined</th><th>From page</th><th></th></tr>${list.map((r) => `<tr><td>${esc(r.email)}</td><td>${esc(r.created_at.slice(0, 10))}</td><td>${esc(r.source || '')}</td><td>${r.unsubscribed_at ? 'unsubscribed' : ''}</td></tr>`).join('') || '<tr><td colspan="4" class="note">No sign-ups yet.</td></tr>'}</table>
+      <p class="note">Only write to people on this list who have not unsubscribed. An email tool such as Brevo or Mailchimp adds an unsubscribe link to every email for you.</p>`));
     return true;
   }
   if (parts[1] === 'export.csv') {
@@ -258,6 +316,7 @@ export function handleAdmin(req, res, { env, root }) {
         if (status === 'shipped' && !order.shippedAt) order.shippedAt = new Date().toISOString();
         // Paid by hand (bank transfer, cash…) while online payment is off.
         if (status === 'paid' && !order.paidAt) { order.paidAt = new Date().toISOString(); order.paidBy = 'marked paid in admin'; }
+        if (changed && /^(delivered|completed)$/.test(status) && !order.receivedAt) order.receivedAt = new Date().toISOString();
         saveOrder(order);
         let msg = 'Saved.';
         if (changed && f.get('notify') && ['printing', 'shipped', 'cancelled'].includes(status)) {
@@ -274,14 +333,44 @@ export function handleAdmin(req, res, { env, root }) {
       });
       return true;
     }
-    if (req.method === 'POST' && parts[3] === 'letter' && isLettre(order)) {
+    if (req.method === 'POST' && parts[3] === 'paid') {
+      // A bank transfer arrived: mark the order paid and send it out, the same as a card payment.
+      if (String(order.status || '').startsWith('paid')) { back('Already marked as paid.'); return true; }
+      order.status = 'paid'; order.paidAt = new Date().toISOString(); order.paidBy = 'bank transfer';
+      saveOrder(order);
+      if (order.deliveredAt || order.cleanedAt) { back('Marked as paid.'); return true; }
+      deliverOrder(root, env, id).then((r) => back('Marked as paid. ' + r.status)).catch((e) => back('Marked as paid, but sending failed: ' + e.message));
+      return true;
+    }
+    if (req.method === 'POST' && (parts[3] === 'keep' || parts[3] === 'forget')) {
+      let body = '';
+      req.on('data', (c) => { body += c; if (body.length > 2000) req.destroy(); });
+      req.on('end', () => {
+        const f = new URLSearchParams(body);
+        if (order.cleanedAt) return back('Already deleted.');
+        if (parts[3] === 'keep') {
+          if (isLettre(order)) return back('Digital letters cannot be kept for a reprint.');
+          order.keepForReprint = f.get('keep') === '1';
+          saveOrder(order);
+          return back(order.keepForReprint ? 'Kept for a reprint.' : 'Saved. It will be deleted on time.');
+        }
+        if (f.get('sure') !== '1' || /^(paid|ready|printing)/.test(order.status || '')) return back('Nothing was deleted.');
+        try {
+          cleanOrder(root, id);
+          const b = cleanBackups(root);
+          back('Deleted for good.' + (b.problems.length ? ' But not from every backup: ' + b.problems.join('; ') : ''));
+        } catch (e) { back('Could not delete everything: ' + e.message); }
+      });
+      return true;
+    }
+    if (req.method === 'POST' && parts[3] === 'letter' && isLettre(order) && !order.cleanedAt) {
       let body = '';
       req.on('data', (c) => { body += c; if (body.length > 20000) req.destroy(); });
       req.on('end', () => {
         const f = new URLSearchParams(body);
         for (const [k, , n] of LETTER_FIELDS) if (f.has(k)) order[k] = String(f.get(k)).replace(/\r/g, '').slice(0, n);
         const d = f.get('design');
-        if (['bordeaux', 'olive', 'avion', 'riviera'].includes(d)) { order.pieceIds = ['l_' + d]; order.design = d; }
+        if (['bordeaux', 'olive', 'avion', 'riviera', 'post', 'postbordeaux', 'gazette'].includes(d)) { order.pieceIds = ['l_' + d]; order.design = d; }
         saveOrder(order);
         back('Wording saved. The letter shows it now.');
       });
@@ -292,6 +381,7 @@ export function handleAdmin(req, res, { env, root }) {
       return true;
     }
     if (isLettre(order)) order._replies = replyCount(root, order.id);
+    if (order.wishKey) order._wishes = wishCount(root, order.id);
     send(200, detailPage(order, fileList(), mailConfigured(env), url.searchParams.get('msg')));
     return true;
   }

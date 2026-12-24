@@ -5,6 +5,27 @@ window.SHOP = {
   // Where customers can write to you. Shown on every page.
   contactEmail: 'lettresdemanam@gmail.com',
 
+  // Payment by bank transfer. Customers see these details after ordering and in their order email,
+  // and pay with their order number as the reference. Paste your details between the quotes.
+  // Nothing is shown until the IBAN is filled in. When the money arrives, open the order in admin
+  // and press "Transfer received": digital orders are then sent out automatically.
+  bankTransfer: {
+    active: true,
+    accountHolder: '',   // the name on the account, exactly as the bank has it
+    iban: '',            // starts with XK, 20 characters (spaces are fine)
+    bic: '',             // the bank's SWIFT/BIC code, for payments from abroad
+    bankName: '',        // e.g. 'ProCredit Bank Kosovo'
+    payWithinDays: 7     // unpaid orders after this many days can be cancelled
+  },
+
+  // Your business details for the Terms of sale page. Fill in what is on your business registration.
+  // Leave empty and the page says "a business registered in the Republic of Kosovo".
+  legal: {
+    name: '',          // e.g. 'Lettres de Manam, sole proprietor Jane Doe'
+    address: '',       // e.g. 'Rruga ..., 10000 Prishtinë, Kosovo'
+    registration: ''   // e.g. 'Business no. 81xxxxxx'
+  },
+
   social: {
     pinterest: 'lettresdemanam',
     tiktok: 'lettresdemanam',
@@ -12,6 +33,11 @@ window.SHOP = {
     // Pinterest → Settings → Claim website gives you a code like "a1b2c3…". Paste it here.
     pinterestVerify: ''
   },
+
+  // Real words from your couples, shown on the home page. The section stays hidden until you add one.
+  // Only add reviews customers really sent you (with their OK to show them). Example:
+  //   { quote: 'Our guests kept the invitations on their fridge.', names: 'Sara & Luka', place: 'Prishtinë', suite: 'Champagne & Bordeaux' },
+  reviews: [],
 
   currency: '€',
   minimumInvitations: 25,
@@ -43,6 +69,17 @@ window.SHOP = {
     kensington: { invitation: 5.90, details: 2.90, doily: 2.40, seal: 1.90, welcome: 1.40 },   // gold print + real wax seal
     ashcombe:   { invitation: 4.50, details: 2.20, doily: 2.40, seal: 1.90, welcome: 1.40 },
     rose:       { invitation: 5.20, details: 2.20, doily: 2.40, pearls: 1.60, welcome: 1.40 },
+    montvallon: { invitation: 5.20, details: 2.20, rsvp: 2.20, seal: 1.90 },
+    ondine:     { invitation: 5.40, details: 2.20, rsvp: 2.20, seal: 1.90 },   // two layers
+    riva:       { invitation: 5.40, details: 2.20, rsvp: 2.20, seal: 1.90 },   // two layers
+    glicine:    { invitation: 5.40, details: 2.20, rsvp: 2.20, seal: 1.90 },
+    vigna:      { invitation: 5.40, details: 2.20, rsvp: 2.20, seal: 1.90 },
+    zagara:     { invitation: 5.60, details: 2.20, rsvp: 2.20, seal: 1.90 },
+    hollis:     { invitation: 5.60, details: 2.20, rsvp: 2.20, seal: 1.90 },
+    cygnes:     { invitation: 5.20, details: 2.20, rsvp: 2.20, seal: 1.90 },
+    cygne:      { invitation: 5.20, details: 2.20, rsvp: 2.20, seal: 1.90 },
+    salon:      { invitation: 5.60, details: 2.40, rsvp: 2.20, seal: 1.90 },   // full-colour florals
+    portrait:   { portrait: 29 },                                   // the wedding party portrait print, 8 × 10 in
     hartwell:   { invitation: 5.90, details: 2.40, rsvp: 2.20 },               // letterpress-style print
     oliveraie:  { invitation: 6.40, details: 2.40, rsvp: 2.20, seal: 1.90 },   // gold-effect print + real wax seal
     valmont:    { invitation: 5.50, vellum: 1.60, details: 2.40, rsvp: 2.20, seal: 1.90 },
@@ -59,9 +96,11 @@ window.SHOP = {
   // The dress code card, added to any suite: price per card (one per invitation).
   // Wedding-day pieces: menus per guest, place cards per name, table numbers per table,
   // one seating chart (16 × 24 in), and addressed envelopes per guest (envelope included).
-  addOns: { attire: 1.80, menu: 1.60, place: 0.90, tablenumbers: 2.50, seating: 45, envelope: 1.20 },
+  // Notes for guests: printed in our script (note), or written by hand in ink (notehand, slower and dearer).
+  // The Wish Library: cards per card (50 suggested), one sign with a QR code for online wishes, and six tabbed divider cards that stand in any box.
+  addOns: { attire: 1.80, menu: 1.60, place: 0.90, tablenumbers: 2.50, seating: 45, envelope: 1.20, note: 1.20, notehand: 4.90, wishcards: 0.90, wishsign: 18, wishdividers: 9 },
 
-  digitalPrices: { attire: 7, menu: 9, place: 9, tablenumbers: 9, seating: 19, invitation: 15, details: 7, rsvp: 7, doily: 7, vellum: 5, welcome: 7, std_arch: 12, std_avion: 12, std_gold: 12, std_riviera: 12, std_lumieres: 12, l_bordeaux: 49, l_olive: 49, l_avion: 49, l_riviera: 49 },
+  digitalPrices: { portrait: 15, attire: 7, menu: 9, place: 9, tablenumbers: 9, seating: 19, note: 9, wishcards: 9, wishsign: 9, wishdividers: 5, invitation: 15, details: 7, rsvp: 7, doily: 7, vellum: 5, welcome: 7, std_arch: 12, std_avion: 12, std_gold: 12, std_riviera: 12, std_lumieres: 12, l_bordeaux: 49, l_olive: 49, l_avion: 49, l_riviera: 49, l_post: 49, l_postbordeaux: 49, l_gazette: 49 },
   // Buying several digital designs together: this % off when at least `from` designs are chosen.
   // Suites whose digital files cost more than the standard prices above.
   digitalOverrides: { manam: { invitation: 29, vellum: 9 } },
@@ -128,6 +167,15 @@ window.SHOP = {
     { from: 100, percentOff: 10 },
     { from: 150, percentOff: 15 }
   ],
+
+  // The welcome gift for people who join your email list (shown in the sign-up box, checked on the server).
+  // Each email address can use the code on one paid order. Switch off with active: false.
+  welcomeOffer: {
+    active: true,
+    code: 'BIENVENUE10',
+    percentOff: 10,
+    label: 'Welcome gift'
+  },
 
   // A real sale on top of your normal prices. Switch on with active: true.
   // Only use it when these normal prices have really been charged before:

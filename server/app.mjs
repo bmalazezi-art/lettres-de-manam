@@ -1,6 +1,6 @@
 // The website itself: pages, orders, payments, admin and digital letters.
 // Used by dev.mjs (on your computer) and server.mjs (on the real server).
-import { readFileSync, existsSync, statSync, mkdirSync, writeFileSync } from 'node:fs';
+import { readFileSync, existsSync, statSync, mkdirSync, writeFileSync, readdirSync } from 'node:fs';
 import { join, extname, normalize, sep } from 'node:path';
 import { priceOrder } from './pricing.mjs';
 import { payseraConfigured, paymentUrl, readCallback } from './paysera.mjs';
@@ -9,6 +9,12 @@ import { handleAdmin } from './admin.mjs';
 import { openDb, saveOrder, getOrder } from './db.mjs';
 import { handleLettre } from './lettre.mjs';
 import { sendMail } from './mailer.mjs';
+import { publicPages } from '../build.mjs';
+import { scheduleCleanup } from './cleanup.mjs';
+import { handleWishes } from './wishes.mjs';
+import { handlePromo, checkCode } from './promo.mjs';
+import { countVisit } from './stats.mjs';
+import { bankDetails, sendBankInstructions } from './bank.mjs';
 import { clientIp, makeLimiter } from './net.mjs';
 
 const orderLimit = makeLimiter(30, 60 * 60e3); // at most 30 orders an hour from one address
@@ -35,7 +41,7 @@ function readBody(req, done, limit = 200000) {
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
-  '.webp': 'image/webp', '.gif': 'image/gif', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml'
+  '.webp': 'image/webp', '.gif': 'image/gif', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8'
 };
 
 // Sent with every answer. frame-ancestors keeps other sites from showing the shop inside a frame.
@@ -57,6 +63,9 @@ export function createApp({ root, env, port, production = false, htmlExtra = '',
   const distDir = join(root, 'dist');
   const ordersDir = join(root, 'orders');
   openDb(root); // orders live in data/shop.db
+  scheduleCleanup(root); // deletes personal wording on time, as the privacy policy promises
+  // The site's own address, for link previews and Google: SITE_URL from .env, or the address the visitor used.
+  const siteOf = (req) => (env.SITE_URL || `${String(req.headers['x-forwarded-proto'] || 'http').split(',')[0]}://${req.headers.host || 'localhost:' + port}`).replace(/\/$/, '');
   const delivering = new Set(); // orders whose files are being made right now
   // PAYMENTS=off: the shop is open and takes orders, customers pay later (arranged by you). See DEPLOY.md.
   const paymentsOff = env.PAYMENTS === 'off';
@@ -142,8 +151,11 @@ export function createApp({ root, env, port, production = false, htmlExtra = '',
 
   function handleOrder(req, res) {
     // Orders are saved in the database. With Paysera set up, the customer is then sent to pay.
-    if (production && !payseraConfigured(env) && !paymentsOff) {
-      console.error('Order refused: Paysera is not set up in .env, so the customer could not pay.');
+    const payOnline = payseraConfigured(env) && !paymentsOff;
+    // Without online payment, customers pay by bank transfer once the IBAN is filled in (src/shop-config.js).
+    const bank = payOnline ? null : bankDetails(root);
+    if (production && !payOnline && !bank && !paymentsOff) {
+      console.error('Order refused: neither Paysera nor a bank account is set up, so the customer could not pay.');
       return json(res, 503, { ok: false, error: 'Online ordering is paused for a moment. Please write to us and we will help you.' });
     }
     if (orderLimit(clientIp(req))) return json(res, 429, { ok: false, error: 'Too many orders from here. Please try again later.' });
@@ -152,19 +164,30 @@ export function createApp({ root, env, port, production = false, htmlExtra = '',
         const order = JSON.parse(body);
         if (!order || typeof order !== 'object' || Array.isArray(order)) throw new Error('Invalid order');
         // Fields the server sets itself can never come from the page.
-        for (const k of ['id', 'status', 'paidAt', 'deliveredAt', 'shippedAt', 'paysera', 'files', 'lettreKey', 'lettreLink', 'lettreOff', 'lettrePhotos', 'photoFile', 'tracking', 'amountToPay', 'shippingCost', 'currency']) delete order[k];
+        for (const k of ['id', 'status', 'paidAt', 'deliveredAt', 'shippedAt', 'paysera', 'files', 'lettreKey', 'lettreLink', 'lettreOff', 'lettrePhotos', 'photoFile', 'tracking', 'amountToPay', 'shippingCost', 'currency',
+          'receivedAt', 'cleanedAt', 'keepForReprint', 'paidBy', 'payLater', 'wishKey', 'wishNames', 'wishUntil', 'wishUrl', 'wishClosedAt']) delete order[k];
         order.submittedAt = new Date().toISOString();
-        const price = priceOrder(join(root, 'src'), order);
+        // a welcome code: checked here, never trusted from the page
+        let promoOff = 0;
+        if (String(order.promoCode || '').trim()) {
+          const c = checkCode(root, order.promoCode, order.email);
+          if (!c.ok) throw new Error(c.error);
+          order.promoCode = c.code; promoOff = c.percentOff;
+        } else delete order.promoCode;
+        const price = priceOrder(join(root, 'src'), order, promoOff);
         const photo = takePhoto(order);
         const id = 'LM-' + new Date().toISOString().slice(2, 10).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
-        const payOnline = payseraConfigured(env) && !paymentsOff;
-        const record = { id, status: payOnline || paymentsOff ? 'awaiting payment' : 'received (payments not set up)', ...order, quantity: price.quantity, guests: price.guests, printCounts: price.extraLines && price.extraLines.length ? price.extraLines.map((l) => l[0]) : undefined, amountToPay: price.total, shippingCost: price.shippingCost || 0, currency: price.currency };
+        const record = { id, status: bank ? 'awaiting bank transfer' : payOnline || paymentsOff ? 'awaiting payment' : 'received (payments not set up)', ...order, quantity: price.quantity, guests: price.guests, printCounts: price.extraLines && price.extraLines.length ? price.extraLines.map((l) => l[0]) : undefined, amountToPay: price.total, shippingCost: price.shippingCost || 0, currency: price.currency };
         if (!payOnline) record.payLater = true;
         if (photo) record.photoFile = savePhoto(id, photo);
         saveOrder(record);
         console.log(`New order: ${id} · ${order.suite} · ${price.currency} ${price.total} · ${order.fullName} <${order.email}>${payOnline ? '' : ' · to be paid later'}`);
         const out = { ok: true, id };
-        if (!payOnline) {
+        if (bank) {
+          // The page and an email (copied to you) show the account to pay to.
+          out.bank = { ...bank, amount: price.total, currency: price.currency, reference: id };
+          sendBankInstructions(env, record, bank).catch((e) => console.error(`${id}: payment email failed: ${e.message}`));
+        } else if (!payOnline) {
           // No online payment yet: the customer gets a confirmation and you get the order by email.
           // You arrange the payment with them, then in /admin set the order to "paid" and press "Make the files".
           out.note = 'We will write to you within 24 hours about payment. We start preparing your order as soon as it is paid.';
@@ -228,6 +251,19 @@ export function createApp({ root, env, port, production = false, htmlExtra = '',
     else handle(Object.fromEntries(new URL(req.url, 'http://x').searchParams));
   }
 
+  function serveRobots(req, res) {
+    res.writeHead(200, { 'Content-Type': TYPES['.txt'] });
+    res.end(`User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /lettre.html\nDisallow: /lettre-replies.html\nDisallow: /wishes.html\nDisallow: /thank-you.html\n\nSitemap: ${siteOf(req)}/sitemap.xml\n`);
+  }
+
+  function serveSitemap(req, res) {
+    const site = siteOf(req);
+    const pages = publicPages(readdirSync(join(root, 'src'))).sort((a, b) => (a === 'index.html' ? -1 : b === 'index.html' ? 1 : a.localeCompare(b)));
+    const xml = pages.map((f) => `<url><loc>${site}/${f === 'index.html' ? '' : f}</loc><lastmod>${statSync(join(distDir, f)).mtime.toISOString().slice(0, 10)}</lastmod></url>`).join('\n');
+    res.writeHead(200, { 'Content-Type': TYPES['.xml'] });
+    res.end(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${xml}\n</urlset>\n`);
+  }
+
   function serveFile(req, res, url) {
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405, { Allow: 'GET, HEAD' }); res.end(); return; }
     let file = normalize(join(distDir, url === '/' ? 'index.html' : url));
@@ -241,7 +277,11 @@ export function createApp({ root, env, port, production = false, htmlExtra = '',
     }
     const type = TYPES[extname(file).toLowerCase()] || 'application/octet-stream';
     let body = readFileSync(file);
-    if (htmlExtra && type.startsWith('text/html')) body = Buffer.from(body.toString().replace('</body>', htmlExtra + '</body>'));
+    if (type.startsWith('text/html')) {
+      const name = file.slice(distDir.length + 1);
+      if (req.method === 'GET' && (publicPages([name]).length || name === 'thank-you.html')) countVisit(root, req, name === 'index.html' ? '/' : '/' + name);
+      body = Buffer.from(body.toString().replaceAll('__SITE__', siteOf(req)).replace('</body>', () => htmlExtra + '</body>'));
+    }
     // On the real server: pages are checked again each visit, pictures and styles are kept for a day.
     const cache = !production ? 'no-store' : type.startsWith('text/html') ? 'no-cache' : 'public, max-age=86400';
     res.writeHead(200, { 'Content-Type': type, 'Cache-Control': cache, 'Content-Length': body.length });
@@ -258,9 +298,13 @@ export function createApp({ root, env, port, production = false, htmlExtra = '',
       if (onExtraRoute && onExtraRoute(req, res, url)) return;
       if (handleAdmin(req, res, { env, root })) return;
       if (handleLettre(req, res, { root })) return;
+      if (handleWishes(req, res, { root })) return;
+      if (handlePromo(req, res, { root, env, site: siteOf(req) })) return;
       if (url === '/api/order' && req.method === 'POST') return handleOrder(req, res);
       if (url === '/api/paysera-callback') return handlePayseraCallback(req, res);
       if (url === '/healthz') { res.writeHead(200, { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' }); res.end('ok'); return; }
+      if (url === '/robots.txt') return serveRobots(req, res);
+      if (url === '/sitemap.xml') return serveSitemap(req, res);
       serveFile(req, res, url);
     } catch (err) {
       console.error('Request failed:', req.method, req.url, err && err.stack || err);

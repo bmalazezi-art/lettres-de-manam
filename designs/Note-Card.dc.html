@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Note for a guest</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pinyon+Script&amp;family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Cormorant+SC:wght@500&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width:500px;height:350px;position:relative;background:{{paper}}">
+<svg width="500" height="350" viewBox="0 0 500 350" aria-hidden="true" style="position:absolute;inset:0">
+<rect x="14" y="14" width="472" height="322" fill="none" stroke="{{ink}}" stroke-opacity=".45" stroke-width=".8"></rect><rect x="19" y="19" width="462" height="312" fill="none" stroke="{{ink}}" stroke-opacity=".22" stroke-width=".5"></rect>
+<circle cx="250" cy="50" r="19" fill="none" stroke="{{ink}}" stroke-width=".8" stroke-opacity=".7"></circle>
+<text x="250" y="57" text-anchor="middle" font-family="'Pinyon Script', cursive" font-size="19" fill="{{ink}}" >{{initials}}</text>
+<g display="{{textShow}}">
+<text x="250" y="112" text-anchor="middle" font-family="'Pinyon Script', cursive" font-size="{{guestSize}}" fill="{{ink}}" >{{guest}}</text>
+<text x="250" y="154" text-anchor="middle" font-family="'Pinyon Script', cursive" font-size="{{mSize}}" fill="{{ink}}" >{{m1}}</text>
+<text x="250" y="186" text-anchor="middle" font-family="'Pinyon Script', cursive" font-size="{{mSize}}" fill="{{ink}}" >{{m2}}</text>
+<text x="250" y="218" text-anchor="middle" font-family="'Pinyon Script', cursive" font-size="{{mSize}}" fill="{{ink}}" >{{m3}}</text>
+<text x="250" y="250" text-anchor="middle" font-family="'Pinyon Script', cursive" font-size="{{mSize}}" fill="{{ink}}" >{{m4}}</text>
+<text x="250" y="290" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-size="15" fill="{{ink}}" font-style="italic">{{signOff}}</text>
+<text x="250" y="322" text-anchor="middle" font-family="'Pinyon Script', cursive" font-size="29" fill="{{ink}}" >{{names}}</text>
+</g>
+</svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"paper":{"editor":"color","default":"#F7F3EA"},"ink":{"editor":"color","default":"#4A1C24"},"initials":{"editor":"text","default":"É H"},"textShow":{"editor":"text","default":"inline"},"guest":{"editor":"text","default":"Dear Marie,"},"guestSize":{"editor":"text","default":"40"},"m1":{"editor":"text","default":"We could not imagine"},"m2":{"editor":"text","default":"this day without you."},"m3":{"editor":"text","default":"Thank you for being here."},"m4":{"editor":"text","default":" "},"mSize":{"editor":"text","default":"25"},"signOff":{"editor":"text","default":"With love,"},"names":{"editor":"text","default":"Élise &amp;amp; Henri"},"$preview":{"width":500,"height":350}}'>
+class Component extends DCLogic {}
+</script>
+</body>
+</html>

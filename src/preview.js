@@ -255,6 +255,64 @@
     const d = new Date(f.weddingDate + 'T12:00:00');
     return { dateRoman: `${d.getDate()} · ${roman(d.getMonth() + 1)}`, yearRoman: roman(d.getFullYear()) };
   };
+  // The salon suites (Montvallon, Ondine, Riva, Les Cygnes, Le Cygne): the same words, laid out each its own way.
+  const splitIni = (t) => { const p = (t || '').split(/[\s&.,·]+/).filter(Boolean); return p.length > 1 ? p : (p[0] || '').length === 2 ? [...p[0]] : p; };
+  function salon(w, f) {
+    const dc = capsDate(w) && capsDate(w).toUpperCase();
+    const yt = w.yearWords && (w.timeWords ? `${w.yearWords} · ${w.fr ? 'À' : 'AT'} ${w.timeWords.toUpperCase()}` : w.yearWords);
+    const ini = splitIni(w.initialsSpace);
+    const out = {
+      headTop: w.fr ? 'AVEC LEURS FAMILLES' : undefined, request: w.fr ? 'vous prient d’assister à leur mariage' : undefined,
+      name1: w.name1, name2: w.name2, name1Size: fit(w.name1, 72, 9), name2Size: fit(w.name2, 72, 9),
+      dateCaps: dc, dateSize: fit(dc, 11.4, 34), yearTime: yt, yearSize: fit(yt, 9.6, 50),
+      venue: w.venue, venueSize: fit(w.venue, 22, 30), town: w.town,
+      evening: w.reception ? (w.fr ? `puis à ${w.reception}` : `and afterwards at ${w.reception}`) : w.fr ? 'dîner & soirée dansante' : undefined,
+      i1: ini[0] || undefined, i2: ini[1] || undefined, initials: w.initialsSpace
+    };
+    return out;
+  }
+  Object.assign(MAP, {
+    'Montvallon-Invitation': (w, f) => { const o = salon(w, f); const a = w.name1 && w.name1.toUpperCase(), b = w.name2 && w.name2.toUpperCase();
+      return { ...o, name1Caps: a, name2Caps: b, name1CapsSize: fit(a, 34, 9), name2CapsSize: fit(b, 34, 9), andWord: w.fr ? 'et' : undefined, inviteLine: w.fr ? 'vous invitent à leur mariage' : undefined }; },
+    'Ondine-Invitation': (w, f) => salon(w, f),
+    'Riva-Invitation': (w, f) => { const o = salon(w, f); return { ...o, kicker: w.fr ? 'NOUS NOUS MARIONS' : undefined, name1Size: fit(w.name1, 88, 8), name2Size: fit(w.name2, 88, 8), dateLine: w.dateLine, dateLineSize: fit(w.dateLine, 20, 36), yearWords: w.yearWords, timeCaps: w.timeWords && `${w.fr ? 'À' : 'AT'} ${w.timeWords.toUpperCase()}`, venueSize: fit(w.venue, 24, 28) }; },
+    'Cygnes-Invitation': (w, f) => { const o = salon(w, f); const d = w.dateCaps || o.dateCaps;
+      return { ...o, name1Size: fit(w.name1, 64, 10), name2Size: fit(w.name2, 64, 10), request: w.fr ? 'avec leurs familles, vous invitent à leur mariage' : undefined, dateCaps: d, dateSize: fit(d, 11, 38), venueSize: fit(w.venue, 21, 30) }; },
+    'Cygne-Invitation': (w, f) => { const o = salon(w, f); const d = w.dateCaps || o.dateCaps; return { ...o, dateCaps: d, dateSize: fit(d, 11, 38), name1Size: fit(w.name1, 62, 10), name2Size: fit(w.name2, 62, 10), venueSize: fit(w.venue, 19, 32), evening: w.timeWords ? (w.fr ? `à ${w.timeWords}` : `at ${w.timeWords}`) : undefined }; }
+  });
+  MAP['Salon-Invitation'] = (w, f) => { const o = MAP['Montvallon-Invitation'](w, f); const t = w.timeWords && w.timeWords.toUpperCase();
+    const d = w.dateCaps && (t ? `${w.dateCaps} · ${t}` : w.dateCaps);
+    const ev = w.reception ? (w.fr ? `PUIS À ${w.reception}` : `AND AFTERWARDS AT ${w.reception}`).toUpperCase() : w.fr ? 'DÎNER & SOIRÉE DANSANTE' : undefined;
+    return { ...o, name1CapsSize: fit(o.name1Caps, 46, 10), name2CapsSize: fit(o.name2Caps, 46, 10), andWord: w.fr ? 'et' : undefined, dateCaps: d, dateSize: fit(d, 10.8, 42), venueSize: fit(w.venue, 21, 30), evCaps: ev,
+      request: w.fr ? 'vous prient d’assister à leur mariage' : undefined }; };
+  // Glicine, Vigna, Zagara, Hollis: blank venue/town lines stay blank instead of showing the sample place.
+  const place = (w) => (w.name1 || w.venue ? { venue: w.venue || '\u00a0', town: w.venue ? (w.town || '\u00a0') : '\u00a0' } : {});
+  for (const n of ['Glicine', 'Vigna', 'Zagara']) {
+    MAP[n + '-Invitation'] = (w, f) => { const o = salon(w, f);
+      return { ...o, ...place(w), name1Size: fit(w.name1, 62, 9), name2Size: fit(w.name2, 62, 9), venueSize: fit(w.venue, 22, 30), andWord: w.fr ? 'et' : undefined,
+        evening: w.reception ? o.evening : w.fr ? 'dîner & soirée dansante' : (w.name1 ? 'dinner and dancing to follow' : undefined) }; };
+  }
+  MAP['Hollis-Invitation'] = (w, f) => { const o = salon(w, f); const hosts = (f.hosts || '').trim();
+    const ini = splitIni(w.initialsSpace);
+    return { ...o, ...place(w), ...romanDate(f), name1Size: fit(w.name1, 58, 9), name2Size: fit(w.name2, 58, 9), venueSize: fit(w.venue, 22, 30), i1: ini[0] || undefined, i2: ini[1] || undefined,
+      headTop: hosts ? hosts.toUpperCase() : w.name1 ? (w.fr ? 'AVEC LEURS FAMILLES' : 'TOGETHER WITH THEIR FAMILIES') : undefined,
+      request1: !w.name1 && !hosts ? undefined : hosts ? (w.fr ? 'ont l’honneur de vous inviter' : 'request the pleasure of your company') : (w.fr ? 'vous invitent à célébrer' : 'invite you to celebrate'),
+      request2: !w.name1 && !hosts ? undefined : hosts ? (w.fr ? 'au mariage de' : 'at the marriage of') : (w.fr ? 'le mariage de' : 'the marriage of'),
+      andWord: w.name1 ? (w.fr ? 'et' : 'and') : undefined,
+      evening: w.reception ? o.evening : w.name1 ? '\u00a0' : undefined,
+      town: w.reception ? (w.fr ? 'RÉCEPTION À SUIVRE' : 'RECEPTION TO FOLLOW') : (w.town || (w.name1 ? '\u00a0' : undefined)) }; };
+  MAP['Hollis-Details'] = (w) => { const ini = splitIni(w.initialsSpace); return { ...detailsFit(w), i1: ini[0] || undefined, i2: ini[1] || undefined }; };
+  for (const n of ['Glicine', 'Vigna', 'Zagara', 'Hollis']) {
+    if (!MAP[n + '-Details']) MAP[n + '-Details'] = (w) => detailsFit(w);
+    MAP[n + '-RSVP'] = (w) => rsvpCaps(w);
+    MAP[n + '-Flatlay'] = (w, f) => ({ ...MAP[n + '-Details'](w, f), ...MAP[n + '-RSVP'](w, f), ...MAP[n + '-Invitation'](w, f), initials: w.initialsSpace });
+  }
+  for (const n of ['Montvallon', 'Ondine', 'Riva', 'Cygnes', 'Cygne', 'Salon']) {
+    MAP[n + '-Details'] = (w) => ({ ...detailsFit(w), ...(n === 'Ondine' ? { i1: splitIni(w.initialsSpace)[0], i2: splitIni(w.initialsSpace)[1] } : {}) });
+    MAP[n + '-RSVP'] = (w) => rsvpCaps(w);
+    MAP[n + '-Flatlay'] = (w, f) => ({ ...MAP[n + '-Details'](w, f), ...MAP[n + '-RSVP'](w, f), ...MAP[n + '-Invitation'](w, f), initials: w.initialsSpace });
+  }
+
   // The dress code card: the code the couple chose, their colours, and what to avoid.
   function attireProps(w, f) {
     const A = window.AttireArt;
@@ -295,6 +353,84 @@
     return out;
   }
   MAP['Attire-Card'] = (w, f) => attireProps(w, f);
+
+  // A note for every guest. f._i picks the guest; f._blank leaves the words off (for notes written by hand).
+  const initialsOf = (w) => (w.initialsSpace ? w.initialsSpace : undefined);
+  const wrap = (text, max) => { const out = []; let cur = ''; for (const word of String(text).split(/\s+/)) { if ((cur + ' ' + word).trim().length > max && cur) { out.push(cur); cur = word; } else cur = (cur + ' ' + word).trim(); } if (cur) out.push(cur); return out; };
+  MAP['Note-Card'] = (w, f) => {
+    const out = { initials: initialsOf(w), names: couple(w), signOff: w.fr ? 'Avec tout notre amour,' : undefined, textShow: f._blank ? 'none' : 'inline' };
+    const list = window.Guests ? window.Guests.notes(f.noteList) : [];
+    const g = list.length ? list[Math.max(0, Math.min(list.length - 1, Number(f._i) || 0))] : null;
+    if (g) { out.guest = (w.fr ? 'Chère ' : 'Dear ') + g.name + ','; out.guestSize = fit(out.guest, 40, 22); }
+    const text = (g && g.text) || String(f.noteMessage || '').trim();
+    if (text) {
+      let lines = [], size = 25;
+      for (const [s, max] of [[25, 30], [22, 35], [19.5, 40], [17.5, 46]]) { lines = wrap(text, max); size = s; if (lines.length <= 4) break; }
+      lines = lines.slice(0, 4);
+      const pad = Math.floor((4 - lines.length) / 2);
+      for (let i = 0; i < 4; i++) out['m' + (i + 1)] = lines[i - pad] || ' ';
+      out.mSize = String(size);
+    }
+    return out;
+  };
+  // The Wish Library. Four prompts, one per printed card design.
+  const PROMPTS = { en: ['My wish for you…', 'My advice for your first year', 'Open on your first anniversary', 'A memory of today'], fr: ['Mon vœu pour vous…', 'Un conseil pour votre première année', 'À ouvrir pour votre premier anniversaire', 'Un souvenir de ce jour'] };
+  const yearOf = (f) => (f.weddingDate ? new Date(f.weddingDate + 'T12:00:00').getFullYear() : null);
+  // The wedding party portrait: the couple, their bridesmaids and groomsmen in the chosen colours, each name beneath.
+  const xmlEsc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const SUITS = { charcoal: '#2F3139', navy: '#25304A', ivory: '#EDE6D6', sand: '#CDBB9C', sage: '#A9B596', olive: '#6E7A50', bordeaux: '#5A1E29', taupe: '#A99A82' };
+  function partyFrom(f) {
+    const maids = [], men = [];
+    const lines = String(f.partyList || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean).slice(0, 12);
+    lines.forEach((l, i) => {
+      const m = l.match(/^(.*?)(?:\s+[-–—]\s+|\s*,\s*|\t)(.+)$/), name = (m ? m[1] : l).slice(0, 24), role = (m ? m[2] : '').slice(0, 26);
+      const him = /\b(best ?man|groomsm[ae]n|usher|page|brother of the groom|man of hono(u)?r|témoin|garçon)\b/i.test(role), her = /\b(maid|bridesmaid|matron|flower girl|demoiselle|sister of the bride|témoin de la mariée)\b/i.test(role);
+      ((him && !her) || (!him && !her && i % 2) ? men : maids).push({ name, role });
+    });
+    if (!lines.length) { for (let i = 0; i < Math.max(0, Math.min(6, parseInt(f.maidsCount, 10) || 3)); i++) maids.push({ name: '', role: '' }); for (let i = 0; i < Math.max(0, Math.min(6, parseInt(f.menCount, 10) || 3)); i++) men.push({ name: '', role: '' }); }
+    return { maids: maids.slice(0, 6), men: men.slice(0, 6) };
+  }
+  MAP['Party-Portrait'] = (w, f) => {
+    const AA = window.AttireArt;
+    if (!AA) return {};
+    const ids = String(f.attireColours || '').split(',').filter((x) => AA.colourOf(x)).slice(0, 5);
+    const cols = ids.length ? ids : ['sage', 'olive', 'champagne', 'gold'];
+    const { maids, men } = partyFrom(f);
+    const p = AA.party({ colours: cols.map(AA.colourOf), maids: maids.length, men: men.length, groomSuit: SUITS[f.groomSuit] || SUITS.charcoal });
+    // names: the first bridesmaid listed stands next to the bride, the first groomsman next to the groom
+    const label = [];
+    let mi = maids.length - 1, gi = 0;
+    p.people.forEach((pp) => {
+      let who;
+      if (pp.bride) who = { name: w.name1 || '', role: '' };
+      else if (pp.kind === 'w') who = maids[mi--];
+      else if (pp.x === 50) who = { name: w.name2 || '', role: '' };
+      else who = men[gi++];
+      if (who && who.name) label.push(`<text x="${pp.x + (pp.kind === 'w' ? -2 : 2)}" y="316" text-anchor="middle" font-family="'Cormorant Garamond',serif" font-size="10.5" font-weight="600" fill="#4A1C24">${xmlEsc(who.name)}</text>` + (who.role ? `<text x="${pp.x + (pp.kind === 'w' ? -2 : 2)}" y="327" text-anchor="middle" font-family="'Cormorant Garamond',serif" font-size="7.6" font-style="italic" fill="#6b4540">${xmlEsc(who.role)}</text>` : ''));
+    });
+    const partyRaw = `<svg x="22" y="168" width="456" height="350" viewBox="${p.left} -10 ${p.width} 344" preserveAspectRatio="xMidYMax meet"><defs>${AA.defs()}</defs>${p.svg}${label.join('')}</svg>`;
+    const step = cols.length > 4 ? 76 : 88, x0 = 250 - ((cols.length - 1) * step) / 2;
+    const swatchRaw = cols.map((id, i) => `<circle cx="${x0 + i * step}" cy="552" r="15" fill="${AA.colourOf(id)}" stroke="#4A1C24" stroke-opacity=".3" stroke-width=".8"/><text x="${x0 + i * step}" y="584" text-anchor="middle" font-family="'Cormorant SC',serif" font-size="7.4" font-weight="600" letter-spacing=".8" fill="#4A1C24">${xmlEsc(AA.nameOf(id).toUpperCase())}</text>`).join('');
+    return { names: couple(w), dateCaps: dayLine(w, f), partyRaw, swatchRaw };
+  };
+  MAP['Wish-Card'] = (w, f) => {
+    const y = yearOf(f), p = PROMPTS[w.fr ? 'fr' : 'en'];
+    return { prompt: p[(Number(f._i) || 0) % 4], cardTag: w.initialsSpace && y ? `${w.initialsSpace.replace(' ', ' & ')} · ${roman(y)}` : undefined };
+  };
+  MAP['Wish-Sign'] = (w, f) => {
+    const out = { ofNames: couple(w) && (w.fr ? 'de ' : 'of ') + couple(w), dateCaps: dayLine(w, f) };
+    if (w.fr) Object.assign(out, { step1: 'prenez une carte', step2: 'écrivez un vœu', step3: 'rangez-le dans le tiroir', shy: 'Loin d’ici, ou un peu timide ?', scan: 'SCANNEZ POUR LAISSER UN VŒU' });
+    const url = f.wishUrl || (typeof location !== 'undefined' && /^https?:/.test(location.protocol) ? location.origin + '/wishes.html?demo' : '');
+    if (url && window.QR) { const q = window.QR.make(url); out.qrPath = q.d; out.qrScale = (96 / q.size).toFixed(3); }
+    return out;
+  };
+  // Six divider cards with tabs at the left, middle and right, so all six can be read standing in a box.
+  const DIVIDERS = { en: [['WISHES', 'Wishes', 'for the years ahead'], ['ADVICE', 'Advice', 'from those who know'], ['MEMORIES', 'Memories', 'of this day'], ['FOR YEAR ONE', 'For year one', 'read on your first anniversary'], ['HARD DAYS', 'For hard days', 'open when you need it'], ['OPEN IN', 'Open in ten years', 'ten years from today']],
+    fr: [['VŒUX', 'Vœux', 'pour les années à venir'], ['CONSEILS', 'Conseils', 'de ceux qui savent'], ['SOUVENIRS', 'Souvenirs', 'de ce jour'], ['PREMIÈRE ANNÉE', 'Première année', 'à lire pour votre anniversaire'], ['JOURS DIFFICILES', 'Jours difficiles', 'à ouvrir quand il le faut'], ['À OUVRIR EN', 'Dans dix ans', 'à ouvrir dans dix ans']] };
+  MAP['Wish-Dividers'] = (w, f) => {
+    const i = Math.max(0, Math.min(5, Number(f._i) || 0)), d = DIVIDERS[w.fr ? 'fr' : 'en'][i], y = yearOf(f), x = [28, 180, 332][i % 3];
+    return { tab: i === 5 && y ? `${d[0]} ${y + 10}` : i === 5 ? (w.fr ? 'DANS DIX ANS' : 'IN TEN YEARS') : d[0], title: d[1], sub: d[2], tx0: String(x), tx1: String(x + 14), tx2: String(x + 126), tx3: String(x + 140), tcx: String(x + 70), tag: w.initialsSpace && y ? `${w.initialsSpace.replace(' ', ' & ')} · ${roman(y)}` : undefined };
+  };
 
   // Wedding-day pieces. f._i picks which guest, table or envelope to draw (the print files draw each one).
   const dayLine = (w, f) => {
@@ -420,7 +556,8 @@
       const custom = MAP[name] ? MAP[name](words(form), form) : {};
       const vals = { ...defaults, ...(colours || {}) };
       for (const [k, v] of Object.entries(custom)) if (v !== undefined && v !== null && v !== '') vals[k] = v;
-      liveEl.querySelector('.art-inner').innerHTML = tpl.innerHTML.replace(/\{\{\s*([\w.]+)\s*\}\}/g, (_, k) => esc(vals[k] ?? ''));
+      // keys ending in Raw are drawings our own code made (names inside them are escaped there); everything else is escaped here
+      liveEl.querySelector('.art-inner').innerHTML = tpl.innerHTML.replace(/\{\{\s*([\w.]+)\s*\}\}/g, (_, k) => (/Raw$/.test(k) && custom[k] ? custom[k] : esc(vals[k] ?? '')));
     }
   };
 })();

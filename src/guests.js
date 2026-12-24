@@ -67,16 +67,28 @@
     });
   }
 
+  // Notes: one guest (or household) per line, with an optional personal line after a colon:
+  //   "Marie & Luc: We can't wait to dance with you again."  Anyone without one gets the couple's message.
+  function notes(text) {
+    return String(text || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean).slice(0, 1000).map((l) => {
+      const i = l.indexOf(':');
+      return i > 0 ? { name: clean(l.slice(0, i), 60), text: clean(l.slice(i + 1), 260) } : { name: clean(l, 60), text: '' };
+    }).filter((n) => n.name);
+  }
+  const wishCount = (form) => (form.wishCount === undefined || form.wishCount === '' ? 0 : Math.max(20, Math.min(500, parseInt(form.wishCount, 10) || 0)));
+
   // How many of each piece a printed order needs.
   function counts(form) {
     return {
       guests: Math.max(0, parseInt(form.guests, 10) || 0),
       names: list(form.guestList).length,
       tables: tableCount(form),
-      addresses: addresses(form.addresses).length
+      addresses: addresses(form.addresses).length,
+      notes: notes(form.noteList).length,
+      wishes: wishCount(form)
     };
   }
 
-  const api = { list, tables, tableCount, tableNames, tableWord, addresses, menu, counts };
+  const api = { list, tables, tableCount, tableNames, tableWord, addresses, menu, notes, counts };
   root.Guests = api;
 })(typeof window !== 'undefined' ? window : globalThis);

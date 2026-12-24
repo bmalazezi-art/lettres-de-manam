@@ -128,6 +128,13 @@ systemctl reload caddy
 
 Open `https://lettresdemanam.com`. It should show the shop with the padlock.
 
+## Payment by bank transfer
+
+Fill in `accountHolder` and `iban` under `bankTransfer` in `src/shop-config.js`. While Paysera is off, customers then see
+the account and get it by email (copied to `SHOP_EMAIL`), and the order waits as "awaiting bank transfer".
+When the money arrives, set the order to **paid** in `/admin`, save, then press **Make the files**.
+If the IBAN is empty, the shop works as described next.
+
 ## Opening without payment (PAYMENTS=off)
 
 You can open the shop before Paysera is ready. With `PAYMENTS=off` in `.env`:

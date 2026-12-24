@@ -7,16 +7,21 @@ import { renderOrder, renderThankYou } from './render.mjs';
 import { loadCatalog } from '../build.mjs';
 import { sendMail, mailConfigured } from './mailer.mjs';
 import { isLettre, newLettreKey } from './lettre.mjs';
+import { openWishLibrary } from './wishes.mjs';
 
 export async function deliverOrder(root, env, orderId) {
   openDb(root);
   const order = getOrder(String(orderId).replace(/[^\w-]/g, ''));
   if (!order) throw new Error('Order not found: ' + orderId);
+  if (order.cleanedAt) throw new Error('the wording of this order was deleted under the privacy policy');
   const save = () => saveOrder(order);
   const outDir = join(root, 'orders', 'files', order.id);
   const digital = order.format === 'digital';
 
   if (isLettre(order)) return deliverLettre(env, order, save);
+  // The Wish Library: its private key, and the link the QR code on the sign points to.
+  const wishLinks = openWishLibrary(order, env.SITE_URL);
+  if (wishLinks) save();
   const files = await renderOrder(root, order, outDir, digital ? ['pdf', 'png'] : ['pdf']);
   // Every printed box gets a "Merci" card with the couple's names.
   if (!digital) files.push(...(await renderThankYou(root, order, outDir)));
@@ -79,7 +84,16 @@ export async function deliverOrder(root, env, orderId) {
   }
   order.deliveredAt = new Date().toISOString();
   save();
-  return { status: order.status, files: order.files, mail: mailConfigured(env) };
+  if (wishLinks && order.email) {
+    // The couple's own links: the one their guests use, and their private library.
+    await sendMail(env, {
+      to: order.email, bcc: env.SHOP_EMAIL || undefined, subject: `Your Wish Library is open · ${order.id}`,
+      text: [`Dear ${order.fullName || 'friend'},`, '', 'Your Wish Library is open. Guests who scan the QR code on your sign can leave a wish here:', wishLinks.guests, '',
+        'You can send that link to anyone who cannot be there, too.', '', 'Read every wish in your private library (keep this link to yourselves):', wishLinks.couple, '',
+        `The library stays open until ${order.wishUntil}, twelve months after your wedding. Print or save the wishes you love before then.`, '', 'With love,', 'Lettres de Manam'].join('\n')
+    }).catch(() => {});
+  }
+  return { status: order.status, files: order.files, mail: mailConfigured(env), wishLinks };
 }
 
 // Digital letters: no files to make. The couple gets their invitation link and a private page for the replies.
@@ -89,6 +103,7 @@ async function deliverLettre(env, order, save) {
   const link = `${site}/lettre.html?id=${order.id}`;
   const repliesLink = `${site}/lettre-replies.html?id=${order.id}&k=${order.lettreKey}`;
   order.lettreLink = link;
+  const wishLinks = openWishLibrary(order, env.SITE_URL);
   const names = [order.name1, order.name2].filter(Boolean).join(' & ');
   const wish = (loadCatalog().SHOP.thankYouCard || {}).message;
   const result = await sendMail(env, {
@@ -106,6 +121,9 @@ async function deliverLettre(env, order, save) {
       '',
       'Your guests reply on the invitation itself. See every reply here (this page is only for you two, please keep it private):',
       repliesLink,
+      '',
+      'Your letter also has a Wish Library: guests can leave you a wish from the letter. Read them here (private too):',
+      wishLinks.couple,
       '',
       `Your order number is ${order.id}. If any wording needs changing, simply reply to this email and we will update your letter.`,
       '',

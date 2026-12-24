@@ -57,4 +57,13 @@
     form.scrollIntoView({ behavior: 'smooth', block: 'center' });
     setTimeout(() => { form.name1.focus({ preventScroll: true }); form.classList.remove('glow'); void form.offsetWidth; form.classList.add('glow'); }, 600);
   });
+
+  // Kind words from couples (shop-config.js → reviews). Hidden until there is at least one.
+  const reviews = ((window.SHOP && window.SHOP.reviews) || []).filter((r) => r && r.quote && r.names);
+  const box = document.querySelector('[data-reviews]');
+  if (box && reviews.length) {
+    const esc = (v) => String(v || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    box.innerHTML = reviews.slice(0, 6).map((r) => `<figure class="review"><blockquote>“${esc(r.quote)}”</blockquote><figcaption><b>${esc(r.names)}</b>${r.place ? ` · ${esc(r.place)}` : ''}${r.suite ? `<span>${esc(r.suite)}</span>` : ''}</figcaption></figure>`).join('');
+    box.closest('section').hidden = false;
+  }
 })();

@@ -8,7 +8,8 @@
   const frame = $('livePreview');
   const DRAFT = 'lettre-draft';
 
-  const price = (design) => P.afterSale(P.digital('l_' + design, 'lettre'));
+  const price = (design) => Math.round(P.afterSale(P.digital('l_' + design, 'lettre')) * (1 - (window.PROMO ? window.PROMO.percentOff : 0) / 100) * 100) / 100;
+  addEventListener('promo-change', () => { $('letterTotal').textContent = priceText(design()); });
   const priceText = (d) => (price(d) ? P.money(price(d)) : 'Price coming soon');
   document.querySelectorAll('[data-letter-price]').forEach((el) => { if (price('bordeaux')) el.textContent = `${P.money(price('bordeaux'))} · one price, as many guests as you like`; });
 
@@ -22,21 +23,23 @@
 
   try { const names = JSON.parse(localStorage.getItem('mv-names') || 'null'); if (names) for (const k of ['name1', 'name2', 'weddingDate']) { const el = form.elements[k]; if (el && !el.value && names[k]) el.value = names[k]; } } catch (e) { /* ignore */ }
 
-  const fields = ['name1', 'name2', 'hosts', 'weddingDate', 'weddingTime', 'ceremony', 'town', 'venueAddress', 'rsvpBy', 'programme', 'story', 'details', 'video', 'opensOn', 'attireCode', 'attireColours', 'attireAvoid', 'attireNote'];
+  const fields = ['name1', 'name2', 'hosts', 'weddingDate', 'weddingTime', 'ceremony', 'town', 'venueAddress', 'rsvpBy', 'programme', 'story', 'details', 'menu', 'video', 'opensOn', 'attireCode', 'attireColours', 'attireAvoid', 'attireNote', 'guestNotes'];
   const design = () => form.elements.design.value || 'bordeaux';
   const letterData = () => {
     const v = (k) => (form.elements[k] ? form.elements[k].value : '');
-    return { design: design(), w: { name1: v('name1'), name2: v('name2'), hosts: v('hosts'), date: v('weddingDate'), time: v('weddingTime'), venue: v('ceremony'), town: v('town'), address: v('venueAddress'), rsvpBy: v('rsvpBy'), programme: v('programme'), story: v('story'), details: v('details'), video: v('video') ? 'preview' : '', opensOn: v('opensOn'), attireCode: v('attireCode'), attireColours: v('attireColours'), attireAvoid: v('attireAvoid'), attireNote: v('attireNote') } };
+    return { design: design(), w: { name1: v('name1'), name2: v('name2'), hosts: v('hosts'), date: v('weddingDate'), time: v('weddingTime'), venue: v('ceremony'), town: v('town'), address: v('venueAddress'), rsvpBy: v('rsvpBy'), programme: v('programme'), story: v('story'), details: v('details'), menu: v('menu'), video: v('video') ? 'preview' : '', opensOn: v('opensOn'), attireCode: v('attireCode'), attireColours: v('attireColours'), attireAvoid: v('attireAvoid'), attireNote: v('attireNote'), guestNotes: v('guestNotes') } };
   };
 
   // The preview asks for the wording when it loads; we answer with what is in the form.
   addEventListener('message', (e) => {
     if (e.origin === location.origin && e.data && e.data.lettreReady && e.source === frame.contentWindow) frame.contentWindow.postMessage({ lettre: letterData() }, location.origin);
   });
-  const load = (opened) => { frame.src = `lettre.html?preview${opened ? '&open' : ''}&d=${design()}&t=${Date.now()}`; };
+  const paperOnly = document.querySelector('[data-paper-only]');
+  const showPaper = () => { if (paperOnly) paperOnly.hidden = !['post', 'postbordeaux', 'gazette'].includes(design()); };
+  const load = (opened) => { showPaper(); frame.src = `lettre.html?preview${opened ? '&open' : ''}&d=${design()}&t=${Date.now()}`; };
   let timer;
   const refresh = () => {
-    clearTimeout(timer);
+    clearTimeout(timer); showPaper();
     timer = setTimeout(() => load(true), 450);
     $('letterTotal').textContent = priceText(design());
     $('fullBtn').href = `lettre.html?d=${design()}`;
@@ -50,7 +53,7 @@
   $('fullBtn').href = `lettre.html?d=${design()}`;
   // choosing a design from the demo phones at the top
   const hash = new URLSearchParams(location.hash.replace(/^#order\??/, ''));
-  if (['bordeaux', 'olive', 'avion', 'riviera'].includes(hash.get('d'))) { form.elements.design.value = hash.get('d'); refresh(); }
+  if (['bordeaux', 'olive', 'avion', 'riviera', 'post', 'postbordeaux', 'gazette'].includes(hash.get('d'))) { form.elements.design.value = hash.get('d'); refresh(); }
 
   const err = $('formError');
   form.addEventListener('submit', async (e) => {
@@ -77,6 +80,7 @@
       quantity: 1,
       initials: `${(data.name1 || ' ')[0]} & ${(data.name2 || ' ')[0]}`,
       estimatedTotal: price(d) ? P.money(price(d)) : null,
+      promoCode: window.PROMO ? window.PROMO.code : undefined,
       approvedPreview: true,
       submittedAt: new Date().toISOString()
     };
@@ -91,6 +95,7 @@
       $('thanksEmail').textContent = order.email;
       // While online payment is off, the server says how payment will happen.
       if (out.note) { const p = document.createElement('p'); p.className = 'muted'; p.textContent = out.note; const a = $('thanks').querySelector('a.btn'); a ? $('thanks').insertBefore(p, a) : $('thanks').appendChild(p); }
+      window.showBankPayment($('payBox'), out.bank);
       document.querySelector('#order .order-layout').hidden = true;
       $('thanks').hidden = false; $('thanks').focus();
       $('order').scrollIntoView({ behavior: 'smooth' });

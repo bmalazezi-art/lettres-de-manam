@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Wedding party portrait</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pinyon+Script&amp;family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Cormorant+SC:wght@500&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width:500px;height:625px;position:relative;background:{{paper}}">
+<svg width="500" height="625" viewBox="0 0 500 625" aria-hidden="true" style="position:absolute;inset:0">
+<rect x="18" y="18" width="464" height="589" fill="none" stroke="{{ink}}" stroke-opacity=".45" stroke-width=".8"></rect><rect x="23" y="23" width="454" height="579" fill="none" stroke="{{ink}}" stroke-opacity=".22" stroke-width=".5"></rect>
+<text x="250" y="96" text-anchor="middle" font-family="'Pinyon Script', cursive" font-size="52" fill="{{ink}}" >{{names}}</text>
+<text x="250" y="128" text-anchor="middle" font-family="'Cormorant SC', 'Cormorant Garamond', Georgia, serif" font-size="10" fill="{{ink}}" letter-spacing="3" font-weight="600">{{dateCaps}}</text>
+<g stroke="{{ink}}" stroke-width=".8" fill="none" opacity=".75"><path d="M194 150H243M257 150H306"></path><path d="M250 146L254 150L250 154L246 150Z" fill="{{ink}}"></path></g>
+{{partyRaw}}
+{{swatchRaw}}
+</svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"paper":{"editor":"color","default":"#F7F3EA"},"ink":{"editor":"color","default":"#4A1C24"},"names":{"editor":"text","default":"Élise &amp;amp; Henri"},"dateCaps":{"editor":"text","default":"THE FOURTEENTH OF AUGUST · MMXXVII"},"partyRaw":{"editor":"text","default":" "},"swatchRaw":{"editor":"text","default":" "},"$preview":{"width":500,"height":625}}'>
+class Component extends DCLogic {}
+</script>
+</body>
+</html>

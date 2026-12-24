@@ -1,0 +1,85 @@
+/* The Wedding Post / La Gazette du Mariage: the digital wedding newspaper (lettre.html with a newspaper design). */
+body.journal{--ink:#141414;--paper:#EFECE4;--soft:#5b5a55;--rule:#141414;--desk:#E2DDD2;
+  margin:0;min-height:100vh;background:var(--paper);color:var(--ink);font-family:'Old Standard TT',Georgia,serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+html:has(body.journal){height:auto}
+body.journal{height:auto!important;overflow-y:auto!important}
+body.journal.v-postbordeaux{--ink:#5A1E29;--paper:#F6F0E4;--soft:#7a5a5e;--rule:#5A1E29;--desk:#EADFCF}
+.journal *{box-sizing:border-box}
+.journal .paper{max-width:560px;margin:0 auto;padding:18px 16px 46px}
+.journal .top{display:flex;justify-content:space-between;gap:10px;font:700 8.5px/1.2 'Old Standard TT';letter-spacing:.14em;text-transform:uppercase;padding-bottom:6px}
+.journal .mast{text-align:center;font:900 clamp(36px,11.5vw,58px)/.95 'Playfair Display',serif;letter-spacing:-.5px;margin:4px 0 6px;text-transform:uppercase}
+.journal.v-gazette .mast{font:400 clamp(34px,10.5vw,54px)/1 'UnifrakturMaguntia',serif;text-transform:none;letter-spacing:0}
+.journal .dl{border-top:3px double var(--rule);border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;gap:10px;font:700 8.5px/1.2 'Old Standard TT';letter-spacing:.12em;text-transform:uppercase;padding:6px 0}
+.journal .head{text-align:center;margin:16px 0 4px;font:900 clamp(32px,10.4vw,50px)/.98 'Playfair Display',serif;text-transform:uppercase;letter-spacing:-.5px;overflow-wrap:anywhere}
+.journal .deck{text-align:center;font:italic 400 16px/1.35 'Playfair Display',serif;margin:8px 6px 14px}
+.journal .by{text-align:center;font:700 8.5px/1.4 'Old Standard TT';letter-spacing:.2em;text-transform:uppercase;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:6px 0;margin-bottom:14px}
+.journal .eng{border:1px solid var(--rule);padding:6px;background:rgba(255,255,255,.18)}
+.journal .eng svg{display:block;width:100%;height:auto;color:var(--ink)}
+.journal .cap{font:italic 11.5px/1.35 'Old Standard TT';margin:6px 2px 0;color:var(--soft)}
+.journal .links{display:flex;gap:8px;margin-top:10px}
+.journal .links a{flex:1;text-align:center;border:1px solid var(--ink);color:var(--ink);text-decoration:none;font:700 9.5px 'Old Standard TT';letter-spacing:.18em;text-transform:uppercase;padding:9px 4px}
+.journal h2{font:900 13px/1 'Playfair Display',serif;letter-spacing:.16em;text-transform:uppercase;border-top:2px solid var(--rule);border-bottom:1px solid var(--rule);padding:6px 0 5px;margin:24px 0 10px;text-align:center}
+.journal .jcount{display:flex;justify-content:center;gap:0;border:1px solid var(--rule);margin-top:14px}
+.journal .jcount div{flex:1;text-align:center;padding:8px 2px;border-right:1px solid var(--rule)}.journal .jcount div:last-child{border-right:0}
+.journal .jcount b{display:block;font:900 24px/1 'Playfair Display'}.journal .jcount small{font:700 8px 'Old Standard TT';letter-spacing:.16em;text-transform:uppercase}
+.journal .cols{column-count:2;column-gap:16px;column-rule:1px solid var(--rule);font:13px/1.45 'Old Standard TT';text-align:justify;hyphens:auto}
+.journal .cols p{margin:0 0 8px}
+.journal .cols p.first::first-letter{float:left;font:900 46px/.8 'Playfair Display',serif;padding:4px 5px 0 0}
+.journal .cols h3{font:700 14.5px/1.15 'Playfair Display',serif;margin:0 0 6px;text-align:left;break-after:avoid}
+.journal .cols h3 small{display:block;font:700 8.5px 'Old Standard TT';letter-spacing:.18em;margin-bottom:2px}
+.journal .note{border:1px solid var(--rule);padding:12px 14px;margin-top:18px;text-align:center}
+.journal .note b{display:block;font:900 11px 'Playfair Display';letter-spacing:.16em;text-transform:uppercase;margin-bottom:6px}
+.journal .note p{margin:0;font:italic 15px/1.45 'Playfair Display'}
+.journal .day{list-style:none;padding:0;margin:0;border-top:1px solid var(--rule)}
+.journal .day li{display:flex;gap:12px;padding:9px 0;border-bottom:1px dotted var(--rule);font:13.5px/1.3 'Old Standard TT'}
+.journal .day b{font:900 15px 'Playfair Display';min-width:52px}
+.journal .day i{display:block;color:var(--soft);font-size:12px}
+.journal .two{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--rule);margin-top:20px}
+.journal .two>div{padding:10px 10px 12px}.journal .two>div:first-child{border-right:1px solid var(--rule);padding-left:0}
+.journal .two h4{font:900 11px 'Playfair Display';letter-spacing:.16em;text-transform:uppercase;margin:0 0 6px}
+.journal .two p{margin:0;font:12.5px/1.4 'Old Standard TT'}
+.journal .wx{font:900 30px/1 'Playfair Display';margin-bottom:2px}
+.journal .menu{text-align:center;font:13.5px/1.6 'Old Standard TT'}.journal .menu em{display:block;font:italic 700 15px 'Playfair Display';margin-top:8px}
+.journal .faq dt{font:900 11px 'Playfair Display';letter-spacing:.14em;text-transform:uppercase;margin-top:10px}
+.journal .faq dd{margin:3px 0 0;font:13px/1.45 'Old Standard TT'}
+.journal .ads{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.journal .ad{border:1px solid var(--rule);padding:8px;font:11.5px/1.35 'Old Standard TT';text-align:center}
+.journal .ad b{display:block;font:900 12px 'Playfair Display';letter-spacing:.12em;text-transform:uppercase;margin-bottom:3px}
+.journal .quiz ol{margin:0;padding-left:18px;font:13px/1.5 'Old Standard TT'}.journal .quiz li{margin-bottom:8px}
+.journal .quiz button{font:12px 'Old Standard TT';color:var(--ink);background:transparent;border:1px solid var(--rule);padding:2px 9px;border-radius:12px;margin:4px 8px 0 0;cursor:pointer}
+.journal .quiz button.on{background:var(--ink);color:var(--paper)}
+.journal .video{position:relative;padding-top:56.25%;border:1px solid var(--rule)}.journal .video iframe,.journal .video .demo{position:absolute;inset:0;width:100%;height:100%;border:0}
+.journal .video .demo{display:flex;align-items:center;justify-content:center;font:italic 14px 'Old Standard TT'}
+.journal .btn{display:block;width:100%;text-align:center;background:var(--ink);color:var(--paper);border:0;font:700 11px 'Old Standard TT';letter-spacing:.2em;text-transform:uppercase;padding:14px;margin-top:12px;text-decoration:none;cursor:pointer}
+.journal .btn.o{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+.journal form label{display:block;font:700 9px 'Old Standard TT';letter-spacing:.18em;text-transform:uppercase;margin:14px 0 5px}
+.journal form input:not([type=radio]),.journal form select,.journal form textarea{width:100%;font:15px 'Old Standard TT';color:var(--ink);background:rgba(255,255,255,.35);border:0;border-bottom:1px solid var(--rule);padding:7px 2px;border-radius:0}
+.journal form textarea{min-height:70px;border:1px solid var(--rule);padding:8px}
+.journal .jchoice{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.journal .jchoice label{margin:0;border:1px solid var(--rule);text-align:center;padding:11px 4px;font:italic 14px 'Playfair Display';letter-spacing:0;text-transform:none;cursor:pointer}
+.journal .jchoice input{position:absolute;opacity:0}.journal .jchoice label:has(input:checked){background:var(--ink);color:var(--paper)}
+.journal .err{color:#9b1c1c;font:12.5px 'Old Standard TT';margin-top:8px;min-height:1em}
+.journal .small{font:11.5px/1.4 'Old Standard TT';color:var(--soft);margin-top:10px}.journal .small a{color:inherit}
+.journal .merci{text-align:center;padding:16px 0}.journal .merci .h{font:900 44px 'Playfair Display'}.journal .merci p{font:italic 15px/1.4 'Playfair Display'}
+.journal .photos{display:grid;grid-template-columns:1fr 1fr;gap:8px}.journal .photos img{width:100%;aspect-ratio:4/5;object-fit:cover;filter:grayscale(1) contrast(1.05);border:1px solid var(--rule);display:block}
+.journal .foot{text-align:center;font:italic 12px 'Old Standard TT';margin-top:28px;color:var(--soft)}.journal .foot a{color:inherit}
+/* the rolled paper on arrival */
+.journal #roll{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;padding:20px;
+  background:radial-gradient(ellipse at 50% 40%,#F4F1EA 0%,var(--desk) 70%,#D6D0C4 100%);transition:opacity .7s ease .9s}
+.journal.v-postbordeaux #roll{background:radial-gradient(ellipse at 50% 40%,#F7F0E6 0%,var(--desk) 70%,#DED0BC 100%)}
+.journal #roll .k,.journal #roll .t{font:700 9.5px 'Old Standard TT';letter-spacing:.3em;text-transform:uppercase;color:#6a655c}
+.journal #roll .n{font:400 40px 'Pinyon Script',cursive;color:var(--ink);margin-top:-12px}
+.journal #roll button{background:none;border:0;padding:0;cursor:pointer;display:block;width:min(370px,92vw)}
+.journal #roll svg{width:100%;height:auto;overflow:visible}
+.journal #roll .bow{transform-origin:161px 124px;transition:transform .5s ease,opacity .5s ease}
+.journal #roll .tube{transform-origin:165px 125px;transition:transform .8s cubic-bezier(.6,0,.4,1) .35s,opacity .5s ease .7s}
+.journal.untied #roll .bow{transform:translateY(40px) scale(.4) rotate(25deg);opacity:0}
+.journal.untied #roll .tube{transform:rotate(-8deg) scaleY(3.2);opacity:0}
+.journal.untied #roll{opacity:0;pointer-events:none}
+.journal #roll.locked button{animation:jwiggle .5s}
+@keyframes jwiggle{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
+.journal .paper{opacity:0;transition:opacity .9s ease 1.1s}
+.journal.untied .paper,.journal.flat .paper{opacity:1}
+.journal.flat #roll{display:none}
+.journal.flat .paper{transition:none}

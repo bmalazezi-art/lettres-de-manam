@@ -25,7 +25,7 @@ const CARD_AREA = {
   'C3-Sage': [124, 128, 352, 600]
 };
 // Printed width of each piece, in inches. Height follows the design's proportions.
-const PRINT_WIDTH_IN = { invitation: 5, details: 4.25, rsvp: 4.25, doily: 3.75, vellum: 5.4, welcome: 5, attire: 5, menu: 4, place: 3.5, tablenumbers: 5, seating: 16, envelope: 7.25, std_arch: 5, std_avion: 7, std_gold: 7, std_riviera: 7, std_lumieres: 5 };
+const PRINT_WIDTH_IN = { invitation: 5, details: 4.25, rsvp: 4.25, doily: 3.75, vellum: 5.4, welcome: 5, attire: 5, menu: 4, place: 3.5, tablenumbers: 5, seating: 16, envelope: 7.25, note: 5, notehand: 5, wishcards: 5, wishsign: 8, portrait: 8, wishdividers: 5, std_arch: 5, std_avion: 7, std_gold: 7, std_riviera: 7, std_lumieres: 5 };
 const PHONE_WIDTH_PX = 1080;
 
 // Pieces printed once per guest, table or envelope: how many pages each needs.
@@ -36,6 +36,9 @@ function copiesOf(root, piece, order) {
   if (piece === 'place') return G.list(order.guestList).length;
   if (piece === 'tablenumbers') return G.tableNames(order).length;
   if (piece === 'envelope') return G.addresses(order.addresses).length;
+  if (piece === 'note') return G.notes(order.noteList).length;
+  if (piece === 'wishcards') return 4; // one page for each prompt
+  if (piece === 'wishdividers') return 6; // one page for each divider
   return 1;
 }
 
@@ -43,7 +46,9 @@ const FONTS = 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,
 
 function pageHtml(root, design, props) {
   const t = liveTemplate(design, props);
-  const previewJs = ['attire-art.js', 'guests.js', 'preview.js'].map((f) => readFileSync(join(root, 'src', f), 'utf8')).join('\n');
+  // Pictures inside a design (Le Salon's flowers) go in as data, since the print page has no address of its own.
+  t.template = t.template.replace(/href="(salon-flowers-[\w-]+\.webp)"/g, (m, f) => `href="data:image/webp;base64,${readFileSync(join(root, 'src', f)).toString('base64')}"`);
+  const previewJs = ['attire-art.js', 'guests.js', 'qr.js', 'preview.js'].map((f) => readFileSync(join(root, 'src', f), 'utf8')).join('\n');
   return {
     width: t.width,
     height: t.height,
@@ -111,13 +116,15 @@ export async function renderOrder(root, order, outDir, formats = ['pdf', 'png'])
     for (const piece of pieces) {
       const design = suite.pieces[piece];
       const props = W.designProps(order.suiteId, order.colourId, piece);
+      // Handwritten notes: the printed card carries only the frame and monogram; the words are written by hand.
+      const form = piece === 'notehand' ? { ...order, _blank: true } : order;
       const { width, height, html } = pageHtml(root, design, props);
       await page.setViewport({ width, height, deviceScaleFactor: 1 });
       await page.setContent(html, { waitUntil: 'networkidle0', timeout: 60000 });
       await page.evaluate(async (form, colours) => {
         window.Preview.draw(document.querySelector('.live'), form, colours);
         await document.fonts.ready;
-      }, order, props);
+      }, form, props);
       const [x, y, w, h] = CARD_AREA[design] || [0, 0, width, height];
       const label = (W.CATALOG[order.suiteId].pieces[piece] || piece).replace(/\s*\(.*?\)/g, '').replace(/&/g, 'and');
       const base = `${slug(W.CATALOG[order.suiteId].name)}-${slug(label)}`;
@@ -146,7 +153,7 @@ export async function renderOrder(root, order, outDir, formats = ['pdf', 'png'])
               window.Preview.draw(c.querySelector('.live'), { ...form, _i: i }, colours);
             }
             await document.fonts.ready;
-          }, copies, order, props);
+          }, copies, form, props);
         }
         await page.pdf({ path: file, width: `${inches}in`, height: `${((inches * h) / w).toFixed(3)}in`, printBackground: true, ...(copies > 1 ? {} : { pageRanges: '1' }), margin: { top: 0, right: 0, bottom: 0, left: 0 } });
         if (copies > 1) await page.evaluate(() => document.querySelectorAll('.copy').forEach((c) => c.remove()));
@@ -168,6 +175,18 @@ export async function renderOrder(root, order, outDir, formats = ['pdf', 'png'])
     }
   } finally {
     await browser.close();
+  }
+  // For handwritten notes: the list to write from, one card per line.
+  if (pieces.includes('notehand')) {
+    const ctx = { window: {} };
+    vm.runInNewContext(readFileSync(join(root, 'src', 'guests.js'), 'utf8'), ctx);
+    const list = ctx.window.Guests.notes(order.noteList);
+    const names = [order.name1, order.name2].filter(Boolean).join(' & ');
+    const text = [`Handwritten notes for ${names || order.id}: ${list.length} cards`, `Signed: With love, ${names}`, '',
+      ...list.map((g, i) => `${String(i + 1).padStart(3)}. Dear ${g.name},\n     ${g.text || order.noteMessage || ''}`)].join('\n');
+    const file = join(outDir, 'Handwritten-notes-to-write.txt');
+    writeFileSync(file, text);
+    files.push({ piece: 'notehand', kind: 'list', path: file });
   }
   writeFileSync(join(outDir, 'files.json'), JSON.stringify(files, null, 2));
   return files;

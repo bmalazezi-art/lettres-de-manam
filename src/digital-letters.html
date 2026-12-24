@@ -85,6 +85,20 @@
 <figcaption><b>La Lettre Riviera</b><span>dusk blue, string lights, sunset &amp; palms</span><a href="lettre.html?d=riviera" target="_blank" rel="noopener">OPEN FULL SCREEN</a></figcaption></figure>
 </section>
 
+<section class="wrap" id="newspaper" style="padding-top:30px">
+<p class="eyebrow" style="text-align:center">NEW · THE WEDDING NEWSPAPER</p>
+<h2 style="margin:6px 0 10px;text-align:center;font-family:var(--display);font-weight:400;font-size:42px">Extra! Extra!</h2>
+<p style="max-width:620px;margin:0 auto 26px;text-align:center">Your invitation as a front page. Guests untie the ribbon and read your headline, your story in columns, the day's programme, the menu, classifieds and a little quiz, then reply on the last page. Digital only, black ink on newsprint.</p>
+</section>
+<section class="wrap phones" aria-label="The three newspapers: tap the ribbon to try one">
+<figure><div class="phone"><div class="screen"><iframe src="lettre.html?d=post&amp;to=Marie%20%26%20Luc" title="The Wedding Post, live demo" loading="lazy"></iframe></div></div>
+<figcaption><b>The Wedding Post</b><span>black ink on white newsprint</span><a href="lettre.html?d=post&amp;to=Marie%20%26%20Luc" target="_blank" rel="noopener">OPEN FULL SCREEN</a></figcaption></figure>
+<figure><div class="phone"><div class="screen"><iframe src="lettre.html?d=postbordeaux" title="The Wedding Post in bordeaux, live demo" loading="lazy"></iframe></div></div>
+<figcaption><b>The Wedding Post · Bordeaux</b><span>bordeaux ink on ivory</span><a href="lettre.html?d=postbordeaux" target="_blank" rel="noopener">OPEN FULL SCREEN</a></figcaption></figure>
+<figure><div class="phone"><div class="screen"><iframe src="lettre.html?d=gazette" title="La Gazette du Mariage, live demo" loading="lazy"></iframe></div></div>
+<figcaption><b>La Gazette du Mariage</b><span>the French edition, gothic masthead</span><a href="lettre.html?d=gazette" target="_blank" rel="noopener">OPEN FULL SCREEN</a></figcaption></figure>
+</section>
+
 <section class="wrap steps3" aria-label="How it works">
 <div><b>1 · You write it</b><p>Choose a design and fill in your names, date, venue, programme and story below. Watch your letter change as you type.</p></div>
 <div><b>2 · We set it</b><p>After payment you receive your link by email, ready to send on WhatsApp, Instagram or by email. Add a guest's name to the link and it appears on their envelope.</p></div>
@@ -110,6 +124,9 @@
 <label><input type="radio" name="design" value="olive"><i style="background:linear-gradient(135deg,#5B6340 0 60%,#D9B86E 60%)"></i><span><b>La Lettre Olive</b><small>olive &amp; gold</small></span></label>
 <label><input type="radio" name="design" value="avion"><i style="background:repeating-linear-gradient(135deg,#B23A3A 0 5px,#F3EDE1 5px 10px,#2B3A63 10px 15px,#F3EDE1 15px 20px)"></i><span><b>Par Avion</b><small>airmail &amp; red seal</small></span></label>
 <label><input type="radio" name="design" value="riviera"><i style="background:linear-gradient(#26315A,#D9826A 70%,#F4BE84)"></i><span><b>La Lettre Riviera</b><small>sunset &amp; lights</small></span></label>
+<label><input type="radio" name="design" value="post"><i style="background:repeating-linear-gradient(0deg,#EFECE4 0 3px,#141414 3px 4px)"></i><span><b>The Wedding Post</b><small>newspaper · black ink</small></span></label>
+<label><input type="radio" name="design" value="postbordeaux"><i style="background:repeating-linear-gradient(0deg,#F6F0E4 0 3px,#5A1E29 3px 4px)"></i><span><b>The Wedding Post</b><small>newspaper · bordeaux ink</small></span></label>
+<label><input type="radio" name="design" value="gazette"><i style="background:linear-gradient(135deg,#EFECE4 0 55%,#141414 55%)"></i><span><b>La Gazette du Mariage</b><small>newspaper · in French</small></span></label>
 </div>
 </fieldset>
 
@@ -132,7 +149,9 @@
 <div class="field"><label for="rsvpBy">Reply by</label><input id="rsvpBy" name="rsvpBy" type="date"></div>
 <div class="field"><label for="programme">Programme</label><textarea id="programme" name="programme" rows="4" placeholder="One line each, e.g.&#10;16:00 Ceremony - in the gardens&#10;17:30 Champagne - on the terrace&#10;19:30 Dinner&#10;22:00 Dancing"></textarea><span class="hint">Time, then what happens, then where (after a dash). Leave empty to hide.</span></div>
 <div class="field"><label for="story">Your story</label><textarea id="story" name="story" rows="4" placeholder="One chapter per line, e.g.&#10;2019 - The first hello - A borrowed umbrella on a rainy Tuesday.&#10;2026 - The question - A quiet morning and a small box."></textarea><span class="hint">Year - title - a sentence or two. Leave empty to hide.</span></div>
+<div class="field"><label for="guestNotes">A personal note for each guest <small>(optional)</small></label><textarea id="guestNotes" name="guestNotes" rows="4" maxlength="6000" placeholder="One guest per line, their name as it is in their link, then a colon, e.g.&#10;Marie &amp; Luc: We can't wait to dance with you again.&#10;Grandma Louise: Thank you for everything."></textarea><span class="hint">Each guest sees only their own note, inside their envelope. Included in your letter.</span></div>
 <div class="attire-box"><p class="field-label" style="margin:6px 0 0">What to wear <small>(optional)</small></p><div data-attire-picker style="display:flex;flex-direction:column;gap:14px"></div><span class="hint">Your dress code is drawn in your colours inside the letter.</span></div>
+<div class="field" data-paper-only><label for="menu">On the menu <small>(newspapers only, optional)</small></label><textarea id="menu" name="menu" rows="3" placeholder="One course per line, e.g.&#10;To begin: Burrata &amp; heirloom tomatoes&#10;The main: Lamb with rosemary&#10;To finish: The wedding cake"></textarea></div>
 <div class="field"><label for="details">Details for guests</label><textarea id="details" name="details" rows="4" placeholder="One topic per line, e.g.&#10;Dress code: Black tie optional&#10;Where to stay: Rooms are held at Hotel Emerald&#10;Children: An adults-only evening"></textarea></div>
 <div class="row2">
 <div class="field"><label for="video">A video message <small>(optional)</small></label><input id="video" name="video" type="url" maxlength="300" placeholder="https://youtu.be/…"><span class="hint">A YouTube or Vimeo link. It plays inside your letter.</span></div>
@@ -155,6 +174,8 @@
 
 <div class="submit-row">
 <label class="consent" for="consent"><input id="consent" name="consent" type="checkbox" required> I have checked my letter in the preview, including the spelling of every name, date and place.</label>
+<p class="hint" style="margin:0">We use your details only to make and deliver your order. <a href="privacy.html" target="_blank">Privacy policy</a></p>
+<p class="hint" style="margin:0">By ordering you agree to our <a href="terms.html" target="_blank">Terms of sale</a>. Your invitation is personalised, so it cannot be returned once we start making it.</p>
 <p class="form-error" id="formError" role="alert" hidden></p>
 <button type="submit" class="btn btn-dark" id="submitBtn">ORDER MY LETTER</button>
 <p class="hint">Need a change after it goes out? Reply to your email and we update the letter. Your guests' link stays the same.</p>
@@ -164,13 +185,14 @@
 <aside class="live" aria-label="Your letter, live preview">
 <div class="phone"><div class="screen"><iframe id="livePreview" title="Your letter, live preview"></iframe></div></div>
 <div class="live-buttons"><button type="button" id="replayBtn">SEE IT OPEN</button><a class="btn btn-line" style="padding:10px 14px;font-size:12px" id="fullBtn" href="#" target="_blank" rel="noopener">FULL SCREEN</a></div>
-<div class="price-box"><div class="sum-total"><span>Your letter</span><strong id="letterTotal"></strong></div><p class="hint">One price for any number of guests. Link, RSVP and your private replies page included.</p></div>
+<div class="price-box"><div class="sum-total"><span>Your letter</span><strong id="letterTotal"></strong></div><p class="hint">One price for any number of guests. Link, RSVP and your private replies page included.</p><div data-promo></div></div>
 </aside>
 </div>
 
 <section class="thanks" id="thanks" hidden tabindex="-1">
 <h2>Merci</h2>
 <p class="muted">Order number <b id="orderId"></b>. We set your letter and send your link to <b id="thanksEmail"></b>, together with your private page for the replies.</p>
+<div class="pay-box" id="payBox" hidden></div>
 </section>
 </section>
 
@@ -190,6 +212,7 @@
 <div class="wrap site-footer" id="contact">
 <div class="col"><span style="font-family:var(--display);font-size:24px;letter-spacing:0.3em">LETTRES DE MANAM</span><span class="muted">Wedding stationery inspired by Paris &amp; London</span></div>
 <div class="col"><span class="label">CONTACT</span><span data-email><a href="mailto:lettresdemanam@gmail.com">lettresdemanam@gmail.com</a></span><span data-social></span></div>
+<div class="col"><span class="label">GOOD TO KNOW</span><a href="shipping.html" style="color:var(--ink)">Shipping</a><a href="privacy.html" style="color:var(--ink)">Privacy</a><a href="terms.html" style="color:var(--ink)">Terms</a><a href="wedding-invitation-wording.html" style="color:var(--ink)">Wording guide</a><a href="wedding-planning-timeline.html" style="color:var(--ink)">Planning timeline</a></div>
 </div>
 </footer>
 <script src="shop-config.js"></script>
@@ -197,6 +220,8 @@
 <script src="social.js"></script>
 <script src="prices.js"></script>
 <script src="attire-art.js"></script>
+<script src="promo.js"></script>
+<script src="paybox.js"></script>
 <script src="digital-letters.js"></script>
 </body>
 </html>

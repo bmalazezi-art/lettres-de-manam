@@ -10,6 +10,7 @@ import { setTrustProxy } from './server/net.mjs';
 import { backupDb, pruneBackups } from './server/db.mjs';
 import { payseraConfigured } from './server/paysera.mjs';
 import { mailConfigured } from './server/mailer.mjs';
+import { bankDetails } from './server/bank.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const env = loadEnv(root);
@@ -22,15 +23,21 @@ setTrustProxy(env.TRUST_PROXY !== '0');
 const problems = [];
 const warnings = [];
 const paymentsOff = env.PAYMENTS === 'off';
+const bank = bankDetails(root);
+const payOnline = payseraConfigured(env) && !paymentsOff;
 if (!/^https:\/\/[^/]+/.test(env.SITE_URL || '')) problems.push('SITE_URL must be the shop\'s https:// address, e.g. https://lettresdemanam.com (payment confirmations and digital letter links use it).');
 if ((env.ADMIN_PASSWORD || '').length < 16) problems.push('ADMIN_PASSWORD must be at least 16 characters.');
-if (paymentsOff) {
+if (!payOnline && bank) {
+  warnings.push('Customers pay by bank transfer (the account in src/shop-config.js). Mark each order "paid" in /admin when the money arrives.');
+  if (!mailConfigured(env)) problems.push('With bank transfer, email must work (SMTP_HOST, SMTP_USER, SMTP_PASS): it is how customers get the payment details.');
+  if (!env.SHOP_EMAIL) problems.push('With bank transfer, SHOP_EMAIL must be set: it is how you hear about each new order.');
+} else if (paymentsOff) {
   // Open without online payment: orders come in by email and you arrange the payment yourself.
   warnings.push('PAYMENTS=off: customers order without paying online. You get each order by email and arrange the payment yourself.');
   if (!mailConfigured(env)) problems.push('With PAYMENTS=off, email must work (SMTP_HOST, SMTP_USER, SMTP_PASS): it is how customers get their confirmation.');
   if (!env.SHOP_EMAIL) problems.push('With PAYMENTS=off, SHOP_EMAIL must be set: it is how you hear about each new order.');
 } else {
-  if (!payseraConfigured(env)) problems.push('PAYSERA_PROJECT_ID and PAYSERA_PASSWORD are empty: customers could not pay. (To open without online payment for now, set PAYMENTS=off.)');
+  if (!payseraConfigured(env)) problems.push('PAYSERA_PROJECT_ID and PAYSERA_PASSWORD are empty: customers could not pay. (To open without online payment, fill in bankTransfer in src/shop-config.js, or set PAYMENTS=off.)');
   if (env.PAYSERA_TEST !== '0') warnings.push('PAYSERA_TEST is not 0: only TEST payments work, no real money. Set PAYSERA_TEST=0 when you are ready to sell.');
   if (!mailConfigured(env)) warnings.push('Email is not set up (SMTP_HOST, SMTP_USER, SMTP_PASS): customers will not receive their files.');
   if (!env.SHOP_EMAIL) warnings.push('SHOP_EMAIL is empty: you will not be emailed about printed orders.');

@@ -2,7 +2,7 @@
 // Each order is one row. The main facts have their own columns (for sorting, searching and totals),
 // and the full order, with the customer's wording, is kept as JSON in `data`.
 import { DatabaseSync } from 'node:sqlite';
-import { mkdirSync, existsSync, readdirSync, readFileSync, renameSync, copyFileSync, unlinkSync } from 'node:fs';
+import { mkdirSync, existsSync, readdirSync, readFileSync, renameSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
 
 let db = null;
@@ -93,8 +93,9 @@ export function listOrders() {
 export function backupDb() {
   const dir = join(dataDir, 'backups');
   mkdirSync(dir, { recursive: true });
-  const file = join(dir, `shop-${new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)}.db`);
-  if (existsSync(file)) return file;
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 23);
+  let file = join(dir, `shop-${stamp}.db`);
+  for (let n = 2; existsSync(file); n++) file = join(dir, `shop-${stamp}-${n}.db`); // never hand back an older copy
   // VACUUM INTO writes a complete, consistent copy even while orders are coming in.
   db.exec(`VACUUM INTO '${file.replace(/'/g, "''")}'`);
   return file;

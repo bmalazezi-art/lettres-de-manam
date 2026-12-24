@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Wish Library · Lettres de Manam</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&amp;family=Cormorant+SC:wght@600&amp;family=Pinyon+Script&amp;display=swap">
+<style>
+:root{--ink:#5A1E29;--soft:#7A5F55;--paper:#FBF6EC;--line:#E3D6C3}
+*{box-sizing:border-box}body{margin:0;background:#F1E9DB;color:var(--ink);font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:19px}
+.wrap{max-width:620px;margin:0 auto;padding:44px 18px 70px}
+.k{font-family:'Cormorant SC',serif;font-size:14px;letter-spacing:.32em;text-align:center}
+h1{font-family:'Pinyon Script',cursive;font-weight:400;font-size:clamp(54px,15vw,72px);line-height:1.05;text-align:center;margin:6px 0 0}
+.of{text-align:center;font-style:italic;font-size:22px;color:var(--soft);margin:4px 0 26px}
+/* a library card */
+.card{background:var(--paper);border:1px solid var(--line);box-shadow:0 10px 26px rgba(90,40,30,.12);padding:20px 22px 22px;position:relative}
+.card .top{display:flex;justify-content:space-between;font-family:'Cormorant SC',serif;font-size:13px;letter-spacing:.2em;border-bottom:3px double var(--ink);padding-bottom:8px;margin-bottom:12px}
+label{display:block;font-family:'Cormorant SC',serif;font-size:13px;letter-spacing:.2em;margin:14px 0 6px}
+select,input,textarea{width:100%;font:inherit;color:var(--ink);background:transparent;border:0;border-bottom:1px solid rgba(90,30,41,.4);padding:6px 2px;outline:none}
+textarea{min-height:190px;resize:vertical;line-height:32px;background-image:repeating-linear-gradient(transparent 0 31px,rgba(90,30,41,.25) 31px 32px);border:0;font-size:22px;font-style:italic}
+select{appearance:none;background:transparent}
+button{display:block;width:100%;margin-top:22px;font-family:'Cormorant SC',serif;font-size:16px;letter-spacing:.28em;padding:15px;background:var(--ink);color:#FBF6EC;border:0;cursor:pointer}
+.err{color:#9B2C2C;font-style:italic;margin-top:10px;min-height:1em}
+.done{text-align:center;padding:30px 10px}.done .big{font-family:'Pinyon Script',cursive;font-size:56px}
+.note{text-align:center;font-style:italic;color:var(--soft);font-size:16px;margin-top:22px}
+/* the couple's library */
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.shelf .card{padding:16px 18px}.shelf .card p{font-style:italic;font-size:20px;line-height:1.45;margin:0 0 14px;white-space:pre-wrap}
+.shelf .from{font-family:'Cormorant SC',serif;font-size:13px;letter-spacing:.16em;border-top:1px solid var(--line);padding-top:8px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 20px}
+.filters button{display:inline;width:auto;margin:0;padding:8px 12px;font-size:12px;background:transparent;color:var(--ink);border:1px solid var(--ink)}.filters button.on{background:var(--ink);color:#FBF6EC}
+.wide{max-width:1000px}
+@media print{body{background:#fff}.filters,.noprint{display:none}.shelf{grid-template-columns:1fr 1fr}.shelf .card{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+<main class="wrap" id="app"><p class="note">Opening the library…</p></main>
+<script>
+(function () {
+  const q = new URLSearchParams(location.search), id = q.get('id') || '', key = q.get('k') || '', demo = q.has('demo');
+  const app = document.getElementById('app');
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const DEMO = { names: 'Élise & Henri', drawers: ['Wishes', 'Advice', 'Memories', 'For year one', 'For hard days', 'Open in ten years'],
+    wishes: [{ name: 'Marie', drawer: 'Wishes', wish: 'May your kitchen always be too small for all the people who love you.' }, { name: 'Grandma Louise', drawer: 'Advice', wish: 'Never go to sleep angry. Stay up and fight it out, then make toast.' }, { name: 'Luc', drawer: 'For year one', wish: 'Open this on your first anniversary: did Henri ever learn to fold the sheets?' }, { name: 'Sophie', drawer: 'Memories', wish: 'The moment you both laughed during the vows. I will never forget it.' }] };
+  const head = (names) => `<div class="k">The</div><h1>Wish Library</h1><p class="of">of ${esc(names)}</p>`;
+
+  function guestPage(info) {
+    app.innerHTML = head(info.names) + `<form class="card" id="f" novalidate><div class="top"><span>Library card</span><span>Nº ${String(Math.floor(Math.random() * 900) + 100)}</span></div>
+      <label for="d">Filed under</label><select id="d" name="drawer">${info.drawers.map((d) => `<option>${esc(d)}</option>`).join('')}</select>
+      <label for="w">Your wish</label><textarea id="w" name="wish" maxlength="800" placeholder="My wish for you…"></textarea>
+      <label for="n">From</label><input id="n" name="name" maxlength="80" autocomplete="name">
+      <button type="submit">File my wish</button><div class="err" id="e" role="alert"></div></form>
+      <p class="note">Only ${esc(info.names)} can read the wishes in their library.</p>`;
+    document.getElementById('f').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const f = ev.target, err = document.getElementById('e'), body = { id, drawer: f.drawer.value, wish: f.wish.value, name: f.name.value };
+      if (!body.wish.trim()) { err.textContent = 'Please write your wish.'; return; }
+      if (!body.name.trim()) { err.textContent = 'Please sign your wish.'; return; }
+      f.querySelector('button').disabled = true;
+      try {
+        if (!demo) { const r = await fetch('/api/wishes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); const d = await r.json(); if (!r.ok) throw new Error(d.error); }
+        app.innerHTML = head(info.names) + `<div class="card done"><div class="big">Merci</div><p>Your wish is filed under <i>${esc(body.drawer)}</i>.</p><p class="note">${demo ? 'This is an example library, so nothing was sent.' : 'It will be waiting for them.'}</p></div>`;
+      } catch (e) { err.textContent = e.message || 'Something went wrong. Please try again.'; f.querySelector('button').disabled = false; }
+    });
+  }
+
+  function couplePage(data) {
+    app.classList.add('wide');
+    const all = data.wishes || [];
+    const drawers = ['All', ...new Set(all.map((w) => w.drawer))];
+    const draw = (only) => {
+      const list = only === 'All' ? all : all.filter((w) => w.drawer === only);
+      document.getElementById('shelf').innerHTML = list.length ? list.map((w, i) => `<article class="card"><div class="top"><span>${esc(w.drawer)}</span><span>Nº ${i + 1}</span></div><p>${esc(w.wish)}</p><div class="from">From ${esc(w.name)}</div></article>`).join('')
+        : '<p class="note">No wishes here yet. They appear as soon as your guests write them.</p>';
+      document.querySelectorAll('.filters button').forEach((b) => b.classList.toggle('on', b.textContent === only));
+    };
+    app.innerHTML = head(data.names) + `<p class="note noprint" style="margin-top:-10px">${all.length} ${all.length === 1 ? 'wish' : 'wishes'} · your private library${data.until ? ` · open until ${new Date(data.until).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}` : ''}</p>
+      <div class="filters">${drawers.map((d) => `<button type="button">${esc(d)}</button>`).join('')}</div><div class="shelf" id="shelf"></div>
+      <button type="button" class="noprint" id="print" style="max-width:340px;margin:30px auto 0">Print or save as a keepsake</button>
+      <p class="note noprint">Your library closes twelve months after the wedding and the wishes are then deleted, so keep a copy you love.</p>`;
+    document.querySelectorAll('.filters button').forEach((b) => b.addEventListener('click', () => draw(b.textContent)));
+    document.getElementById('print').addEventListener('click', () => print());
+    draw('All');
+  }
+
+  (async () => {
+    try {
+      if (demo) return key ? couplePage(DEMO) : guestPage(DEMO);
+      if (key) {
+        const r = await fetch(`/api/wishes/list?id=${encodeURIComponent(id)}&k=${encodeURIComponent(key)}`);
+        if (!r.ok) throw new Error(); return couplePage(await r.json());
+      }
+      const r = await fetch('/api/wishes?id=' + encodeURIComponent(id));
+      if (!r.ok) throw new Error(); guestPage(await r.json());
+    } catch { app.innerHTML = '<div class="k" style="margin-top:30px">The Wish Library</div><p class="note">This library is closed, or the link is not complete.</p>'; }
+  })();
+})();
+</script>
+</body>
+</html>

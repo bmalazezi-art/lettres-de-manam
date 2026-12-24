@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Palette Studio · Lettres de Manam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&amp;family=EB+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Monsieur+La+Doulaise&amp;family=Pinyon+Script&amp;family=Cormorant+SC:wght@500&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="announce">WEDDING STATIONERY INSPIRED BY PARIS &amp; LONDON</div>
+<header class="wrap site-header">
+<a href="index.html" class="logo"><b>LETTRES DE MANAM</b><small>PARIS · LONDON</small></a>
+<nav class="nav" aria-label="Main"><a href="index.html#collections">COLLECTIONS</a></nav>
+</header>
+<main class="wrap studio">
+<div class="q-head">
+<p class="script" style="margin:0;font-size:clamp(44px,12vw,56px);color:var(--bordeaux)">L’atelier des couleurs</p>
+<h1>Palette Studio</h1>
+<p class="muted" style="margin:0">Choose your wedding colours and see your whole wedding party dressed in them. Save it, share it with your bridesmaids, and carry the colours into your invitations.</p>
+</div>
+<div class="studio-grid">
+<div class="studio-art"><canvas id="art" width="1080" height="1350" aria-label="Your wedding party in your colours"></canvas></div>
+<form class="studio-form" id="studio" onsubmit="return false">
+<div class="field"><span class="field-label">Start from a palette</span><div class="presets" id="presets"></div></div>
+<div class="field"><span class="field-label">Your colours · up to five, in order</span><div class="attire-swatches" id="colours" role="group" aria-label="Your colours"></div></div>
+<div class="row2">
+<div class="field"><label for="maids">Bridesmaids</label><select id="maids" name="maids"></select></div>
+<div class="field"><label for="men">Groomsmen</label><select id="men" name="men"></select></div>
+</div>
+<div class="row2">
+<div class="field"><label for="suit">The groom’s suit</label><select id="suit" name="suit"></select></div>
+<div class="field"><label for="names">Your names (optional)</label><input id="names" name="names" maxlength="40" placeholder="Élise &amp; Henri" autocomplete="off"></div>
+</div>
+<div class="studio-actions">
+<button type="button" class="btn btn-dark" id="download">DOWNLOAD THE IMAGE</button>
+<button type="button" class="btn btn-line" id="share">SHARE</button>
+</div>
+<p class="muted studio-copied" id="copied" hidden>Link copied. Send it to your bridesmaids.</p>
+<div class="studio-next">
+<p class="field-label">Carry your colours further</p>
+<a class="studio-link" id="toCard" href="order.html">A dress code card in these colours <span>&#8594;</span></a>
+<a class="studio-link" id="toPortrait" href="order.html?suite=portrait">Your wedding party as a framed print, with everyone’s names <span>&#8594;</span></a>
+<p class="field-label" style="margin-top:18px">Invitations that suit these colours</p>
+<div id="suites" class="studio-suites"></div>
+</div>
+</form>
+</div>
+</main>
+<footer class="wrap" style="padding-block:28px 50px;font-size:15px;border-top:1px solid #DCCFBD"><a href="index.html" style="color:var(--ink)">Lettres de Manam</a> &nbsp;·&nbsp; <a href="shipping.html" style="color:var(--ink)">Shipping</a> &nbsp;·&nbsp; <a href="privacy.html" style="color:var(--ink)">Privacy</a> &nbsp;·&nbsp; <a href="terms.html" style="color:var(--ink)">Terms</a></footer>
+<script src="shop-config.js"></script>
+<script src="social.js"></script>
+<script src="catalog.js"></script>
+<script src="attire-art.js"></script>
+<script src="palette-art.js"></script>
+<script src="palette.js"></script>
+</body>
+</html>

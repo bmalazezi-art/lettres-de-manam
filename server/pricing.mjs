@@ -14,7 +14,8 @@ export function loadShop(srcDir) {
 }
 
 // Returns { amountCents, currency, total } or throws if the order doesn't make sense.
-export function priceOrder(srcDir, order) {
+// promoOff: the percent of a welcome code already checked by the server (0 if none). Shipping is never discounted.
+export function priceOrder(srcDir, order, promoOff = 0) {
   const { suiteId, pieceIds, quantity, guests, format, country } = order;
   const { shop, catalog, prices: P, guestsLib: G } = loadShop(srcDir);
   const suite = catalog[suiteId];
@@ -24,8 +25,8 @@ export function priceOrder(srcDir, order) {
   for (const id of pieces) if (!suite.pieces[id]) throw new Error('Unknown piece ' + id);
   if (format === 'digital') {
     for (const id of pieces) if (!P.hasDigital(id)) throw new Error(suite.pieces[id] + ' is only available printed');
-    const total = Math.round(P.digitalTotal([...pieces], suiteId).total * 100) / 100;
-    return { amountCents: Math.round(total * 100), currency: currencyCode(shop.currency), total, quantity: 1, pieces: [...pieces], format: 'digital' };
+    const total = Math.round(P.digitalTotal([...pieces], suiteId).total * (1 - promoOff / 100) * 100) / 100;
+    return { amountCents: Math.round(total * 100), currency: currencyCode(shop.currency), total, quantity: 1, pieces: [...pieces], format: 'digital', promoOff };
   }
   const qty = Math.max(P.minQty, Math.floor(Number(quantity) || 0));
   if (qty > 2000) throw new Error('Quantity too large for an online order');
@@ -45,8 +46,8 @@ export function priceOrder(srcDir, order) {
   if (extras.missing.length) throw new Error(extras.missing[0]);
   if (!P.shipsTo(country)) throw new Error('We do not ship to ' + (country || 'that country') + ' yet');
   const shippingCost = P.shippingFor(country);
-  const total = Math.round(((suiteIds.length ? each * qty : 0) + extras.total + shippingCost) * 100) / 100;
-  return { amountCents: Math.round(total * 100), currency: currencyCode(shop.currency), total, quantity: suiteIds.length ? qty : 0, guests: guestCount || undefined, counts, extraLines: extras.lines, pieces: [...pieces], shippingCost };
+  const total = Math.round((((suiteIds.length ? each * qty : 0) + extras.total) * (1 - promoOff / 100) + shippingCost) * 100) / 100;
+  return { promoOff, amountCents: Math.round(total * 100), currency: currencyCode(shop.currency), total, quantity: suiteIds.length ? qty : 0, guests: guestCount || undefined, counts, extraLines: extras.lines, pieces: [...pieces], shippingCost };
 }
 
 const currencyCode = (symbol) => ({ '€': 'EUR', '£': 'GBP', '$': 'USD', CHF: 'CHF' }[symbol] || 'EUR');

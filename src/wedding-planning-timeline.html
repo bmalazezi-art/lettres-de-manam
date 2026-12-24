@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wedding stationery timeline: when to send save the dates and invitations · Lettres de Manam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&amp;family=EB+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Monsieur+La+Doulaise&amp;family=Pinyon+Script&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="guides.css">
+</head>
+<body class="guide">
+<div class="announce">WEDDING STATIONERY INSPIRED BY PARIS &amp; LONDON</div>
+<header class="wrap site-header">
+<a href="index.html" class="logo"><b>LETTRES DE MANAM</b><small>PARIS · LONDON</small></a>
+<nav class="nav" aria-label="Main"><a href="index.html#collections">COLLECTIONS</a></nav>
+</header>
+<main class="wrap guide-main">
+<p class="script guide-kicker">Le calendrier</p>
+<h1>Your wedding stationery timeline</h1>
+<p class="guide-lead">When to send save the dates, when to post the invitations, and when the place cards need to be ready. Type your wedding date and every step gets its own date.</p>
+
+<form class="guide-date" onsubmit="return false">
+<label for="wdate">Your wedding date</label>
+<input type="date" id="wdate">
+<p class="muted" id="wnote">Or read the timeline below as months before the wedding.</p>
+</form>
+
+<ol class="timeline" id="timeline">
+<li data-months="12"><span class="when">12 to 9 months before</span><h3>Choose your suite and send save the dates</h3><p>Once the date and venue are booked, choose the look of your wedding and send save the dates, especially if guests travel from abroad or the wedding is in high season. For a wedding abroad, send them as early as twelve months before.</p><a href="save-the-dates.html">See the save the dates</a></li>
+<li data-months="6"><span class="when">6 months before</span><h3>Gather your guest list and addresses</h3><p>Collect full names and postal addresses in one spreadsheet. Check spellings now: it saves a reprint later. Decide whether guests reply on paper or online.</p></li>
+<li data-months="5"><span class="when">5 to 4 months before</span><h3>Order your invitations</h3><p>Personalise your wording and check it in the live preview. Allow time for printing, delivery and a careful look when they arrive, then for addressing envelopes.</p><a href="order.html">Design your invitation</a></li>
+<li data-months="3"><span class="when">3 months before</span><h3>Send the invitations</h3><p>Ten to twelve weeks before is ideal; up to four months before for a wedding abroad. Give guests the reply date about four to six weeks before the wedding. A Digital Letter can go out the same day by WhatsApp or email.</p><a href="digital-letters.html">See the Digital Letters</a></li>
+<li data-months="1.5"><span class="when">6 to 4 weeks before</span><h3>Replies are due</h3><p>Follow up kindly with anyone who has not answered. Give the final numbers and meal choices to your caterer.</p></li>
+<li data-months="1"><span class="when">4 to 3 weeks before</span><h3>Order the day-of stationery</h3><p>With the replies in, order menus, place cards, table numbers and the seating chart. Paste your guest list straight from your spreadsheet and we set every name.</p><a href="order.html">Add the day-of pieces</a></li>
+<li data-months="0.25"><span class="when">The week before</span><h3>Lay it all out</h3><p>Put place cards in table order, check every name against the seating chart, and give the box to your planner or venue with a labelled plan.</p></li>
+<li data-months="-1"><span class="when">Within 3 months after</span><h3>Send thank-you cards</h3><p>A handwritten word for every gift and every person who helped. A photo from the day on the card makes it a keepsake.</p></li>
+</ol>
+
+<h2>Quick answers</h2>
+<dl class="guide-faq">
+<dt>How early should save the dates go out?</dt><dd>Six to nine months before the wedding, or nine to twelve months for a wedding abroad or on a holiday weekend.</dd>
+<dt>When should wedding invitations be sent?</dt><dd>Eight to twelve weeks before the wedding; three to four months before for a destination wedding.</dd>
+<dt>When should the RSVP date be?</dt><dd>Four to six weeks before the wedding, so you have time to follow up and give your caterer final numbers.</dd>
+<dt>Do I need save the dates if I send invitations early?</dt><dd>Not always. For a small wedding nearby, invitations sent three months ahead are enough. If many guests need to book flights or hotels, a save the date is a kindness.</dd>
+<dt>How many invitations should I order?</dt><dd>One per household rather than per guest, plus a few extra for keepsakes, your photographer and late additions. Couples living together share one invitation.</dd>
+</dl>
+
+<div class="guide-cta">
+<p class="script">Commencez ici</p>
+<p>Start with your names: every suite shows your wording live before you order.</p>
+<a href="index.html#collections" class="btn btn-dark">SEE THE SUITES</a>
+<a href="wedding-invitation-wording.html" class="btn btn-line">WORDING GUIDE</a>
+</div>
+</main>
+<footer class="wrap" style="padding-block:28px 50px;font-size:15px;border-top:1px solid #DCCFBD"><a href="index.html" style="color:var(--ink)">Lettres de Manam</a> &nbsp;·&nbsp; <a href="wedding-invitation-wording.html" style="color:var(--ink)">Wording guide</a> &nbsp;·&nbsp; <a href="shipping.html" style="color:var(--ink)">Shipping</a> &nbsp;·&nbsp; <a href="privacy.html" style="color:var(--ink)">Privacy</a> &nbsp;·&nbsp; <a href="terms.html" style="color:var(--ink)">Terms</a></footer>
+<script src="shop-config.js"></script>
+<script src="social.js"></script>
+<script>
+// Gives each step a real date from the wedding date (kept only in this browser).
+(function () {
+  const input = document.getElementById('wdate'), note = document.getElementById('wnote');
+  const steps = [...document.querySelectorAll('#timeline li')];
+  const fmt = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  const draw = () => {
+    const w = input.value ? new Date(input.value + 'T12:00:00') : null;
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    let nextDone = false;
+    steps.forEach((li) => {
+      let tag = li.querySelector('.date');
+      if (!w) { if (tag) tag.remove(); li.classList.remove('past', 'now'); return; }
+      const m = Number(li.dataset.months);
+      const d = new Date(w); d.setDate(d.getDate() - Math.round(m * 30.4));
+      if (!tag) { tag = document.createElement('span'); tag.className = 'date'; li.querySelector('.when').after(tag); }
+      tag.textContent = (m < 0 ? 'by ' : 'from ') + fmt(m < 0 ? new Date(w.getTime() + 90 * 864e5) : d);
+      const past = d < today && m >= 0;
+      li.classList.toggle('past', past);
+      li.classList.toggle('now', !past && !nextDone);
+      if (!past) nextDone = true;
+    });
+    if (w) {
+      const days = Math.round((w - today) / 864e5);
+      note.textContent = days > 0 ? `${days} days to go. The next step is highlighted.` : 'Congratulations!';
+      try { localStorage.setItem('lm-wedding-date', input.value); } catch (e) { /* ignore */ }
+    }
+  };
+  try { const saved = localStorage.getItem('lm-wedding-date'); if (saved) input.value = saved; } catch (e) { /* ignore */ }
+  input.addEventListener('input', draw);
+  draw();
+})();
+</script>
+</body>
+</html>

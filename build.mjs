@@ -133,49 +133,88 @@ export function loadCatalog() {
 }
 
 // <live-previews></live-previews>: one live preview for every piece of every suite.
+const SHARED = ['attire', 'menu', 'place', 'tablenumbers', 'seating', 'envelope', 'note', 'notehand', 'wishcards', 'wishsign', 'wishdividers'];
 function renderAllLive(counter) {
   const W = loadCatalog();
   let out = '';
   for (const [suite, s] of Object.entries(W.DESIGNS)) {
     const firstColour = Object.keys(s.colours)[0];
     for (const [piece, design] of Object.entries(s.pieces)) {
-      // One dress code card serves every suite.
-      if (piece === 'attire') { if (out.includes('data-piece="attire"')) continue; }
+      // Pieces drawn the same way for every suite (dress code, wedding-day pieces, notes, Wish Library) get one preview, used by all.
+      if (SHARED.includes(piece)) { if (piece === 'notehand' || out.includes(`data-piece="${piece}"`)) continue; }
       const d = loadDesign(design);
       const scale = Math.min(360 / d.width, 440 / d.height).toFixed(3);
       const props = JSON.stringify(W.designProps(suite, firstColour, piece));
-      out += renderLive(`name="${design}" scale="${scale}" data-suite="${piece === 'attire' ? 'any' : suite}" data-piece="${piece}" props='${props}'`, counter) + '\n';
+      out += renderLive(`name="${design}" scale="${scale}" data-suite="${SHARED.includes(piece) ? 'any' : suite}" data-piece="${piece}" props='${props}'`, counter) + '\n';
     }
   }
   return out;
 }
 
-// Link previews (WhatsApp, Instagram, Facebook, Pinterest) and Pinterest's website check.
-function siteUrl() {
-  const f = join(root, '.env');
-  if (!existsSync(f)) return '';
-  const m = readFileSync(f, 'utf8').match(/^\s*SITE_URL\s*=\s*(.*?)\s*$/m);
-  return m ? m[1].replace(/^["']|["']$/g, '').replace(/\/$/, '') : '';
-}
+// Link previews (WhatsApp, Instagram, Facebook, Pinterest), Google basics and Pinterest's website check.
+// Web addresses are written as __SITE__; the server fills in the real address when it sends the page
+// (SITE_URL from .env, or the address the visitor used), so previews work on any domain.
+const PAGE_META = {
+  'index.html': ['Wedding invitations inspired by Paris & London. Twenty-seven suites to personalise: see your names live, then order them printed or as digital files.', 'pins/champagne.jpg'],
+  'digital-letters.html': ['Digital wedding invitations that open on the phone: a wax seal to break, a countdown, map, story and RSVP, or a wedding newspaper. One link for all your guests.', 'lettre-cover.jpg'],
+  'save-the-dates.html': ['Save the date cards inspired by Paris & London. Personalise yours and see it live, printed or as digital files.', 'pins/savedate.jpg'],
+  'quiz.html': ['Not sure which wedding invitation suits you? Answer a few questions and find your suite.', 'pins/champagne.jpg'],
+  'palette.html': ['Choose your wedding colours and see which invitation suites match your palette.', 'pins/champagne.jpg'],
+  'order.html': ['Personalise your wedding invitations: write your names, date and venue and watch your suite change live before you order.', 'pins/champagne.jpg'],
+  'shipping.html': ['Shipping times and costs for Lettres de Manam wedding invitations.', 'pins/champagne.jpg'],
+  'privacy.html': ['How Lettres de Manam looks after your personal details.', 'pins/champagne.jpg'],
+  'terms.html': ['Terms of sale for Lettres de Manam: ordering, proofs, payment, delivery, changes and refunds.', 'pins/champagne.jpg'],
+  'wedding-invitation-wording.html': ['Wedding invitation wording made easy: classic, modern, hosted by parents, French and bilingual examples, plus how to word the details and RSVP cards.', 'pins/ivoire.jpg'],
+  'wedding-planning-timeline.html': ['When to send save the dates and wedding invitations: a month-by-month stationery timeline, from twelve months before to the thank-you cards.', 'pins/valmont.jpg'],
+};
+// Pages only meant for the people who have the link.
+const PRIVATE_PAGES = new Set(['lettre.html', 'lettre-replies.html', 'wishes.html', 'thank-you.html']);
+export const publicPages = (files) => files.filter((f) => f.endsWith('.html') && !PRIVATE_PAGES.has(f));
+const attr = (v) => String(v).replace(/&(?!amp;|#)/g, '&amp;').replace(/"/g, '&quot;');
 function addMeta(html, file, W) {
-  const site = siteUrl();
-  const abs = (p) => (site ? `${site}/${p}` : p);
-  const title = (html.match(/<title>([^<]*)<\/title>/) || [, 'Maison Vellum'])[1];
-  const suite = (html.match(/data-suite="([\w-]+)"/) || [])[1];
-  const image = W.DESIGNS && W.DESIGNS[suite] ? `pins/${suite}.jpg` : 'pins/champagne.jpg';
-  const desc = 'Wedding invitations inspired by Paris & London. Personalise yours and see it live, printed or as digital files.';
+  const title = (html.match(/<title>([^<]*)<\/title>/) || [, 'Lettres de Manam'])[1];
+  const pin = (html.match(/data-suite="([\w-]+)"/) || [])[1];
+  const suiteId = file.startsWith('suite-') ? Object.keys(W.CATALOG || {}).find((id) => W.CATALOG[id].page === file) : null;
+  const suite = suiteId && W.CATALOG[suiteId];
+  let [desc, image] = PAGE_META[file] || ['Wedding invitations inspired by Paris & London. Personalise yours and see it live, printed or as digital files.', 'pins/champagne.jpg'];
+  if (suite) {
+    const colours = Object.values(suite.colours || {});
+    desc = `${suite.name} wedding invitation suite${colours.length ? ' in ' + colours.join(', ').replace(/, ([^,]*)$/, ' or $1') : ''}. Personalise your names, date and venue, see it change live, then order it printed or as digital files.`;
+  }
+  if (pin && existsSync(join(srcDir, 'pins', pin + '.jpg'))) image = `pins/${pin}.jpg`;
+  const url = `__SITE__/${file === 'index.html' ? '' : file}`;
   const tags = [
-    `<meta name="description" content="${desc}">`,
-    `<meta property="og:type" content="website">`,
-    `<meta property="og:site_name" content="Maison Vellum">`,
-    `<meta property="og:title" content="${title}">`,
-    `<meta property="og:description" content="${desc}">`,
-    `<meta property="og:image" content="${abs(image)}">`,
-    site ? `<meta property="og:url" content="${site}/${file === 'index.html' ? '' : file}">` : '',
-    `<meta name="twitter:card" content="summary_large_image">`
+    `<link rel="icon" href="favicon.svg" type="image/svg+xml">`,
+    `<link rel="icon" href="favicon-48.png" type="image/png" sizes="48x48">`,
+    `<link rel="apple-touch-icon" href="apple-touch-icon.png">`,
+    `<meta name="theme-color" content="#F4EEE4">`,
   ];
-  const verify = W.SHOP && W.SHOP.social && W.SHOP.social.pinterestVerify;
-  if (verify && file === 'index.html') tags.push(`<meta name="p:domain_verify" content="${verify}">`);
+  if (PRIVATE_PAGES.has(file)) {
+    if (!/name="robots"/.test(html)) tags.push('<meta name="robots" content="noindex">');
+  } else {
+    tags.push(
+      /<meta name="description"/.test(html) ? '' : `<meta name="description" content="${attr(desc)}">`,
+      `<link rel="canonical" href="${url}">`,
+      `<meta property="og:type" content="${suite ? 'product' : 'website'}">`,
+      `<meta property="og:site_name" content="Lettres de Manam">`,
+      `<meta property="og:title" content="${title}">`,
+      `<meta property="og:description" content="${attr(desc)}">`,
+      `<meta property="og:image" content="__SITE__/${image}">`,
+      `<meta property="og:url" content="${url}">`,
+      `<meta name="twitter:card" content="summary_large_image">`);
+    const shop = W.SHOP || {}, social = shop.social || {};
+    if (file === 'index.html') {
+      const same = [social.instagram && `https://www.instagram.com/${social.instagram}`, social.pinterest && `https://www.pinterest.com/${social.pinterest}`, social.tiktok && `https://www.tiktok.com/@${social.tiktok}`].filter(Boolean);
+      tags.push(`<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'Organization', name: 'Lettres de Manam', url: '__SITE__/', logo: '__SITE__/icon-512.png', email: shop.contactEmail, sameAs: same })}</script>`);
+      if (social.pinterestVerify) tags.push(`<meta name="p:domain_verify" content="${attr(social.pinterestVerify)}">`);
+    }
+    if (suite) {
+      const price = ((shop.prices || {})[pin] || {}).invitation || ((shop.prices || {})[suiteId] || {}).invitation;
+      const product = { '@context': 'https://schema.org', '@type': 'Product', name: `${suite.name} wedding invitation suite`, description: desc, image: `__SITE__/${image}`, brand: { '@type': 'Brand', name: 'Lettres de Manam' } };
+      if (price) product.offers = { '@type': 'AggregateOffer', priceCurrency: 'EUR', lowPrice: price.toFixed(2), offerCount: Object.keys(suite.pieces || {}).length || 1, availability: 'https://schema.org/InStock', url };
+      tags.push(`<script type="application/ld+json">${JSON.stringify(product)}</script>`);
+    }
+  }
   return html.replace('</head>', tags.filter(Boolean).join('\n') + '\n</head>');
 }
 

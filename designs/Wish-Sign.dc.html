@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Wish Library sign</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pinyon+Script&amp;family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Cormorant+SC:wght@500&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width:500px;height:625px;position:relative;background:{{paper}}">
+<svg width="500" height="625" viewBox="0 0 500 625" aria-hidden="true" style="position:absolute;inset:0">
+<rect x="18" y="18" width="464" height="589" fill="none" stroke="{{ink}}" stroke-opacity=".45" stroke-width=".8"></rect><rect x="23" y="23" width="454" height="579" fill="none" stroke="{{ink}}" stroke-opacity=".22" stroke-width=".5"></rect>
+<text x="250" y="96" text-anchor="middle" font-family="'Cormorant SC', 'Cormorant Garamond', Georgia, serif" font-size="13" fill="{{ink}}" letter-spacing="8" font-weight="600">THE</text>
+<text x="250" y="166" text-anchor="middle" font-family="'Pinyon Script', cursive" font-size="80" fill="{{ink}}" >Wish Library</text>
+<text x="250" y="202" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-size="21" fill="{{ink}}" font-style="italic">{{ofNames}}</text>
+<g stroke="{{ink}}" stroke-width=".8" fill="none" opacity=".75"><path d="M190 228H243M257 228H310"></path><path d="M250 224L254 228L250 232L246 228Z" fill="{{ink}}"></path></g>
+<text x="250" y="272" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-size="22" font-style="italic" fill="{{ink}}"><tspan font-family="'Cormorant SC', 'Cormorant Garamond', Georgia, serif" font-size="12" font-style="normal" font-weight="600" letter-spacing="2">I</tspan>  {{step1}}</text>
+<text x="250" y="304" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-size="22" font-style="italic" fill="{{ink}}"><tspan font-family="'Cormorant SC', 'Cormorant Garamond', Georgia, serif" font-size="12" font-style="normal" font-weight="600" letter-spacing="2">II</tspan>  {{step2}}</text>
+<text x="250" y="336" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-size="22" font-style="italic" fill="{{ink}}"><tspan font-family="'Cormorant SC', 'Cormorant Garamond', Georgia, serif" font-size="12" font-style="normal" font-weight="600" letter-spacing="2">III</tspan>  {{step3}}</text>
+<rect x="192" y="368" width="116" height="116" fill="none" stroke="{{ink}}" stroke-width=".7" stroke-opacity=".6"></rect>
+<g transform="translate(202 378) scale({{qrScale}})"><path d="{{qrPath}}" fill="{{ink}}"></path></g>
+<text x="250" y="514" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-size="17" fill="{{ink}}" font-style="italic">{{shy}}</text>
+<text x="250" y="535" text-anchor="middle" font-family="'Cormorant SC', 'Cormorant Garamond', Georgia, serif" font-size="10" fill="{{ink}}" letter-spacing="2.4" font-weight="600">{{scan}}</text>
+<g stroke="{{ink}}" stroke-width=".8" fill="none" opacity=".75"><path d="M210 562H243M257 562H290"></path><path d="M250 558L254 562L250 566L246 562Z" fill="{{ink}}"></path></g>
+<text x="250" y="590" text-anchor="middle" font-family="'Cormorant SC', 'Cormorant Garamond', Georgia, serif" font-size="10" fill="{{ink}}" letter-spacing="3" font-weight="600">{{dateCaps}}</text>
+</svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"paper":{"editor":"color","default":"#F7F3EA"},"ink":{"editor":"color","default":"#4A1C24"},"ofNames":{"editor":"text","default":"of Élise &amp;amp; Henri"},"step1":{"editor":"text","default":"take a card"},"step2":{"editor":"text","default":"write a wish"},"step3":{"editor":"text","default":"file it in the drawer"},"qrScale":{"editor":"text","default":"3.840"},"qrPath":{"editor":"text","default":"M0 0h7v1h-7zM11 0h5v1h-5zM18 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM10 1h2v1h-2zM13 1h4v1h-4zM18 1h1v1h-1zM24 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM9 2h1v1h-1zM11 2h1v1h-1zM18 2h1v1h-1zM20 2h3v1h-3zM24 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM9 3h1v1h-1zM14 3h2v1h-2zM18 3h1v1h-1zM20 3h3v1h-3zM24 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h3v1h-3zM12 4h1v1h-1zM14 4h2v1h-2zM18 4h1v1h-1zM20 4h3v1h-3zM24 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM9 5h5v1h-5zM15 5h1v1h-1zM18 5h1v1h-1zM24 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h7v1h-7zM9 7h8v1h-8zM0 8h1v1h-1zM2 8h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM9 8h2v1h-2zM12 8h2v1h-2zM16 8h1v1h-1zM20 8h1v1h-1zM23 8h1v1h-1zM2 9h2v1h-2zM8 9h1v1h-1zM11 9h2v1h-2zM16 9h3v1h-3zM24 9h1v1h-1zM0 10h3v1h-3zM6 10h2v1h-2zM9 10h1v1h-1zM12 10h2v1h-2zM17 10h2v1h-2zM20 10h1v1h-1zM22 10h3v1h-3zM0 11h1v1h-1zM3 11h2v1h-2zM7 11h5v1h-5zM13 11h1v1h-1zM20 11h1v1h-1zM23 11h1v1h-1zM0 12h1v1h-1zM2 12h2v1h-2zM6 12h3v1h-3zM10 12h1v1h-1zM12 12h2v1h-2zM17 12h2v1h-2zM21 12h1v1h-1zM23 12h2v1h-2zM1 13h1v1h-1zM11 13h1v1h-1zM13 13h1v1h-1zM16 13h1v1h-1zM18 13h1v1h-1zM21 13h1v1h-1zM24 13h1v1h-1zM0 14h1v1h-1zM6 14h1v1h-1zM8 14h1v1h-1zM10 14h1v1h-1zM14 14h1v1h-1zM17 14h3v1h-3zM22 14h3v1h-3zM1 15h2v1h-2zM5 15h1v1h-1zM7 15h3v1h-3zM11 15h7v1h-7zM20 15h1v1h-1zM23 15h1v1h-1zM0 16h1v1h-1zM4 16h5v1h-5zM11 16h3v1h-3zM16 16h6v1h-6zM8 17h3v1h-3zM12 17h1v1h-1zM15 17h2v1h-2zM20 17h2v1h-2zM23 17h2v1h-2zM0 18h7v1h-7zM15 18h2v1h-2zM18 18h1v1h-1zM20 18h2v1h-2zM23 18h2v1h-2zM0 19h1v1h-1zM6 19h1v1h-1zM9 19h2v1h-2zM12 19h3v1h-3zM16 19h1v1h-1zM20 19h2v1h-2zM23 19h2v1h-2zM0 20h1v1h-1zM2 20h3v1h-3zM6 20h1v1h-1zM8 20h2v1h-2zM11 20h4v1h-4zM16 20h6v1h-6zM0 21h1v1h-1zM2 21h3v1h-3zM6 21h1v1h-1zM12 21h1v1h-1zM15 21h2v1h-2zM19 21h4v1h-4zM0 22h1v1h-1zM2 22h3v1h-3zM6 22h1v1h-1zM8 22h3v1h-3zM13 22h1v1h-1zM16 22h2v1h-2zM20 22h1v1h-1zM24 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM13 23h1v1h-1zM16 23h1v1h-1zM20 23h2v1h-2zM23 23h1v1h-1zM0 24h7v1h-7zM8 24h3v1h-3zM12 24h2v1h-2zM15 24h2v1h-2zM18 24h2v1h-2zM23 24h2v1h-2z"},"shy":{"editor":"text","default":"Far away, or a little shy?"},"scan":{"editor":"text","default":"SCAN TO LEAVE A WISH ONLINE"},"dateCaps":{"editor":"text","default":"THE FOURTEENTH OF AUGUST · MMXXVII"},"$preview":{"width":500,"height":625}}'>
+class Component extends DCLogic {}
+</script>
+</body>
+</html>

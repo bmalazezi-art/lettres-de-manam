@@ -35,13 +35,13 @@
     // Pieces counted per guest (one welcome card on every chair) instead of per invitation.
     // How each piece is counted: per invitation (the default), per guest, per name on the guest list,
     // per table, per addressed envelope, or once for the whole wedding.
-    unit: (piece) => ({ welcome: 'guests', menu: 'guests', place: 'names', tablenumbers: 'tables', envelope: 'addresses', seating: 'once' }[piece] || 'invitation'),
+    unit: (piece) => ({ welcome: 'guests', menu: 'guests', place: 'names', tablenumbers: 'tables', envelope: 'addresses', seating: 'once', note: 'notes', notehand: 'notes', wishcards: 'wishes', wishsign: 'once', wishdividers: 'once', portrait: 'once' }[piece] || 'invitation'),
     perGuest(piece) { return this.unit(piece) !== 'invitation'; },
     // The pieces not counted per invitation: one line each, and what is still missing to price them.
     extras(ids, suite, counts, names) {
       const list = this.pieces(suite), lines = [], missing = [];
       let total = 0;
-      const what = { guests: 'number of guests', names: 'guest list', tables: 'tables', addresses: 'addresses' };
+      const what = { guests: 'number of guests', names: 'guest list', tables: 'tables', addresses: 'addresses', notes: 'list of who gets a note', wishes: 'number of wish cards' };
       for (const id of ids) {
         const u = this.unit(id);
         if (u === 'invitation') continue;

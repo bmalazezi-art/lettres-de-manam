@@ -39,7 +39,7 @@ const CLOCK = `(() => {
     const end = vt + ms;
     for (;;) { timers.sort((x, y) => x.t - y.t); const n = timers[0]; if (!n || n.t > end) break; timers.shift(); vt = n.t; try { n.fn(...n.a); } catch (e) {} }
     vt = end;
-    for (const an of document.getAnimations()) { if (!seen.has(an)) seen.set(an, vt - ms); an.pause(); an.currentTime = vt - seen.get(an); }
+    for (const an of document.getAnimations()) { if (an.timeline && !(an.timeline instanceof DocumentTimeline)) continue; if (!seen.has(an)) seen.set(an, vt - ms); an.pause(); an.currentTime = vt - seen.get(an); }
   };
 })();`;
 

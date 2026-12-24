@@ -18,6 +18,12 @@
   let previewPiece = 'invitation';
   const attire = window.AttireArt ? window.AttireArt.picker(document.querySelector('[data-attire-picker]')) : null;
   const attireBox = document.querySelector('[data-attire-fields]');
+  // arriving from the Palette Studio: its colours, party size and suit
+  if (attire && q.get('attireColours')) { document.getElementById('attireColours').value = q.get('attireColours').split(',').filter((x) => window.AttireArt.colourOf(x)).slice(0, 6).join(','); attire.sync(); }
+  if (q.get('attireCode') && window.AttireArt.CODES[q.get('attireCode')]) document.getElementById('attireCode').value = q.get('attireCode');
+  if (q.has('maids')) document.getElementById('maidsCount').value = q.get('maids');
+  if (q.has('men')) document.getElementById('menCount').value = q.get('men');
+  if (q.get('groomSuit')) document.getElementById('groomSuit').value = q.get('groomSuit');
   // The one dress code preview serves every suite.
   const forSuite = (l, suite) => l.dataset.suite === suite || (l.dataset.suite === 'any' && C[suite].pieces[l.dataset.piece]);
 
@@ -171,15 +177,30 @@
     $('sumName').textContent = s.name;
     $('sumColour').textContent = s.colours[colourSel.value] + (digital ? ' · digital files' : '');
     const picked = chosenPieces();
-    if (attireBox) attireBox.hidden = !picked.includes('attire');
+    // the colour picker serves both the dress code card and the portrait (for the portrait, only the colours)
+    const portraitOnly = picked.includes('portrait') && !picked.includes('attire');
+    if (attireBox) {
+      attireBox.hidden = !picked.includes('attire') && !picked.includes('portrait');
+      attireBox.querySelector('.field-label').textContent = portraitOnly ? 'Your colours' : 'Your dress code card';
+      const code = attireBox.querySelector('#attireCode'), extra = attireBox.querySelector('#attireAvoid');
+      if (code) code.closest('.field').hidden = portraitOnly;
+      if (extra) extra.closest('.row2').hidden = portraitOnly;
+    }
+    // a portrait alone needs no ceremony venue and no number of invitations
+    const onlyExtras = picked.length > 0 && picked.every((id) => P.perGuest(id));
+    form.elements.ceremony.required = !picked.includes('portrait') || picked.some((id) => !P.perGuest(id) && id !== 'portrait');
+    qtyInput.closest('.field').hidden = onlyExtras;
     // Wedding-day pieces: show only the fields they need.
-    const need = { guestList: ['place', 'seating', 'tablenumbers'], tableCount: ['tablenumbers'], menu: ['menu'], addresses: ['envelope'] };
+    const need = { partyList: ['portrait'], groomSuit: ['portrait'], guestList: ['place', 'seating', 'tablenumbers'], tableCount: ['tablenumbers'], menu: ['menu'], addresses: ['envelope'], noteList: ['note', 'notehand'], noteMessage: ['note', 'notehand'], wishCount: ['wishcards'] };
+    document.querySelector('[data-hand-hint]').hidden = !picked.includes('notehand');
     const anyDay = Object.values(need).flat().some((id) => picked.includes(id));
-    document.querySelector('[data-day-fields]').hidden = digital ? !picked.some((id) => ['menu', 'place', 'tablenumbers', 'seating'].includes(id)) : !anyDay;
+    document.querySelector('[data-day-fields]').hidden = digital ? !picked.some((id) => ['menu', 'place', 'tablenumbers', 'seating', 'note', 'wishcards', 'wishsign', 'wishdividers'].includes(id)) : !anyDay;
     for (const [k, ids] of Object.entries(need)) document.querySelector(`[data-day="${k}"]`).hidden = !ids.some((id) => picked.includes(id));
     const G = window.Guests, fv = Object.fromEntries(new FormData(form).entries());
     const gl = G.list(fv.guestList), tb = G.tables(gl);
     document.querySelector('[data-guest-hint]').textContent = gl.length ? `${gl.length} ${gl.length === 1 ? 'guest' : 'guests'}${tb.length ? ` on ${tb.length} ${tb.length === 1 ? 'table' : 'tables'}` : ', no tables yet'}.${tb.length > 12 ? ' The printed seating chart shows twelve tables; we will lay out larger plans by hand.' : ''}` : 'For place cards and the seating chart. You can paste it straight from a spreadsheet (name, then table).';
+    const nn = G.notes(fv.noteList).length;
+    document.querySelector('[data-note-hint]').textContent = nn ? `${nn} ${nn === 1 ? 'note' : 'notes'}.` : 'Anyone without their own words gets your message below.';
     const ad = G.addresses(fv.addresses).length;
     document.querySelector('[data-address-hint]').textContent = ad ? `${ad} ${ad === 1 ? 'envelope' : 'envelopes'}.` : 'Names first, then the address. Or paste rows from a spreadsheet, one guest per row.';
     if (digital) {
@@ -187,7 +208,9 @@
       const lines = picked.map((id) => [s.pieces[id], P.money(P.digital(id, suiteSel.value))]);
       if (P.sale) lines.push([P.sale.label, `−${P.sale.percentOff}%`]);
       if (dt.setOff) lines.push([`Set of ${picked.length} designs`, `−${dt.setOff}%`]);
-      const total = dt.total;
+      const off = window.PROMO ? window.PROMO.percentOff : 0;
+      if (off) lines.push([window.PROMO.label, `−${off}%`]);
+      const total = Math.round(dt.total * (1 - off / 100) * 100) / 100;
       $('sumLines').innerHTML = lines.map(([a, b]) => `<li><span>${a}</span><span>${b}</span></li>`).join('');
       $('sumTotal').textContent = picked.length ? P.money(total) : '—';
       $('sumNote').textContent = 'You receive a print-ready PDF and a phone version of each design by email. Print as many as you like.';
@@ -213,7 +236,9 @@
     const country = countrySel.value;
     const ship = P.shippingFor(country);
     lines.push([country ? `Shipping to ${country} · ${P.shipping.deliveryDays || '3 to 7'} working days` : `Shipping · ${P.shippingText()}`, ship ? P.money(ship) : 'free']);
-    const total = (suiteIds.length ? each * qty : 0) + ex.total + (regular || ex.total ? ship : 0);
+    const off = window.PROMO ? window.PROMO.percentOff : 0;
+    if (off) lines.splice(lines.length - 1, 0, [window.PROMO.label, `−${off}% (not on shipping)`]);
+    const total = Math.round((((suiteIds.length ? each * qty : 0) + ex.total) * (1 - off / 100) + (regular || ex.total ? ship : 0)) * 100) / 100;
     const next = P.nextTier(qty);
     $('sumLines').innerHTML = lines.map(([a, b]) => `<li><span>${a}</span><span>${b}</span></li>`).join('');
     $('sumTotal').textContent = total ? P.money(total) : '[YOUR PRICE]';
@@ -222,6 +247,7 @@
   }
 
   const refresh = () => { summary(); drawPreview(); };
+  addEventListener('promo-change', () => summary());
   suiteSel.addEventListener('change', () => { fillSuite(null, null); refresh(); });
   colourSel.addEventListener('change', refresh);
   piecesBox.addEventListener('change', (e) => {
@@ -230,7 +256,7 @@
     // Save the dates: show the design just chosen.
     if (C[suiteSel.value].cards && e.target.checked) { previewPiece = e.target.value; drawPreview(); }
     // The dress code card: show it as soon as it is chosen.
-    if (['attire', 'menu', 'place', 'tablenumbers', 'seating', 'envelope'].includes(e.target.value) && e.target.checked) { previewPiece = e.target.value; drawPreview(); }
+    if (['attire', 'menu', 'place', 'tablenumbers', 'seating', 'envelope', 'note', 'notehand', 'wishcards', 'wishsign', 'wishdividers', 'portrait'].includes(e.target.value) && e.target.checked) { previewPiece = e.target.value === 'notehand' ? 'note' : e.target.value; drawPreview(); }
     summary();
   });
   form.querySelectorAll('input[name="format"]').forEach((r) => r.addEventListener('change', summary));
@@ -238,7 +264,13 @@
   guestsInput.addEventListener('change', () => { guestsInput.value = guestCount(); summary(); });
   countrySel.addEventListener('change', summary);
   let t;
-  form.addEventListener('input', (e) => { clearTimeout(t); t = setTimeout(drawPreview, 120); if (['guestList', 'tableCount', 'addresses'].includes(e.target.name)) summary(); });
+  form.addEventListener('input', (e) => { clearTimeout(t); t = setTimeout(drawPreview, 120); if (['guestList', 'tableCount', 'addresses', 'noteList', 'wishCount', 'partyList'].includes(e.target.name)) summary(); });
+  // Notes: start from the guest list (names only).
+  document.querySelector('[data-copy-guests]').addEventListener('click', () => {
+    const names = window.Guests.list(form.elements.guestList.value).map((g) => g.name);
+    if (!names.length) { form.elements.guestList.closest('.field').hidden = false; form.elements.guestList.focus(); return; }
+    form.elements.noteList.value = names.join('\n'); form.elements.noteList.dispatchEvent(new Event('input', { bubbles: true }));
+  });
   refresh();
 
   // Bring back what the customer typed if they return from a cancelled payment.
@@ -320,6 +352,7 @@
       quantity: qty,
       guests: guests || undefined,
       estimatedTotal: total ? P.money(total) : null,
+      promoCode: window.PROMO ? window.PROMO.code : undefined,
       approvedPreview: true,
       submittedAt: new Date().toISOString()
     };
@@ -344,6 +377,7 @@
       $('thanksEmail').textContent = order.email;
       // While online payment is off, the server says how payment will happen.
       if (out.note) { const p = document.createElement('p'); p.className = 'muted'; p.textContent = out.note; $('thanks').insertBefore(p, $('thanks').querySelector('a.btn')); }
+      window.showBankPayment($('payBox'), out.bank);
       document.querySelector('.order-layout').hidden = true;
       const th = $('thanks');
       th.hidden = false;
