@@ -8,7 +8,7 @@ window.SHOP = {
   // Payment by bank transfer. Customers see these details after ordering and in their order email,
   // and pay with their order number as the reference. Paste your details between the quotes.
   // Nothing is shown until the IBAN is filled in. When the money arrives, open the order in admin
-  // and press "Transfer received": digital orders are then sent out automatically.
+  // and fill in "Confirm the payment": the files are then made and sent out automatically.
   bankTransfer: {
     active: true,
     accountHolder: '',   // the name on the account, exactly as the bank has it

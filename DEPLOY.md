@@ -9,6 +9,8 @@ Do it in order. It takes about an hour the first time.
 npm start
 ```
 
+`npm test` checks the whole way from order to payment to files to email with made-up orders (nothing real is sent).
+
 `npm start` runs the shop exactly as it will run online. It **refuses to start** until `.env` is ready,
 and tells you which lines are missing. (`npm run dev` is still the one to use while you design.)
 
@@ -99,14 +101,18 @@ Fill in every line:
 - `PAYSERA_TEST=1` for now
 - `SITE_URL=https://lettresdemanam.com` (your real domain, with https)
 - `SMTP_PASS`: the Gmail app password
-- `ADMIN_PASSWORD`: a **new**, long password (at least 16 characters), not the one from your computer
+- `ADMIN_PASSWORD_HASH`: leave it empty; the next command fills it in
 
-Save with `Ctrl+O`, `Enter`, `Ctrl+X`. Then lock it so only the shop can read it, and leave:
+Save with `Ctrl+O`, `Enter`, `Ctrl+X`. Then set the password for `/admin` (a **new** one, at least 16 characters;
+nothing appears while you type), lock the file so only the shop can read it, and leave:
 
 ```bash
+npm run admin-password
 chmod 600 .env
 exit
 ```
+
+Only a scrambled form of the password is saved. If you forget it, run the same command again and restart the shop.
 
 ## 6. Start it
 
@@ -132,7 +138,9 @@ Open `https://lettresdemanam.com`. It should show the shop with the padlock.
 
 Fill in `accountHolder` and `iban` under `bankTransfer` in `src/shop-config.js`. While Paysera is off, customers then see
 the account and get it by email (copied to `SHOP_EMAIL`), and the order waits as "awaiting bank transfer".
-When the money arrives, set the order to **paid** in `/admin`, save, then press **Make the files**.
+When the money is really in your account, open the order in `/admin` and fill in **Confirm the payment**: the amount
+that arrived and the bank's transaction number. The files are then made and emailed by themselves. The same transaction
+number can never pay for two orders. The status list cannot make an order paid.
 If the IBAN is empty, the shop works as described next.
 
 ## Opening without payment (PAYMENTS=off)
@@ -143,10 +151,10 @@ You can open the shop before Paysera is ready. With `PAYMENTS=off` in `.env`:
    The page tells them you will write within 24 hours about payment.
 2. The customer gets a confirmation email, and you get the order at `SHOP_EMAIL`. Reply to that email to write to the customer.
 3. Arrange the payment yourself (bank transfer, cash, etc.).
-4. When it's paid: open the order in `/admin`, set it to **paid**, save, then press **Make the files**.
-   Digital customers then get their files by email. For printed orders, you get the print files.
+4. When it's paid: open the order in `/admin` and fill in **Confirm the payment**. The files are then made by themselves.
+   Digital customers get them by email. For printed orders, you get the print files.
 
-Nothing is made or sent before you mark an order paid. Email **must** work in this mode
+No files are made before you confirm the payment. Email **must** work in this mode
 (`SMTP_…` and `SHOP_EMAIL`), or the shop refuses to start, since that's how you hear about orders.
 
 **Adding Paysera later:** fill in `PAYSERA_PROJECT_ID` and `PAYSERA_PASSWORD`, delete the `PAYMENTS=off` line,
@@ -154,15 +162,20 @@ then `systemctl restart lettres-de-manam`. From then on customers pay on the web
 
 ## 7. Test one order from start to finish (still PAYSERA_TEST=1)
 
+In your Paysera project, turn on **Allow test payments**. Both ways Paysera can protect its messages work:
+signatures (the default) and "encryption mode".
+
 1. Order a **digital** suite and pay with Paysera's test payment.
-2. Open `/admin`: the order should say `paid (TEST payment)`, then `delivered`.
-3. The email with the PDF and PNG should arrive.
+2. Open `/admin`: the order should say **Paid** and **TEST**, then **Files made** and **Email accepted**, and end as `delivered`.
+   If it stays "Not paid", Paysera's message did not get through: look for `payment_message_refused` in the log (see "The log").
+3. The email with the PDF and PNG should arrive. Open its private link too, and download a file there.
 4. Do the same with a **printed** suite: you should get the print email at `SHOP_EMAIL`.
 
 ## 8. Go live
 
 In `.env` set `PAYSERA_TEST=0`, then `systemctl restart lettres-de-manam`.
-From now on, test payments are refused and marked `CHECK: test payment on the live shop`.
+From now on a test payment never pays for an order; it shows up under "Needs your attention".
+Then place one **real** small order yourself, pay it, and refund it in Paysera.
 
 ## Updating the shop later
 
@@ -170,20 +183,93 @@ When new work is on GitHub's `main` branch:
 
 ```bash
 su - shop -c "cd lettres-de-manam && git pull && npm ci"
+cp /home/shop/lettres-de-manam/deploy/lettres-de-manam.service /etc/systemd/system/ && systemctl daemon-reload
 systemctl restart lettres-de-manam
 ```
 
+If the database's structure has changed, the shop updates it by itself at the start, after first saving a copy
+(`data/backups/before-update-….db`). A restart waits up to a minute for files being made; if it takes longer, they are made again afterwards.
+
+After an update that changes Puppeteer (the PDF maker), also run this once, and make the files of one test order:
+
+```bash
+su - shop -c "cd lettres-de-manam && npx puppeteer browsers install chrome"
+```
+
+## Every day: what to look at in /admin
+
+**Needs your attention** at the top lists everything that needs a person, with the reason:
+
+| It says | What to do |
+|---|---|
+| The files could not be made | Open the order, press **Try again**. The payment stays; the customer never pays twice. |
+| Email not sent | Read the reason (a mistyped address, a wrong SMTP password), fix it, press **Try again**. |
+| The email may or may not have arrived | The line broke while sending. Ask the customer first, then **Try again**, or say that you sent it yourself. |
+| A payment does not match the total | Look at it in Paysera. If it is right, confirm it by hand. |
+| A second payment arrived | The customer may have paid twice: refund one of them in Paysera or at your bank. |
+| Little disk space, or the backup failed | See "The log", and make room on the server. |
+
+The shop tries by itself first: files 3 times within about 6 minutes, emails 5 times within about 3 hours.
+
+**Refunds:** first send the money back in Paysera or at your bank, then write it down on the order under **Refund**.
+The shop itself never moves money. After a full refund the customer's downloads and letter close.
+
+## The log
+
+```bash
+journalctl -u lettres-de-manam -o cat -n 200 | grep -E '"level":"(warn|error)"'
+```
+
+One line per event, for example `payment_message_refused`, `files_failed`, `email_failed`, `admin_wrong_password`, `request_failed`.
+Orders are named by their number only: no passwords, addresses, links or bank details are written there.
+
 ## Backups
 
-- The server saves a copy of the database every day in `data/backups/` and keeps 30 days.
+- The server saves a copy of the database every day in `data/backups/`, reads it back to check it, and keeps 30 days.
 - That copy is on the same server, so **also copy it to your Mac** once a week:
   `sh deploy/pull-backup.sh shop@YOUR.SERVER.IP` (run on your Mac, in the project folder).
 - Turn on your host's own backups too (Hetzner: "Backups", about €1 a month).
 
+### Putting a backup back
+
+```bash
+su - shop -c "cd lettres-de-manam && ls -t data/backups | head"
+su - shop -c "cd lettres-de-manam && npm run restore -- --check data/backups/shop-THE-DATE.db"
+systemctl stop lettres-de-manam
+su - shop -c "cd lettres-de-manam && npm run restore -- data/backups/shop-THE-DATE.db"
+systemctl start lettres-de-manam
+```
+
+`--check` only reads the backup. The restore refuses to run while the shop is running, refuses a damaged backup, and keeps the
+database it replaces as `data/replaced-….db`, so it can be undone. Payments and orders from after the backup are not in it:
+compare with Paysera and your bank, and confirm missing payments by hand. The database does not hold customers' photos or the
+finished files; those are in `orders/`, which `pull-backup.sh` copies too. Lost files can be made again with one press, photos cannot.
+Delete `replaced-….db` once all is well: the privacy clean-up does not reach into it.
+
+Practise this once before you open, and again every few months.
+
 ## Safety, already built in
 
 - Prices are always recalculated on the server, so customers can't change what they pay.
-- An order is only "paid" when Paysera's signed confirmation arrives. Repeated confirmations never deliver twice or move an order back.
+- An order is only "paid" when Paysera's own signed message arrives (checked with Paysera's public key), or when you confirm it in `/admin`.
+  The page a customer returns to proves nothing. Repeated messages never deliver twice or move an order back.
 - Once `PAYSERA_TEST=0`, test payments never count as paid.
-- `/admin`: 10 wrong passwords lock that address for 15 minutes. Forms from other websites are refused.
+- No files are made for an unpaid order: the database itself refuses it.
+- Payment, files and email are tracked apart. If one fails, the others stay as they are.
+- Customers open their order with a long random private link, never with the order number. Guests' links are random too.
+- `/admin`: the password is stored scrambled, 10 wrong ones lock that address for 15 minutes, and you are signed out after
+  2 hours without use (12 hours at most). Forms from other websites are refused.
 - `.env`, `data/` and `orders/` are never sent to GitHub and never served on the website.
+
+## Before you open: the last check
+
+- [ ] `src/shop-config.js`: `bankTransfer` (account holder, IBAN) and `legal` are filled in
+- [ ] `src/privacy.html`: no `[SQUARE BRACKETS]` left
+- [ ] `npm test` passes on the server
+- [ ] `/admin` opens with the new password, from your phone too
+- [ ] one digital and one printed test order went all the way, and the PDFs look right **printed on paper**
+- [ ] the emails arrive at a Gmail and at another address, and not in spam
+- [ ] a backup was made, checked with `--check`, and put back once
+- [ ] `sh deploy/pull-backup.sh` works from your Mac
+- [ ] with Paysera: "Allow test payments" is off, `PAYSERA_TEST=0`, and one real payment was made and refunded
+- [ ] without Paysera: one real bank transfer was confirmed in `/admin`

@@ -321,6 +321,23 @@
       photoField.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
+    // Nothing of our sample text may end up on a paid card.
+    if (!first) {
+      const answers = Object.fromEntries(new FormData(form).entries());
+      const need = new Set();
+      for (const id of chosenPieces()) {
+        const live = [...lives].find((l) => l.dataset.piece === id && forSuite(l, suiteSel.value));
+        if (live) window.Preview.asks(live.dataset.live, live.querySelector('template').innerHTML, answers).forEach((f) => need.add(f));
+      }
+      if (need.size) {
+        const els = [...need].map((f) => form.elements[f === 'town' ? 'ceremony' : f]).filter((el) => el && !el.closest('[hidden]'));
+        els.forEach((el) => el.closest('.field').classList.add('invalid'));
+        err.textContent = window.Preview.askText([...need]);
+        err.hidden = false;
+        if (els[0]) els[0].focus();
+        return;
+      }
+    }
     if (first) {
       err.textContent = 'Please fill in the highlighted fields.';
       err.hidden = false;
@@ -361,13 +378,13 @@
     btn.disabled = true;
     btn.textContent = 'SENDING…';
     try {
-      const res = await fetch(shop.orderEndpoint || '/api/order', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(order) });
-      if (res.status === 400) {
+      const res = await fetch(shop.orderEndpoint || '/api/order', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ ...order, requestKey: window.orderKey(order) }) });
+      if (!res.ok) {
         const bad = await res.json().catch(() => ({}));
-        throw new Error(bad.error || 'refused');
+        throw Object.assign(new Error('refused'), { reason: bad.error });
       }
-      if (!res.ok) throw new Error('Status ' + res.status);
       const out = await res.json().catch(() => ({}));
+      const orderLink = window.keepOrderLink(out);
       if (out.payUrl) {
         btn.textContent = 'OPENING SECURE PAYMENT…';
         location.href = out.payUrl;
@@ -378,13 +395,14 @@
       // While online payment is off, the server says how payment will happen.
       if (out.note) { const p = document.createElement('p'); p.className = 'muted'; p.textContent = out.note; $('thanks').insertBefore(p, $('thanks').querySelector('a.btn')); }
       window.showBankPayment($('payBox'), out.bank);
+      if (orderLink) $('payBox').after(orderLink);
       document.querySelector('.order-layout').hidden = true;
       const th = $('thanks');
       th.hidden = false;
       th.focus();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (ex) {
-      err.textContent = 'Your order could not be sent. Please check your connection and try again, or email us directly.';
+      err.textContent = ex.reason ? 'Your order could not be sent: ' + ex.reason : 'Your order could not be sent. Please check your connection and try again, or email us directly.';
       err.hidden = false;
       btn.disabled = false;
       btn.innerHTML = 'APPROVE &amp; ORDER';

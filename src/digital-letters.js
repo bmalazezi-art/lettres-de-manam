@@ -87,15 +87,17 @@
     const btn = $('submitBtn');
     btn.disabled = true; btn.textContent = 'SENDING…';
     try {
-      const res = await fetch(shop.orderEndpoint || '/api/order', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(order) });
+      const res = await fetch(shop.orderEndpoint || '/api/order', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ ...order, requestKey: window.orderKey(order) }) });
       const out = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(out.error || 'Status ' + res.status);
+      const orderLink = window.keepOrderLink(out);
       if (out.payUrl) { btn.textContent = 'OPENING SECURE PAYMENT…'; location.href = out.payUrl; return; }
       $('orderId').textContent = out.id || '—';
       $('thanksEmail').textContent = order.email;
       // While online payment is off, the server says how payment will happen.
       if (out.note) { const p = document.createElement('p'); p.className = 'muted'; p.textContent = out.note; const a = $('thanks').querySelector('a.btn'); a ? $('thanks').insertBefore(p, a) : $('thanks').appendChild(p); }
       window.showBankPayment($('payBox'), out.bank);
+      if (orderLink) $('payBox').after(orderLink);
       document.querySelector('#order .order-layout').hidden = true;
       $('thanks').hidden = false; $('thanks').focus();
       $('order').scrollIntoView({ behavior: 'smooth' });

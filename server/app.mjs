@@ -1,42 +1,38 @@
 // The website itself: pages, orders, payments, admin and digital letters.
 // Used by dev.mjs (on your computer) and server.mjs (on the real server).
-import { readFileSync, existsSync, statSync, mkdirSync, writeFileSync, readdirSync } from 'node:fs';
+import { readFileSync, existsSync, statSync, mkdirSync, writeFileSync, readdirSync, rmSync } from 'node:fs';
 import { join, extname, normalize, sep } from 'node:path';
-import { priceOrder } from './pricing.mjs';
-import { payseraConfigured, paymentUrl, readCallback } from './paysera.mjs';
-import { deliverOrder } from './deliver.mjs';
+import { createHash } from 'node:crypto';
+import { priceOrder, loadShop } from './pricing.mjs';
+import { payseraConfigured, paymentUrl, readCallback, payseraPublicKey } from './paysera.mjs';
+import { applyPayseraCallback, centsOf } from './payments.mjs';
+import { jobHandlers, clearHalfMade, newAccessKey, newGuestKey } from './deliver.mjs';
+import { startWorker, enqueue } from './jobs.mjs';
 import { handleAdmin } from './admin.mjs';
-import { openDb, saveOrder, getOrder } from './db.mjs';
+import { createAuth } from './auth.mjs';
+import { handleCustomer } from './customer.mjs';
+import { openDb, insertOrder, newOrderId, orderByRequestKey, transaction } from './db.mjs';
 import { handleLettre } from './lettre.mjs';
-import { sendMail } from './mailer.mjs';
 import { publicPages } from '../build.mjs';
 import { scheduleCleanup } from './cleanup.mjs';
 import { handleWishes } from './wishes.mjs';
 import { handlePromo, checkCode } from './promo.mjs';
 import { countVisit } from './stats.mjs';
-import { bankDetails, sendBankInstructions } from './bank.mjs';
-import { clientIp, makeLimiter } from './net.mjs';
+import { bankDetails } from './bank.mjs';
+import { siteUrl, orderUrl, isEmail } from './emails.mjs';
+import { missingWords } from './wording.mjs';
+import { clientIp, makeLimiter, readBody } from './net.mjs';
+import * as log from './log.mjs';
+export { loadEnv } from './env.mjs';
 
 const orderLimit = makeLimiter(30, 60 * 60e3); // at most 30 orders an hour from one address
+const emailLimit = makeLimiter(8, 60 * 60e3); // and 8 an hour for one email address, so nobody's inbox can be flooded
 
-// Private settings (Paysera password etc.) live in .env, which never goes on the website itself.
-export function loadEnv(root) {
-  const env = { ...process.env };
-  if (existsSync(join(root, '.env'))) {
-    for (const line of readFileSync(join(root, '.env'), 'utf8').split('\n')) {
-      const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*?)\s*$/);
-      if (m && !(m[1] in process.env)) env[m[1]] = m[2].replace(/^["']|["']$/g, '');
-    }
-  }
-  return env;
-}
-
-function readBody(req, done, limit = 200000) {
-  let body = '';
-  let size = 0;
-  req.on('data', (c) => { size += c.length; if (size > limit) { req.destroy(); return; } body += c; });
-  req.on('end', () => done(body));
-}
+// Fields only the server may set. They can never come from the page.
+const SERVER_FIELDS = ['id', 'status', 'paidAt', 'deliveredAt', 'shippedAt', 'paysera', 'files', 'lettreKey', 'lettreLink', 'lettreOff', 'lettrePhotos', 'photoFile', 'tracking', 'amountToPay', 'shippingCost', 'currency',
+  'receivedAt', 'cleanedAt', 'keepForReprint', 'paidBy', 'payLater', 'wishKey', 'wishNames', 'wishUntil', 'wishUrl', 'wishClosedAt',
+  'paymentStatus', 'pdfStatus', 'emailStatus', 'paymentRef', 'paymentTest', 'refundedAmount', 'refundedAt', 'filesAt', 'attention', 'accessKey', 'guestKey', 'requestKey', 'requestHash', 'printCounts'];
+const refuse = (message, httpStatus = 400) => Object.assign(new Error(message), { httpStatus, forCustomer: true });
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -57,16 +53,20 @@ const SECURITY_HEADERS = {
  * Returns the request handler.
  * production: true on the real server. Then orders are refused until Paysera is set up,
  * test payments are refused once PAYSERA_TEST=0, and pages may be cached by browsers.
+ * jobs: replacements for making files and sending emails (tests only). payseraKey: the same, for Paysera's public key.
  * htmlExtra: text added before </body> on every page (the live-reload script on your computer).
  */
-export function createApp({ root, env, port, production = false, htmlExtra = '', onExtraRoute = null }) {
+export function createApp({ root, env, port, production = false, htmlExtra = '', onExtraRoute = null, jobs = {}, payseraKey = payseraPublicKey }) {
   const distDir = join(root, 'dist');
   const ordersDir = join(root, 'orders');
   openDb(root); // orders live in data/shop.db
   scheduleCleanup(root); // deletes personal wording on time, as the privacy policy promises
   // The site's own address, for link previews and Google: SITE_URL from .env, or the address the visitor used.
   const siteOf = (req) => (env.SITE_URL || `${String(req.headers['x-forwarded-proto'] || 'http').split(',')[0]}://${req.headers.host || 'localhost:' + port}`).replace(/\/$/, '');
-  const delivering = new Set(); // orders whose files are being made right now
+  // Secure cookies whenever the shop's own address is https.
+  const auth = createAuth({ env, secure: production && !/^http:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(env.SITE_URL || '') });
+  clearHalfMade(root);
+  const worker = startWorker(jobHandlers({ root, env: { ...env, PORT: String(port) }, ...jobs }));
   // PAYMENTS=off: the shop is open and takes orders, customers pay later (arranged by you). See DEPLOY.md.
   const paymentsOff = env.PAYMENTS === 'off';
 
@@ -75,12 +75,15 @@ export function createApp({ root, env, port, production = false, htmlExtra = '',
     const raw = order.photo;
     delete order.photo;
     const needs = order.suiteId === 'manam' && (order.pieceIds || []).includes('invitation');
-    if (!raw) { if (needs) throw new Error('Please add your photo'); return null; }
+    if (!raw) { if (needs) throw refuse('Please add your photo'); return null; }
     const m = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(String(raw));
-    if (!m) throw new Error('The photo must be a JPG, PNG or WebP image');
+    if (!m) throw refuse('The photo must be a JPG, PNG or WebP image');
     const bytes = Buffer.from(m[2], 'base64');
-    if (bytes.length > 6 * 1024 * 1024) throw new Error('The photo is too large');
-    return { ext: m[1] === 'jpeg' ? 'jpg' : m[1], bytes };
+    if (bytes.length > 6 * 1024 * 1024) throw refuse('The photo is too large');
+    // The first bytes say what a file really is, whatever its name claims.
+    const real = bytes[0] === 0xff && bytes[1] === 0xd8 ? 'jpg' : bytes.subarray(1, 4).toString() === 'PNG' ? 'png' : bytes.subarray(0, 4).toString() === 'RIFF' && bytes.subarray(8, 12).toString() === 'WEBP' ? 'webp' : null;
+    if (!real) throw refuse('The photo must be a JPG, PNG or WebP image');
+    return { ext: real, bytes };
   }
   function savePhoto(id, photo) {
     const dir = join(ordersDir, 'photos');
@@ -90,170 +93,147 @@ export function createApp({ root, env, port, production = false, htmlExtra = '',
     return `photos/${name}`;
   }
 
-  function startDelivery(id) {
-    if (delivering.has(id)) return;
-    delivering.add(id);
-    deliverOrder(root, env, id)
-      .then((r) => console.log(`${id}: ${r.status}`))
-      .catch((e) => console.error(`${id}: delivery failed: ${e.message}`))
-      .finally(() => delivering.delete(id));
-  }
-
-  // Emails sent when an order arrives and the customer pays later (PAYMENTS=off).
-  async function announceOrder(o) {
-    const fmt = (n) => `${o.currency === 'EUR' ? '€' : o.currency + ' '}${Number(n).toFixed(2)}`;
-    const money = fmt(o.amountToPay);
-    const names = [o.name1, o.name2].filter(Boolean).join(' & ');
-    const site = (env.SITE_URL || `http://localhost:${port}`).replace(/\/$/, '');
-    const customer = await sendMail(env, {
-      to: o.email,
-      subject: `We received your order ${o.id} · Lettres de Manam`,
-      text: [
-        `Dear ${o.fullName || 'friend'},`,
-        '',
-        `Thank you for your order${names ? ` for ${names}` : ''}. We have received it with exactly the wording you approved.`,
-        '',
-        `Order number: ${o.id}`,
-        `Suite: ${o.suite || '—'}${o.colourway ? ' · ' + o.colourway : ''}`,
-        `Total: ${money}${o.shippingCost ? ` (including ${fmt(o.shippingCost)} shipping)` : ''}`,
-        '',
-        'We will write to you within 24 hours about payment. We start preparing your order as soon as it is paid.',
-        '',
-        'If anything needs changing, simply reply to this email.',
-        '',
-        'With love,',
-        'Lettres de Manam'
-      ].join('\n')
-    });
-    const shop = env.SHOP_EMAIL ? await sendMail(env, {
-      to: env.SHOP_EMAIL,
-      replyTo: o.email,
-      subject: `New order to be paid · ${o.id} · ${money} · ${o.fullName || ''}`,
-      text: [
-        `New order ${o.id}. The customer has NOT paid yet: arrange the payment with them (reply to this email to write to them).`,
-        '',
-        `Customer: ${o.fullName || '—'} · ${o.email || '—'} · ${o.phone || 'no phone'}`,
-        `Country: ${o.country || '—'}`,
-        `Suite: ${o.suite || '—'}${o.colourway ? ' · ' + o.colourway : ''} · ${o.format === 'digital' ? 'digital' : 'printed'}`,
-        `Pieces: ${(o.pieces || []).join(', ') || '—'}`,
-        `Quantity: ${o.quantity || '—'}`,
-        `Total: ${money}`,
-        '',
-        `Everything they wrote: ${site}/admin/order/${o.id}`,
-        '',
-        'When they have paid: open the order in /admin, set it to "paid" and press "Make the files".'
-      ].join('\n')
-    }) : { sent: false, reason: 'SHOP_EMAIL not set' };
-    if (!customer.sent || !shop.sent) console.error(`${o.id}: order emails: customer ${customer.sent ? 'sent' : 'NOT sent (' + customer.reason + ')'}, shop ${shop.sent ? 'sent' : 'NOT sent (' + shop.reason + ')'}`);
-  }
-
   const json = (res, code, obj) => { res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(obj)); };
 
-  function handleOrder(req, res) {
+  // Checks what the page sent and works out everything that matters again on the server:
+  // names of suite and pieces, price, discount and shipping. Returns the order, ready to save.
+  function prepareOrder(input) {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) throw refuse('Invalid order');
+    const order = {};
+    for (const [k, v] of Object.entries(input)) if (/^[A-Za-z][A-Za-z0-9]{0,40}$/.test(k) && !SERVER_FIELDS.includes(k)) order[k] = v;
+    if (order.format !== 'digital') order.format = 'print';
+    for (const [k, v] of Object.entries(order)) {
+      if (k === 'photo') continue;
+      if (typeof v === 'string' ? v.length > 60000 : Array.isArray(v) ? v.length > 60 || v.some((x) => typeof x !== 'string' || x.length > 300) : !['number', 'boolean'].includes(typeof v) && v !== null) throw refuse('Something in the order is too long or not readable: ' + k);
+    }
+    order.email = String(order.email || '').trim();
+    if (!isEmail(order.email)) throw refuse('Please check your email address.');
+    if (!String(order.fullName || '').trim()) throw refuse('Please write your name.');
+    if (order.format === 'print' && !String(order.address || '').trim()) throw refuse('Please write your delivery address.');
+    if (order.approvedPreview !== true) throw refuse('Please confirm that you have checked your preview.');
+    const { catalog } = loadShop(join(root, 'src'));
+    const suite = Object.hasOwn(catalog, order.suiteId) ? catalog[order.suiteId] : null;
+    if (!suite) throw refuse('Unknown suite');
+    if (!Object.hasOwn(suite.colours, order.colourId)) throw refuse('Please choose a colour');
+    order.pieceIds = [...new Set(Array.isArray(order.pieceIds) ? order.pieceIds : [])];
+    if (order.pieceIds.some((id) => !Object.hasOwn(suite.pieces, id))) throw refuse('Unknown piece');
+    let need; try { need = missingWords(root, order); } catch (e) { throw refuse('We could not read your wording. Please check it, or write to us.'); }
+    if (need) throw refuse(need);
+    // What you print and post is what was paid for, so the names come from the catalogue, not from the page.
+    order.suite = suite.name; order.colourway = suite.colours[order.colourId]; order.pieces = order.pieceIds.map((id) => suite.pieces[id]);
+    // a welcome code: checked here, never trusted from the page
+    let promoOff = 0;
+    if (String(order.promoCode || '').trim()) {
+      const c = checkCode(root, order.promoCode, order.email);
+      if (!c.ok) throw refuse(c.error);
+      order.promoCode = c.code; promoOff = c.percentOff;
+    } else delete order.promoCode;
+    let price; try { price = priceOrder(join(root, 'src'), order, promoOff); } catch (e) { throw refuse(e.message); }
+    if (!(price.amountCents > 0)) throw refuse('This order has no price yet. Please write to us.');
+    Object.assign(order, { submittedAt: new Date().toISOString(), quantity: price.quantity, guests: price.guests, printCounts: price.extraLines && price.extraLines.length ? price.extraLines.map((l) => l[0]) : undefined,
+      amountToPay: price.total, shippingCost: price.shippingCost || 0, currency: price.currency });
+    return order;
+  }
+
+  // What the page shows after ordering. Asking again for the same order gives the same answer.
+  function orderAnswer(o, payOnline, bank) {
+    const out = { ok: true, id: o.id, orderUrl: orderUrl(env, o).replace(/^https?:\/\/[^/]+/, '') };
+    if (o.paymentStatus === 'paid' || o.paymentStatus === 'refunded') return out;
+    if (payOnline) {
+      const site = siteUrl(env);
+      out.payUrl = paymentUrl(env, {
+        orderId: o.id, amountCents: centsOf(o), currency: o.currency, email: o.email, fullName: o.fullName,
+        acceptUrl: `${site}/thank-you.html?order=${o.id}`,
+        cancelUrl: `${site}/order.html?cancelled=${o.id}&suite=${encodeURIComponent(o.suiteId || '')}`,
+        callbackUrl: `${site}/api/paysera-callback`
+      });
+    } else if (bank) out.bank = { ...bank, amount: o.amountToPay, currency: o.currency, reference: o.id };
+    else out.note = 'We will write to you within 24 hours about payment. We start preparing your order as soon as it is paid.';
+    return out;
+  }
+
+  async function handleOrder(req, res) {
     // Orders are saved in the database. With Paysera set up, the customer is then sent to pay.
     const payOnline = payseraConfigured(env) && !paymentsOff;
     // Without online payment, customers pay by bank transfer once the IBAN is filled in (src/shop-config.js).
     const bank = payOnline ? null : bankDetails(root);
     if (production && !payOnline && !bank && !paymentsOff) {
-      console.error('Order refused: neither Paysera nor a bank account is set up, so the customer could not pay.');
+      log.error('order_refused_no_payment_method');
       return json(res, 503, { ok: false, error: 'Online ordering is paused for a moment. Please write to us and we will help you.' });
     }
     if (orderLimit(clientIp(req))) return json(res, 429, { ok: false, error: 'Too many orders from here. Please try again later.' });
-    readBody(req, (body) => {
-      try {
-        const order = JSON.parse(body);
-        if (!order || typeof order !== 'object' || Array.isArray(order)) throw new Error('Invalid order');
-        // Fields the server sets itself can never come from the page.
-        for (const k of ['id', 'status', 'paidAt', 'deliveredAt', 'shippedAt', 'paysera', 'files', 'lettreKey', 'lettreLink', 'lettreOff', 'lettrePhotos', 'photoFile', 'tracking', 'amountToPay', 'shippingCost', 'currency',
-          'receivedAt', 'cleanedAt', 'keepForReprint', 'paidBy', 'payLater', 'wishKey', 'wishNames', 'wishUntil', 'wishUrl', 'wishClosedAt']) delete order[k];
-        order.submittedAt = new Date().toISOString();
-        // a welcome code: checked here, never trusted from the page
-        let promoOff = 0;
-        if (String(order.promoCode || '').trim()) {
-          const c = checkCode(root, order.promoCode, order.email);
-          if (!c.ok) throw new Error(c.error);
-          order.promoCode = c.code; promoOff = c.percentOff;
-        } else delete order.promoCode;
-        const price = priceOrder(join(root, 'src'), order, promoOff);
-        const photo = takePhoto(order);
-        const id = 'LM-' + new Date().toISOString().slice(2, 10).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
-        const record = { id, status: bank ? 'awaiting bank transfer' : payOnline || paymentsOff ? 'awaiting payment' : 'received (payments not set up)', ...order, quantity: price.quantity, guests: price.guests, printCounts: price.extraLines && price.extraLines.length ? price.extraLines.map((l) => l[0]) : undefined, amountToPay: price.total, shippingCost: price.shippingCost || 0, currency: price.currency };
-        if (!payOnline) record.payLater = true;
-        if (photo) record.photoFile = savePhoto(id, photo);
-        saveOrder(record);
-        console.log(`New order: ${id} · ${order.suite} · ${price.currency} ${price.total} · ${order.fullName} <${order.email}>${payOnline ? '' : ' · to be paid later'}`);
-        const out = { ok: true, id };
-        if (bank) {
-          // The page and an email (copied to you) show the account to pay to.
-          out.bank = { ...bank, amount: price.total, currency: price.currency, reference: id };
-          sendBankInstructions(env, record, bank).catch((e) => console.error(`${id}: payment email failed: ${e.message}`));
-        } else if (!payOnline) {
-          // No online payment yet: the customer gets a confirmation and you get the order by email.
-          // You arrange the payment with them, then in /admin set the order to "paid" and press "Make the files".
-          out.note = 'We will write to you within 24 hours about payment. We start preparing your order as soon as it is paid.';
-          announceOrder(record).catch((e) => console.error(`${id}: order emails failed: ${e.message}`));
-        }
-        if (payOnline) {
-          const site = (env.SITE_URL || `http://localhost:${port}`).replace(/\/$/, '');
-          out.payUrl = paymentUrl(env, {
-            orderId: id, amountCents: price.amountCents, currency: price.currency, email: order.email, fullName: order.fullName,
-            acceptUrl: `${site}/thank-you.html?order=${id}`,
-            cancelUrl: `${site}/order.html?cancelled=${id}&suite=${encodeURIComponent(order.suiteId || '')}`,
-            callbackUrl: `${site}/api/paysera-callback`
-          });
-        }
-        json(res, 200, out);
-      } catch (err) {
-        console.error('Order refused:', err.message);
-        json(res, 400, { ok: false, error: err.message });
+    let savedPhoto = null;
+    try {
+      const text = await readBody(req, 9000000);
+      let input; try { input = JSON.parse(text); } catch { throw refuse('Invalid order'); }
+      // The page gives every order a random key of its own and repeats it when it sends the same order again
+      // (a double click, a lost connection). One key is one order.
+      const requestKey = /^[\w-]{16,64}$/.test(String(input && input.requestKey || '')) ? String(input.requestKey) : undefined;
+      const requestHash = createHash('sha256').update(JSON.stringify({ ...input, submittedAt: undefined, requestKey: undefined })).digest('hex');
+      const again = orderByRequestKey(requestKey);
+      if (again) {
+        if (again.requestHash !== requestHash) throw refuse('This order was already sent. Please reload the page to send a different one.', 409);
+        return json(res, 200, orderAnswer(again, payOnline, bank));
       }
-    }, 9000000);
+      const order = prepareOrder(input);
+      if (emailLimit('mail:' + order.email.toLowerCase())) return json(res, 429, { ok: false, error: 'Too many orders with this email address. Please try again later, or write to us.' });
+      const photo = takePhoto(order);
+      let record;
+      for (let n = 0; ; n++) {
+        const id = newOrderId();
+        record = { id, status: bank ? 'awaiting bank transfer' : 'awaiting payment', paymentStatus: 'pending', pdfStatus: order.suiteId === 'lettre' ? 'not_needed' : 'pending', emailStatus: 'pending',
+          accessKey: newAccessKey(), guestKey: newGuestKey(), requestKey, requestHash, ...order };
+        if (!payOnline) record.payLater = true;
+        if (photo) { record.photoFile = savePhoto(id, photo); savedPhoto = join(ordersDir, record.photoFile); }
+        try {
+          // The order and its first emails are saved together, or not at all.
+          transaction(() => {
+            insertOrder(record);
+            if (!payOnline) {
+              if (bank) enqueue(id, 'email', 'bank-details', { by: 'order' }); // the bank details, copied to you
+              else { enqueue(id, 'email', 'order-received', { by: 'order' }); enqueue(id, 'email', 'shop-new-order', { by: 'order' }); }
+            }
+          });
+          break;
+        } catch (e) {
+          if (savedPhoto) { rmSync(savedPhoto, { force: true }); savedPhoto = null; }
+          // The same order arrived twice at the same moment: answer with the one that was saved.
+          const twin = orderByRequestKey(requestKey);
+          if (twin) return json(res, 200, orderAnswer(twin, payOnline, bank));
+          if (n >= 4 || !/UNIQUE/.test(e.message)) throw e; // otherwise the number was taken: try another
+        }
+      }
+      savedPhoto = null;
+      log.info('order_saved', { order: record.id, suite: record.suiteId, format: record.format, total: record.amountToPay, currency: record.currency, pay: payOnline ? 'paysera' : bank ? 'bank' : 'later' });
+      json(res, 200, orderAnswer(record, payOnline, bank));
+    } catch (e) {
+      if (savedPhoto) rmSync(savedPhoto, { force: true });
+      if (e.gone) return;
+      if (e.forCustomer || e.httpStatus) { log.info('order_not_accepted', { reason: e.message }); return json(res, e.httpStatus || 400, { ok: false, error: e.message }); }
+      log.error('order_not_saved', { error: e });
+      json(res, 500, { ok: false, error: 'Your order could not be saved just now. Please try again in a moment.' });
+    }
   }
 
-  function handlePayseraCallback(req, res) {
-    // Paysera calls this when a payment goes through. Only this marks an order as paid.
-    // Paysera repeats the call until it gets "OK", so the same payment can arrive more than once.
-    const handle = (params) => {
-      const info = payseraConfigured(env) ? readCallback(env, params) : null;
-      if (!info) { res.writeHead(400); res.end('Bad signature'); return; }
-      const record = getOrder(String(info.orderid).replace(/[^\w-]/g, ''));
-      const ok = () => { res.writeHead(200, { 'Content-Type': 'text/plain' }); res.end('OK'); };
-      if (!record) return ok();
-      if (record.paidAt) {
-        // Already paid: never move the order back (e.g. from "shipped" to "paid") or deliver it twice.
-        if (!record.deliveredAt && record.status.startsWith('paid')) startDelivery(record.id);
-        return ok();
-      }
-      const isTest = info.test === '1';
-      const paidCents = Number(info.payamount || info.amount);
-      const dueCents = Math.round(record.amountToPay * 100);
-      if (isTest && env.PAYSERA_TEST === '0') {
-        // Live shop: a test payment is not real money, so the order is not paid.
-        record.status = 'CHECK: test payment on the live shop (no money received)';
-        console.error(`Test payment refused for ${record.id}: PAYSERA_TEST=0`);
-      } else if (info.status === '1' && paidCents >= dueCents && (info.paycurrency || info.currency) === record.currency) {
-        record.status = isTest ? 'paid (TEST payment)' : 'paid';
-        record.paidAt = new Date().toISOString();
-        console.log(`Payment received for ${record.id}${isTest ? ' (test)' : ''}`);
-      } else if (info.status !== '1') {
-        record.status = 'payment pending (Paysera status ' + info.status + ')';
-      } else {
-        record.status = 'CHECK: amount or currency does not match';
-        console.error(`Payment for ${record.id} does not match the order. Check it in Paysera.`);
-      }
-      record.paysera = { status: info.status, amount: info.payamount || info.amount, currency: info.paycurrency || info.currency, test: info.test, requestid: info.requestid };
-      saveOrder(record);
-      // Make the files and email them, without making Paysera wait.
-      if (record.status.startsWith('paid') && !record.deliveredAt) startDelivery(record.id);
-      ok();
-    };
-    if (req.method === 'POST') readBody(req, (b) => handle(Object.fromEntries(new URLSearchParams(b))), 20000);
-    else handle(Object.fromEntries(new URL(req.url, 'http://x').searchParams));
+  // Paysera calls this when something happens with a payment. Only this message, checked against Paysera's
+  // signature, marks an online order as paid; the "thank you" page a customer returns to never does.
+  // Paysera repeats the call until it gets exactly "OK". We say OK only once the news is safely saved.
+  async function handlePayseraCallback(req, res) {
+    const text = (code, body) => { res.writeHead(code, { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' }); res.end(body); };
+    const params = req.method === 'POST' ? new URLSearchParams(await readBody(req, 40000)) : new URL(req.url, 'http://x').searchParams;
+    const r = await readCallback(env, Object.fromEntries(params), payseraKey);
+    if (r.refused) { log.warn('payment_message_refused', { reason: r.refused, ip: clientIp(req) }); return text(400, 'Refused'); }
+    if (r.later) { log.warn('payment_message_postponed', { reason: 'public key unavailable' }); return text(503, 'Try again later'); }
+    try { applyPayseraCallback(env, r.info); } catch (e) {
+      if (!e.userError) throw e; // not saved: Paysera gets an error and tries again
+      log.error('payment_message_problem', { order: r.info.orderId, error: e });
+    }
+    text(200, 'OK');
   }
 
   function serveRobots(req, res) {
     res.writeHead(200, { 'Content-Type': TYPES['.txt'] });
-    res.end(`User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /lettre.html\nDisallow: /lettre-replies.html\nDisallow: /wishes.html\nDisallow: /thank-you.html\n\nSitemap: ${siteOf(req)}/sitemap.xml\n`);
+    res.end(`User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /lettre.html\nDisallow: /lettre-replies.html\nDisallow: /wishes.html\nDisallow: /thank-you.html\nDisallow: /my/\n\nSitemap: ${siteOf(req)}/sitemap.xml\n`);
   }
 
   function serveSitemap(req, res) {
@@ -288,27 +268,35 @@ export function createApp({ root, env, port, production = false, htmlExtra = '',
     res.end(req.method === 'HEAD' ? undefined : body);
   }
 
-  return function handler(req, res) {
+  const failed = (req, res, err) => {
+    if (err && err.gone) return;
+    const code = (err && err.httpStatus) || 500;
+    if (code === 500) log.error('request_failed', { method: req.method, path: String(req.url).split('?')[0], error: err, at: String(err && err.stack || '').split('\n')[1] });
+    if (!res.headersSent) { res.writeHead(code, { 'Content-Type': 'text/plain' }); res.end(code === 500 ? 'Something went wrong' : err.message); } else res.end();
+  };
+
+  function handler(req, res) {
     for (const [k, v] of Object.entries(SECURITY_HEADERS)) res.setHeader(k, v);
     try {
       let url;
-      try { url = decodeURIComponent(req.url.split('?')[0]); } catch { res.writeHead(400); res.end('Bad address'); return; }
+      try { url = decodeURIComponent(req.url.split('?')[0]); new URL(req.url, 'http://x'); } catch { res.writeHead(400); res.end('Bad address'); return; }
       if (url.includes('\0')) { res.writeHead(400); res.end('Bad address'); return; }
       if (url.startsWith('/orders') || url.startsWith('/data') || url.includes('.env')) { res.writeHead(404); res.end(); return; }
       if (onExtraRoute && onExtraRoute(req, res, url)) return;
-      if (handleAdmin(req, res, { env, root })) return;
+      if (handleAdmin(req, res, { env, root, auth })) return;
+      if (handleCustomer(req, res, { root })) return;
       if (handleLettre(req, res, { root })) return;
       if (handleWishes(req, res, { root })) return;
       if (handlePromo(req, res, { root, env, site: siteOf(req) })) return;
-      if (url === '/api/order' && req.method === 'POST') return handleOrder(req, res);
-      if (url === '/api/paysera-callback') return handlePayseraCallback(req, res);
-      if (url === '/healthz') { res.writeHead(200, { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' }); res.end('ok'); return; }
+      if (url === '/api/order' && req.method === 'POST') return void handleOrder(req, res).catch((e) => failed(req, res, e));
+      if (url === '/api/paysera-callback' && (req.method === 'POST' || req.method === 'GET')) return void handlePayseraCallback(req, res).catch((e) => failed(req, res, e));
+      if (url === '/healthz') { transaction((db) => db.prepare('SELECT 1').get()); res.writeHead(200, { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' }); res.end('ok'); return; }
       if (url === '/robots.txt') return serveRobots(req, res);
       if (url === '/sitemap.xml') return serveSitemap(req, res);
       serveFile(req, res, url);
-    } catch (err) {
-      console.error('Request failed:', req.method, req.url, err && err.stack || err);
-      if (!res.headersSent) { res.writeHead(500, { 'Content-Type': 'text/plain' }); res.end('Something went wrong'); } else res.end();
-    }
-  };
+    } catch (err) { failed(req, res, err); }
+  }
+  // Takes no new work and finishes the job it is on (called when the server is stopped).
+  handler.stop = () => worker.stop();
+  return handler;
 }

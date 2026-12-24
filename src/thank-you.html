@@ -18,7 +18,8 @@
 <section class="thanks" style="margin-block:60px 100px">
 <p class="script" style="margin:0;font-size:64px;color:var(--bordeaux)">Merci</p>
 <h1 style="margin:0;font-family:var(--display);font-weight:400;font-size:44px">Thank you for your order</h1>
-<p class="muted">Order number <b id="orderId">—</b>. Paysera will email you a payment receipt. We now prepare exactly the design you approved: printed suites ship to you, digital files arrive by email.</p>
+<p class="muted">Order number <b id="orderId">—</b>. Paysera will email you a payment receipt. As soon as Paysera confirms your payment to us, usually within minutes, we prepare exactly the design you approved: printed suites ship to you, digital files arrive by email.</p>
+<p class="muted" id="orderLink" hidden><a href="/">See your order</a> at any time. This link is private: please keep it to yourself.</p>
 <p class="muted" style="font-size:16px">A question about your order? Write to <a href="mailto:lettresdemanam@gmail.com">lettresdemanam@gmail.com</a> and mention your order number.</p>
 <a href="index.html" class="btn btn-line">BACK TO THE COLLECTIONS</a>
 </section>
@@ -28,7 +29,11 @@
 (function () {
   var id = new URLSearchParams(location.search).get('order');
   if (id && /^[\w-]{1,40}$/.test(id)) document.getElementById('orderId').textContent = id;
-  try { sessionStorage.removeItem('mv-order-draft'); } catch (e) {}
+  try {
+    var saved = JSON.parse(sessionStorage.getItem('lm-order-link') || 'null');
+    if (saved && saved.id === id && /^\/my\/[\w-]{43}$/.test(saved.url)) { var p = document.getElementById('orderLink'); p.querySelector('a').href = saved.url; p.hidden = false; }
+    sessionStorage.removeItem('mv-order-draft'); sessionStorage.removeItem('lm-order-key');
+  } catch (e) {}
 })();
 </script>
 <script src="shop-config.js"></script>

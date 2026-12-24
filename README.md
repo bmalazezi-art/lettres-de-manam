@@ -52,23 +52,24 @@ For **printed** orders it emails *you* the print-ready PDFs, ready for your prin
 To switch on email, fill in the `SMTP_…`, `MAIL_FROM` and `SHOP_EMAIL` lines in `.env`
 (see `.env.example`). Until then the files are saved in `orders/files/<order number>/`.
 
-To make the files for an order by hand (for example to check them):
+To make the files for a **paid** order by hand (for an unpaid one it refuses):
 
 ```bash
-npm run deliver -- LM-261130-AB12
+npm run deliver -- LM-261130-AB12CD
 ```
 
 ## Your admin page (orders)
 
-Open **http://localhost:4321/admin** (later: yoursite.com/admin). It's protected by the password in `.env`:
+Open **http://localhost:4321/admin** (later: yoursite.com/admin). Set its password once:
 
-```
-ADMIN_PASSWORD=choose-a-long-password
+```bash
+npm run admin-password
 ```
 
-When the browser asks, type any username and that password. On the admin page you see every order, what
-the customer wrote for their invitation, where to ship it, how much they paid, and the files. You can set
-an order to "printing" or "shipped" (with a tracking number), and the customer is emailed automatically.
+Restart the site and sign in with that password. On the admin page you see every order, what the customer wrote
+for their invitation, where to ship it, how it was paid, and the files. Payment, files and emails each have their
+own status. If something didn't work, the order is listed under **Needs your attention** with a **Try again** button.
+You can set a paid order to "printing" or "shipped" (with a tracking number), and the customer is emailed automatically.
 
 ## Shipping
 
@@ -82,6 +83,7 @@ for. It holds customer details, so it is never uploaded to GitHub (see `.gitigno
 
 - **Export to Excel:** the "Export to Excel" button on the admin page.
 - **Back up:** the "Back up now" button on the admin page, or `npm run backup`. Copies go to `data/backups/`.
+  Putting one back: `npm run restore` (see `DEPLOY.md`).
   Keep a copy somewhere safe too (iCloud or a USB stick).
 - When the site goes online, it needs a host with a **permanent disk** for `data/`.
 

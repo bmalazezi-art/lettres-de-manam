@@ -1,5 +1,11 @@
+# Settings with passwords. Only the empty example is shared.
 .env
+.env.*
+!.env.example
+
+# Customers' photos and the files made for them
 orders/
+
 dist/
 node_modules/
 .DS_Store
@@ -18,3 +24,19 @@ data/
 *.db
 *.db-wal
 *.db-shm
+*.sqlite
+*.sqlite3
+
+# Logs and backup archives can hold customer details too
+*.log
+nohup.out
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.gz
+*.bak
+
+# Keys
+*.pem
+*.key

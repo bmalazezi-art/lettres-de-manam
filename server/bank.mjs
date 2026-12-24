@@ -2,7 +2,6 @@
 // The details live in src/shop-config.js (bankTransfer). Nothing is shown until the IBAN is filled in.
 import { join } from 'node:path';
 import { loadShop } from './pricing.mjs';
-import { sendMail, mailConfigured } from './mailer.mjs';
 
 export function bankDetails(root) {
   const b = (loadShop(join(root, 'src')).shop || {}).bankTransfer || {};
@@ -12,8 +11,8 @@ export function bankDetails(root) {
 
 const money = (n, cur) => `${cur === 'EUR' ? '€' : cur + ' '}${Number(n).toFixed(2)}`;
 
-export async function sendBankInstructions(env, order, bank) {
-  if (!mailConfigured(env)) return { sent: false };
+// The email with the payment details. `more`: extra lines (the link to the order's private page).
+export function bankInstructions(env, order, bank, more = []) {
   const digital = order.format === 'digital';
   const lines = [
     `Dear ${order.fullName || 'friend'},`,
@@ -36,10 +35,11 @@ export async function sendBankInstructions(env, order, bank) {
       ? 'As soon as your payment arrives, we send your ' + (/lettre|letter/i.test(order.suite || '') ? 'letter link' : 'files') + ' by email.'
       : 'As soon as your payment arrives, we print and finish your invitations exactly as you approved them, and send you the tracking number.',
     '',
+    ...more,
     'If you have any question, simply reply to this email.',
     '',
     'With love,',
     'Lettres de Manam'
   ];
-  return sendMail(env, { to: order.email, bcc: env.SHOP_EMAIL || undefined, subject: `Your order ${order.id} · how to pay`, text: lines.join('\n') });
+  return { to: order.email, bcc: env.SHOP_EMAIL || undefined, subject: `Your order ${order.id} · how to pay`, text: lines.join('\n') };
 }

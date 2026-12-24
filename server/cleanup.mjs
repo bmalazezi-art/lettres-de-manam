@@ -11,6 +11,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { join, basename, dirname } from 'node:path';
 import { openDb, listOrders, getOrder, saveOrder } from './db.mjs';
+import * as log from './log.mjs';
 
 const DAY = 86400e3;
 export const DAYS_AFTER_DELIVERY = 85; // a few days inside the promised three months
@@ -20,11 +21,16 @@ export const MONTHS_AFTER_WEDDING = 12;
 const KEEP = ['id', 'status', 'submittedAt', 'paidAt', 'shippedAt', 'receivedAt', 'deliveredAt', 'format', 'suiteId', 'suite', 'colourId', 'colourway',
   'pieceIds', 'pieces', 'quantity', 'guests', 'printCounts', 'amountToPay', 'shippingCost', 'currency', 'estimatedTotal',
   'fullName', 'email', 'phone', 'address', 'country', 'tracking', 'paysera',
+  // how it was paid, and what was made and sent; the code, because it works once per customer
+  'paymentStatus', 'pdfStatus', 'emailStatus', 'paidBy', 'paymentRef', 'paymentTest', 'refundedAmount', 'refundedAt', 'filesAt', 'attention', 'payLater', 'promoCode',
+  'accessKey', 'requestKey', 'requestHash',
   // the Wish Library keeps working until it closes: its key, the couple's names and the closing date
-  'wishKey', 'wishNames', 'wishUntil', 'wishUrl', 'wishClosedAt'];
-const WISH_FIELDS = ['wishKey', 'wishNames', 'wishUntil', 'wishUrl'];
+  'wishKey', 'wishNames', 'wishUntil', 'wishUrl', 'wishClosedAt', 'guestKey'];
+const WISH_FIELDS = ['wishKey', 'wishNames', 'wishUntil', 'wishUrl', 'guestKey'];
 const wishOpen = (o, now) => Boolean(o.wishKey && o.wishUntil && now <= Date.parse(o.wishUntil + 'T23:59:59Z'));
 const hasTable = (db, name) => Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(name));
+
+const hasColumn = (db, table, name) => db.prepare(`PRAGMA table_info(${table})`).all().some((c) => c.name === name);
 
 const time = (v) => { const t = Date.parse(v || ''); return Number.isFinite(t) ? t : null; };
 const isLetter = (o) => o.suiteId === 'lettre';
@@ -85,6 +91,7 @@ export function cleanOrder(root, id, now = Date.now()) {
   try {
     if (hasReplies(db)) db.prepare('DELETE FROM rsvps WHERE order_id = ?').run(o.id);
     if (closeWishes && hasTable(db, 'wishes')) db.prepare('DELETE FROM wishes WHERE order_id = ?').run(o.id);
+    db.prepare("UPDATE jobs SET status = 'cancelled' WHERE order_id = ? AND status IN ('queued','failed')").run(o.id);
     saveOrder(kept);
     db.exec('COMMIT');
   } catch (e) { db.exec('ROLLBACK'); throw e; }
@@ -133,6 +140,7 @@ export function cleanBackups(root) {
       b.exec('BEGIN IMMEDIATE');
       for (const o of todo) {
         b.prepare('UPDATE orders SET status = ?, data = ? WHERE id = ?').run(o.status, JSON.stringify(o), o.id);
+        if (hasColumn(b, 'orders', 'guest_key')) b.prepare('UPDATE orders SET guest_key = ? WHERE id = ?').run(o.guestKey || null, o.id);
         if (replies && o.cleanedAt) b.prepare('DELETE FROM rsvps WHERE order_id = ?').run(o.id);
         if (hasWishes && !o.wishKey) b.prepare('DELETE FROM wishes WHERE order_id = ?').run(o.id);
       }
@@ -161,10 +169,10 @@ export function scheduleCleanup(root) {
   const go = () => {
     try {
       const r = runCleanup(root);
-      if (r.done.length) console.log(`Privacy clean-up: deleted the personal wording of ${r.done.join(', ')}`);
-      if (r.wishesClosed.length) console.log(`Privacy clean-up: closed the Wish Library of ${r.wishesClosed.join(', ')}`);
-      r.problems.forEach((p) => console.error('Privacy clean-up problem:', p));
-    } catch (e) { console.error('Privacy clean-up failed:', e.message); }
+      if (r.done.length) log.info('privacy_cleanup_done', { orders: r.done.join(', ') });
+      if (r.wishesClosed.length) log.info('privacy_wishes_closed', { orders: r.wishesClosed.join(', ') });
+      r.problems.forEach((p) => log.error('privacy_cleanup_problem', { error: p }));
+    } catch (e) { log.error('privacy_cleanup_failed', { error: e }); }
   };
   setTimeout(go, 10e3).unref();
   setInterval(go, 6 * 3600e3).unref();

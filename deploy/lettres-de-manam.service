@@ -16,6 +16,10 @@ ExecStart=/usr/bin/node server.mjs
 Environment=NODE_ENV=production
 Restart=always
 RestartSec=3
+# On stop, only the shop is told (not the Chrome that makes PDFs), and it gets time to finish its job.
+KillMode=mixed
+TimeoutStopSec=75
+UMask=0077
 
 # Safety: the shop can only write to its own folder.
 NoNewPrivileges=true

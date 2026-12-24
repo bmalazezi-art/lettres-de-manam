@@ -5,7 +5,8 @@ import { DatabaseSync } from 'node:sqlite';
 import { join } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { openDb, listOrders } from './db.mjs';
-import { clientIp } from './net.mjs';
+import { clientIp, makeLimiter } from './net.mjs';
+import * as log from './log.mjs';
 import { loadShop } from './pricing.mjs';
 import { sendMail, mailConfigured } from './mailer.mjs';
 
@@ -39,21 +40,23 @@ export function checkCode(root, code, email) {
   if (!c) return { ok: false, error: 'Please type your code.' };
   if (!offer || c !== String(offer.code).toUpperCase()) return { ok: false, error: 'This code is not valid.' };
   const e = cleanEmail(email);
-  if (e && listOrders().some((o) => cleanEmail(o.email) === e && String(o.promoCode || '').toUpperCase() === c && String(o.status || '').startsWith('paid')))
+  if (e && listOrders().some((o) => cleanEmail(o.email) === e && String(o.promoCode || '').toUpperCase() === c && (o.paymentStatus === 'paid' || o.paymentStatus === 'refunded')))
     return { ok: false, error: 'This code has already been used with this email address.' };
   return { ok: true, code: c, percentOff: offer.percentOff, label: offer.label || 'Welcome gift' };
 }
 
 const send = (res, code, body, type = 'application/json') => { res.writeHead(code, { 'Content-Type': type + '; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(type === 'application/json' ? JSON.stringify(body) : body); };
 function readJson(req, done) {
-  let b = ''; req.on('data', (c) => { b += c; if (b.length > 4000) req.destroy(); });
+  let b = ''; req.setEncoding('utf8'); req.on('data', (c) => { b += c; if (b.length > 4000) req.destroy(); });
   req.on('end', () => { try { done(JSON.parse(b || '{}')); } catch { done(null); } });
 }
+const codeLimit = makeLimiter(30, 10 * 60e3); // nobody can try codes by the hundred
 const recent = new Map(); // a little protection against someone filling the list with a script
 
 export function handlePromo(req, res, { root, env, site }) {
   const url = new URL(req.url, 'http://x');
   if (url.pathname === '/api/code' && req.method === 'GET') {
+    if (codeLimit(clientIp(req))) return send(res, 429, { ok: false, error: 'Too many tries. Please wait a few minutes.' }), true;
     send(res, 200, checkCode(root, url.searchParams.get('c'), url.searchParams.get('email')));
     return true;
   }
@@ -82,7 +85,7 @@ export function handlePromo(req, res, { root, env, site }) {
           to: email,
           subject: offer ? `Bienvenue: your ${offer.percentOff}% welcome code` : 'Bienvenue chez Lettres de Manam',
           text: `Bienvenue,\n\nThank you for joining Lettres de Manam. We will write now and then with new suites, wedding planning ideas and the occasional offer. Never more than twice a month.\n\n${gift}Try your names on any suite: ${site}/#collections\n\nWith love,\nManam\n\nNo longer want these emails? Unsubscribe with one click: ${off}`,
-        }).catch((e) => console.error('Welcome email failed:', e.message));
+        }).catch((e) => log.error('email_failed', { job: 'welcome', error: e }));
       }
       send(res, 200, out);
     });

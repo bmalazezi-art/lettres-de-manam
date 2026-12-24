@@ -1,139 +1,106 @@
-// After payment: makes the files for an order and emails them.
+// After payment: makes the files for an order and has them emailed.
 // Digital orders: the customer receives their PDFs and phone images.
 // Printed orders: you receive the print-ready PDFs, ready to send to your printer.
-import { openDb, getOrder, saveOrder } from './db.mjs';
+// Both run in the job queue (server/jobs.mjs): each step is saved, tried again when it fails, and never lost.
+import { openDb, getOrder, changeOrder } from './db.mjs';
 import { join, basename } from 'node:path';
+import { existsSync, mkdirSync, renameSync, rmSync, readdirSync, statSync } from 'node:fs';
+import { randomBytes } from 'node:crypto';
 import { renderOrder, renderThankYou } from './render.mjs';
-import { loadCatalog } from '../build.mjs';
-import { sendMail, mailConfigured } from './mailer.mjs';
 import { isLettre, newLettreKey } from './lettre.mjs';
 import { openWishLibrary } from './wishes.mjs';
+import { enqueue, permanent, runOrderJobs, orderJobs, wasDone } from './jobs.mjs';
+import { emailHandler, filesDir, guestId, siteUrl } from './emails.mjs';
 
-export async function deliverOrder(root, env, orderId) {
-  openDb(root);
-  const order = getOrder(String(orderId).replace(/[^\w-]/g, ''));
-  if (!order) throw new Error('Order not found: ' + orderId);
-  if (order.cleanedAt) throw new Error('the wording of this order was deleted under the privacy policy');
-  const save = () => saveOrder(order);
-  const outDir = join(root, 'orders', 'files', order.id);
-  const digital = order.format === 'digital';
+const CLEANED = 'the wording of this order was deleted under the privacy policy';
+const UNPAID = 'this order is not paid yet, so its files cannot be made';
 
-  if (isLettre(order)) return deliverLettre(env, order, save);
-  // The Wish Library: its private key, and the link the QR code on the sign points to.
-  const wishLinks = openWishLibrary(order, env.SITE_URL);
-  if (wishLinks) save();
-  const files = await renderOrder(root, order, outDir, digital ? ['pdf', 'png'] : ['pdf']);
-  // Every printed box gets a "Merci" card with the couple's names.
-  if (!digital) files.push(...(await renderThankYou(root, order, outDir)));
-  const wish = (loadCatalog().SHOP.thankYouCard || {}).message;
-  order.files = files.map((f) => ({ piece: f.piece, kind: f.kind, file: basename(f.path) }));
-  const attachments = files.map((f) => ({ filename: basename(f.path), path: f.path }));
-  const names = [order.name1, order.name2].filter(Boolean).join(' & ');
-
-  if (digital) {
-    const result = await sendMail(env, {
-      to: order.email,
-      bcc: env.SHOP_EMAIL || undefined,
-      subject: `Your Lettres de Manam files · ${names || order.suite} · ${order.id}`,
-      text: [
-        `Dear ${order.fullName || 'friend'},`,
-        '',
-        `Thank you for your order. Here are your ${order.suite} files (${order.colourway}).`,
-        '',
-        'For each piece you have:',
-        ' • a print-ready PDF, to print at home or at any print shop, and',
-        ' • a phone version (PNG) to send on WhatsApp, by email or to share on Instagram.',
-        '',
-        'Printing tips: ask for heavy cotton or textured card (300–600 gsm) and choose "actual size" when printing.',
-        'For the round locations card, cut along the edge, or ask the print shop to cut it round.',
-        '',
-        `Your order number is ${order.id}. If anything needs changing, reply to this email.`,
-        '',
-        ...(wish ? [`And from all of us: ${wish}`, ''] : []),
-        'With love,',
-        'Lettres de Manam'
-      ].join('\n'),
-      attachments
-    });
-    order.status = result.sent ? 'delivered' : 'files ready, email not sent (' + result.reason + ')';
-  } else {
-    const result = env.SHOP_EMAIL ? await sendMail(env, {
-      to: env.SHOP_EMAIL,
-      subject: `New paid order to print · ${order.id} · ${order.suite}`,
-      text: [
-        `Order ${order.id} is paid. Print-ready files are attached and saved in orders/files/${order.id}/.`,
-        '',
-        `Suite: ${order.suite} · ${order.colourway}`,
-        `Pieces: ${(order.pieces || []).join(', ')}`,
-        `Quantity: ${order.quantity}`,
-        ...(order.printCounts ? order.printCounts : order.guests ? [`Welcome cards: ${order.guests} (one per guest)`] : []),
-        `Needed by: ${order.needBy || 'not given'}`,
-        '',
-        `Ship to: ${order.fullName}`,
-        `${order.address || ''}`,
-        `${order.country || ''}`,
-        `Email: ${order.email} · Phone: ${order.phone || '—'}`,
-        '',
-        `Notes: ${order.notes || '—'}`,
-        '',
-        'The Merci thank-you card (front and back, 6 x 4 in) with their names is attached too. Put one in the box.'
-      ].join('\n'),
-      attachments
-    }) : { sent: false, reason: 'SHOP_EMAIL not set' };
-    order.status = 'ready to print' + (result.sent ? '' : ' (files saved, email not sent: ' + result.reason + ')');
-  }
-  order.deliveredAt = new Date().toISOString();
-  save();
-  if (wishLinks && order.email) {
-    // The couple's own links: the one their guests use, and their private library.
-    await sendMail(env, {
-      to: order.email, bcc: env.SHOP_EMAIL || undefined, subject: `Your Wish Library is open · ${order.id}`,
-      text: [`Dear ${order.fullName || 'friend'},`, '', 'Your Wish Library is open. Guests who scan the QR code on your sign can leave a wish here:', wishLinks.guests, '',
-        'You can send that link to anyone who cannot be there, too.', '', 'Read every wish in your private library (keep this link to yourselves):', wishLinks.couple, '',
-        `The library stays open until ${order.wishUntil}, twelve months after your wedding. Print or save the wishes you love before then.`, '', 'With love,', 'Lettres de Manam'].join('\n')
-    }).catch(() => {});
-  }
-  return { status: order.status, files: order.files, mail: mailConfigured(env), wishLinks };
+function checkReady(order, id) {
+  if (!order) throw permanent('Order not found: ' + id);
+  if (order.cleanedAt) throw permanent(CLEANED);
+  if (order.paymentStatus !== 'paid') throw permanent(UNPAID);
+  return order;
 }
 
+// The job that makes an order's files.
+export const filesHandler = ({ root, env, render = renderOrder, renderCard = renderThankYou }) => async (job) => {
+  const id = job.order_id;
+  let order = checkReady(getOrder(id), id);
+  const emailAfter = job.payload.email !== false;
+  if (isLettre(order)) return { detail: 'letter activated', commit: () => activateLetter(env, id, emailAfter) };
+
+  // The Wish Library: its private key, and the link the QR code on the sign points to.
+  order = changeOrder(id, (o) => (openWishLibrary(o, siteUrl(env)) ? undefined : false));
+
+  // Made in a folder of its own and only then put in place, so a failed try never leaves half an order
+  // behind or damages files that are already there.
+  const base = join(root, 'orders', 'files');
+  const tmp = join(base, `.making-${order.id}-${job.id}`);
+  rmSync(tmp, { recursive: true, force: true });
+  mkdirSync(tmp, { recursive: true });
+  let files;
+  try {
+    const digital = order.format === 'digital';
+    files = await render(root, order, tmp, digital ? ['pdf', 'png'] : ['pdf']);
+    // Every printed box gets a "Merci" card with the couple's names.
+    if (!digital) files.push(...(await renderCard(root, order, tmp)));
+    if (!files.length || files.some((f) => !existsSync(f.path))) throw new Error('Some files were not made.');
+  } catch (e) { rmSync(tmp, { recursive: true, force: true }); throw e; }
+
+  return {
+    detail: `${files.length} files`,
+    commit() {
+      const now = getOrder(id);
+      if (now.cleanedAt || now.paymentStatus !== 'paid') { // deleted or refunded while we were working
+        rmSync(tmp, { recursive: true, force: true });
+        return;
+      }
+      const dir = filesDir(root, id), old = `${tmp}-old`;
+      if (existsSync(dir)) renameSync(dir, old);
+      try { renameSync(tmp, dir); } catch (e) { if (existsSync(old)) renameSync(old, dir); throw e; }
+      rmSync(old, { recursive: true, force: true });
+      changeOrder(id, (o) => {
+        o.files = files.map((f) => ({ piece: f.piece, kind: f.kind, file: basename(f.path) }));
+        o.filesAt = new Date().toISOString();
+        // Only moves the order forward: making files again for a shipped order leaves it shipped.
+        if (/^(paid|files ready)/.test(o.status || '')) o.status = o.format === 'digital' ? 'files ready' : 'ready to print';
+      });
+      if (emailAfter) enqueue(id, 'email', 'delivery', { by: job.created_by });
+      if (now.wishKey && emailAfter && !wasDone(id, 'wishes')) enqueue(id, 'email', 'wishes', { by: job.created_by });
+    }
+  };
+};
+
 // Digital letters: no files to make. The couple gets their invitation link and a private page for the replies.
-async function deliverLettre(env, order, save) {
-  if (!order.lettreKey) order.lettreKey = newLettreKey();
-  const site = (env.SITE_URL || 'http://localhost:4321').replace(/\/$/, '');
-  const link = `${site}/lettre.html?id=${order.id}`;
-  const repliesLink = `${site}/lettre-replies.html?id=${order.id}&k=${order.lettreKey}`;
-  order.lettreLink = link;
-  const wishLinks = openWishLibrary(order, env.SITE_URL);
-  const names = [order.name1, order.name2].filter(Boolean).join(' & ');
-  const wish = (loadCatalog().SHOP.thankYouCard || {}).message;
-  const result = await sendMail(env, {
-    to: order.email,
-    bcc: env.SHOP_EMAIL || undefined,
-    subject: `Your digital letter is ready · ${names} · ${order.id}`,
-    text: [
-      `Dear ${order.fullName || 'friend'},`,
-      '',
-      'Your digital letter is ready to send. This is the link for your guests:',
-      link,
-      '',
-      'To greet a guest by name on the envelope, add their name to the end of the link, for example:',
-      `${link}&to=Marie%20%26%20Luc`,
-      '',
-      'Your guests reply on the invitation itself. See every reply here (this page is only for you two, please keep it private):',
-      repliesLink,
-      '',
-      'Your letter also has a Wish Library: guests can leave you a wish from the letter. Read them here (private too):',
-      wishLinks.couple,
-      '',
-      `Your order number is ${order.id}. If any wording needs changing, simply reply to this email and we will update your letter.`,
-      '',
-      ...(wish ? [`And from all of us: ${wish}`, ''] : []),
-      'With love,',
-      'Lettres de Manam'
-    ].join('\n')
+function activateLetter(env, id, emailAfter) {
+  changeOrder(id, (o) => {
+    if (o.cleanedAt || o.paymentStatus !== 'paid') return false;
+    if (!o.lettreKey) o.lettreKey = newLettreKey();
+    o.lettreLink = `${siteUrl(env)}/lettre.html?id=${guestId(o)}`;
+    openWishLibrary(o, siteUrl(env));
+    if (/^paid/.test(o.status || '')) o.status = 'letter ready';
   });
-  order.status = result.sent ? 'delivered' : 'letter ready, email not sent (' + result.reason + ')';
-  order.deliveredAt = new Date().toISOString();
-  save();
-  return { status: order.status, link, repliesLink, mail: mailConfigured(env) };
+  if (emailAfter) enqueue(id, 'email', 'delivery', { by: 'payment' });
+}
+
+export const newAccessKey = () => randomBytes(32).toString('base64url');
+export const newGuestKey = () => 'g' + randomBytes(12).toString('hex').slice(0, 20);
+
+export const jobHandlers = (ctx) => ({ files: filesHandler(ctx), email: emailHandler(ctx) });
+
+// Half-made folders left by a crash.
+export function clearHalfMade(root) {
+  const base = join(root, 'orders', 'files');
+  if (existsSync(base)) for (const f of readdirSync(base)) if (f.startsWith('.making-') && Date.now() - statSync(join(base, f)).mtimeMs > 3600e3) rmSync(join(base, f), { recursive: true, force: true });
+}
+
+// Makes and sends one order now, and waits for it (npm run deliver -- LM-…).
+export async function deliverOrder(root, env, orderId, ctx = {}) {
+  openDb(root);
+  const id = String(orderId).replace(/[^\w-]/g, '');
+  checkReady(getOrder(id), orderId);
+  enqueue(id, 'files', 'files', { by: 'npm run deliver', payload: { email: true } });
+  await runOrderJobs(id, jobHandlers({ root, env, ...ctx }));
+  const o = getOrder(id);
+  return { status: o.status, pdfStatus: o.pdfStatus, emailStatus: o.emailStatus, files: o.files || [], link: o.lettreLink, problems: orderJobs(id).filter((j) => j.last_error && j.status !== 'done' && j.status !== 'cancelled').map((j) => `${j.name}: ${j.last_error}`) };
 }

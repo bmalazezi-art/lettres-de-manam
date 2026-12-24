@@ -7,13 +7,15 @@
     "start": "node server.mjs",
     "dev": "node dev.mjs",
     "build": "node build.mjs",
-    "deliver": "node scripts/deliver.mjs",
+    "deliver": "node --disable-warning=ExperimentalWarning scripts/deliver.mjs",
     "pins": "node scripts/make-pins.mjs",
     "social": "node scripts/make-social.mjs",
     "tiktok": "node scripts/make-tiktok.mjs",
-    "backup": "node scripts/backup.mjs",
-    "cleanup": "node scripts/cleanup.mjs",
-    "test": "node --test server/cleanup.test.mjs",
+    "backup": "node --disable-warning=ExperimentalWarning scripts/backup.mjs",
+    "cleanup": "node --disable-warning=ExperimentalWarning scripts/cleanup.mjs",
+    "restore": "node --disable-warning=ExperimentalWarning scripts/restore.mjs",
+    "admin-password": "node --disable-warning=ExperimentalWarning scripts/admin-password.mjs",
+    "test": "node --disable-warning=ExperimentalWarning --test server/*.test.mjs",
     "tiktok:fae": "node scripts/make-fae-tiktok.mjs",
     "tiktok:table": "node scripts/make-table-tiktok.mjs",
     "tiktok:letter": "node scripts/make-letter-tiktok.mjs",
@@ -21,8 +23,8 @@
     "tiktok:dresscode": "node scripts/make-dresscode-tiktok.mjs"
   },
   "dependencies": {
-    "nodemailer": "^6.9.16",
-    "puppeteer": "^23.11.1"
+    "nodemailer": "^11.1.0",
+    "puppeteer": "^26.3.0"
   },
   "engines": {
     "node": ">=22.13"

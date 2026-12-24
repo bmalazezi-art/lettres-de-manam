@@ -8,10 +8,10 @@
 //   POST /api/lettre/couple/photo-remove   …or takes one away
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { mkdirSync, writeFileSync, readFileSync, existsSync, unlinkSync } from 'node:fs';
-import { openDb, getOrder, saveOrder } from './db.mjs';
+import { openDb, orderByGuestKey, saveOrder } from './db.mjs';
 import { DatabaseSync } from 'node:sqlite';
 import { join } from 'node:path';
-import { clientIp, makeLimiter } from './net.mjs';
+import { clientIp, makeLimiter, makeMissLimiter } from './net.mjs';
 
 export const LETTRE_SUITE = 'lettre';
 export const isLettre = (order) => order && order.suiteId === LETTRE_SUITE;
@@ -103,9 +103,11 @@ const keyMatches = (a, b) => {
 };
 // a small limit per address, so nobody can flood a couple's replies
 const tooMany = makeLimiter(20, 10 * 60e3);
+const guesses = makeMissLimiter(30, 10 * 60e3); // links and keys that do not exist
 
 function readJson(req, limit, done) {
   let body = '', size = 0;
+  req.setEncoding('utf8');
   req.on('data', (c) => { size += c.length; if (size > limit) { req.destroy(); return; } body += c; });
   req.on('end', () => { let d; try { d = JSON.parse(body); } catch { d = null; } done(d); });
 }
@@ -114,7 +116,10 @@ export function handleLettre(req, res, { root }) {
   const u = new URL(req.url, 'http://x');
   if (!u.pathname.startsWith('/api/lettre')) return false;
   openDb(root);
-  const live = (id) => { const o = getOrder(cleanId(id)); return isLettre(o) && o.lettreKey && !o.lettreOff ? o : null; };
+  const ip = clientIp(req);
+  if (guesses.blocked(ip)) return send(res, 429, { error: 'Too many tries. Please wait a few minutes.' }), true;
+  // Guests' links carry a random key, not the order number. A refunded letter is no longer shown.
+  const live = (id) => { const o = orderByGuestKey(cleanId(id)); const ok = isLettre(o) && o.lettreKey && !o.lettreOff && o.paymentStatus !== 'refunded'; if (!ok) guesses.miss(ip); return ok ? o : null; };
 
   if (u.pathname === '/api/lettre' && req.method === 'GET') {
     const o = live(u.searchParams.get('id'));
@@ -124,13 +129,14 @@ export function handleLettre(req, res, { root }) {
 
   if (u.pathname === '/api/lettre/rsvp' && req.method === 'POST') {
     let body = '';
+    req.setEncoding('utf8');
     req.on('data', (c) => { body += c; if (body.length > 8000) req.destroy(); });
     req.on('end', () => {
       try {
         const d = JSON.parse(body);
         const o = live(d.id);
         if (!o) return send(res, 404, { error: 'This invitation is not active.' });
-        if (tooMany(clientIp(req))) return send(res, 429, { error: 'Too many replies from here.' });
+        if (tooMany(ip)) return send(res, 429, { error: 'Too many replies from here.' });
         const name = clean(d.name, 80);
         if (!name) return send(res, 400, { error: 'Please write your name.' });
         if (d.come !== 'yes' && d.come !== 'no') return send(res, 400, { error: 'Please let us know if you can come.' });
@@ -148,7 +154,7 @@ export function handleLettre(req, res, { root }) {
 
   if (u.pathname === '/api/lettre/replies' && req.method === 'GET') {
     const o = live(u.searchParams.get('id'));
-    if (!o || !keyMatches(u.searchParams.get('k'), o.lettreKey)) return send(res, 404, { error: 'Not found' }), true;
+    if (!o || !keyMatches(u.searchParams.get('k'), o.lettreKey)) return o && guesses.miss(ip), send(res, 404, { error: 'Not found' }), true;
     const rows = replies(root).prepare('SELECT created_at, name, attending, guests, diet, song, note FROM rsvps WHERE order_id = ? ORDER BY created_at DESC').all(o.id);
     return send(res, 200, { names: [o.name1, o.name2].filter(Boolean).join(' & '), date: o.weddingDate || '', replies: rows,
       thanks: o.thanks || '', gallery: o.gallery || '', video: o.video || '', photos: (o.lettrePhotos || []).length, opensOn: o.opensOn || '' }), true;
@@ -170,7 +176,7 @@ export function handleLettre(req, res, { root }) {
     readJson(req, big ? 9 * 1024 * 1024 : 20000, (d) => {
       if (!d) return send(res, 400, { error: 'Something went wrong.' });
       const o = live(d.id);
-      if (!o || !keyMatches(d.k, o.lettreKey)) return send(res, 404, { error: 'Not found' });
+      if (!o || !keyMatches(d.k, o.lettreKey)) return o && guesses.miss(ip), send(res, 404, { error: 'Not found' });
       if (u.pathname === '/api/lettre/couple') {
         if ('thanks' in d) o.thanks = String(d.thanks || '').replace(/\r/g, '').slice(0, 2400);
         if ('gallery' in d) { const g = String(d.gallery || '').trim(); if (g && !httpsLink(g)) return send(res, 400, { error: 'The photo link must start with https://' }); o.gallery = g.slice(0, 300); }

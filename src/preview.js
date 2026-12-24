@@ -548,7 +548,31 @@
 
   const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+  // Facts that must come from the couple. If one is left empty, the card would keep the sample one ("at two o'clock").
+  // word in the design -> field on the order page. Wording ("together with their families") may stay as it is.
+  const ASK = {
+    town: 'town', place: 'town', timeLine: 'weddingTime', timeCaps: 'weddingTime', ceremonyTime: 'weddingTime',
+    reception: 'reception', hosts: 'hosts', hostsA: 'hosts', d1t: 'details', rsvpLine: 'rsvpBy', rsvpCaps: 'rsvpBy'
+  };
+  const ASK_IN = {
+    'Cygne-Invitation': { evening: 'weddingTime' }, 'Day-Place': { guest: 'guestList' }, 'Day-Table': { tableWord: 'guestList' }, 'Day-Seating': { t1n1: 'guestList' },
+    'Day-Menu': { m1a: 'menu' }, 'Envelope-Address': { guest: 'addresses' }, 'Note-Card': { guest: 'noteList', m1: 'noteMessage' }
+  };
+  const FIELD_NAMES = { town: 'the town, after the ceremony venue and a comma (Hotel Emerald, Prizren)', weddingTime: 'the time', reception: 'the reception venue', hosts: 'the hosts', details: 'the details for guests',
+    rsvpBy: 'the R.S.V.P. date', guestList: 'the guest list, with every table (Marie Laurent - 1)', menu: 'the menu', addresses: 'the addresses', noteList: 'who gets a note', noteMessage: 'your message' };
+
   window.Preview = {
+    // Which fields this card still needs, so that nothing of the sample is ever printed. Used by the page and by the server.
+    asks(name, template, form) {
+      if (!MAP[name]) return [];
+      const w = words(form), got = MAP[name](w, form), out = new Set();
+      for (const [k, field] of Object.entries({ ...ASK, ...(ASK_IN[name] || {}) })) {
+        if (new RegExp('\\{\\{\\s*' + k + '\\s*\\}\\}').test(template) && (got[k] === undefined || got[k] === null || got[k] === '')) out.add(field);
+      }
+      if (name === 'Champ-Vellum' && !w.town) out.add('town');
+      return [...out];
+    },
+    askText: (fields) => 'Your cards would still show our sample text. Please fill in ' + fields.map((f) => FIELD_NAMES[f] || f).join('; ') + ', or untick the card that shows it.',
     draw(liveEl, form, colours) {
       const name = liveEl.dataset.live;
       const tpl = liveEl.querySelector('template');

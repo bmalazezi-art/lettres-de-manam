@@ -7,8 +7,8 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { join } from 'node:path';
-import { openDb, getOrder } from './db.mjs';
-import { clientIp } from './net.mjs';
+import { openDb, orderByGuestKey } from './db.mjs';
+import { clientIp, makeLimiter, makeMissLimiter } from './net.mjs';
 
 export const DRAWERS = ['Wishes', 'Advice', 'Memories', 'For year one', 'For hard days', 'Open in ten years'];
 const WISH_PIECES = ['wishcards', 'wishsign', 'wishdividers'];
@@ -26,7 +26,7 @@ export function openWishLibrary(order, site, now = Date.now()) {
   until.setUTCMonth(until.getUTCMonth() + 12);
   order.wishUntil = new Date(Math.max(until.getTime(), now + 90 * DAY)).toISOString().slice(0, 10);
   const base = (site || 'http://localhost:4321').replace(/\/$/, '');
-  order.wishUrl = `${base}/wishes.html?id=${order.id}`;
+  order.wishUrl = `${base}/wishes.html?id=${order.guestKey || order.id}`; // a random key, never the order number
   return { guests: order.wishUrl, couple: `${order.wishUrl}&k=${order.wishKey}` };
 }
 
@@ -46,14 +46,16 @@ const clean = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u0009\u000b
 const cleanId = (v) => String(v || '').replace(/[^\w-]/g, '').slice(0, 40);
 const same = (a, b) => { const x = Buffer.from(String(a || '')), y = Buffer.from(String(b || '')); return x.length === y.length && x.length > 0 && timingSafeEqual(x, y); };
 const send = (res, code, obj) => { res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(obj)); };
-const recent = new Map();
-const tooMany = (ip) => { const now = Date.now(), list = (recent.get(ip) || []).filter((t) => now - t < 10 * 60e3); list.push(now); recent.set(ip, list); return list.length > 15; };
+const tooMany = makeLimiter(15, 10 * 60e3);
+const guesses = makeMissLimiter(30, 10 * 60e3); // links and keys that do not exist
 
 export function handleWishes(req, res, { root }) {
   const u = new URL(req.url, 'http://x');
   if (!u.pathname.startsWith('/api/wishes')) return false;
   openDb(root);
-  const open = (id) => { const o = getOrder(cleanId(id)); return o && o.wishKey && o.wishUntil && Date.now() < Date.parse(o.wishUntil + 'T23:59:59Z') ? o : null; };
+  const ip = clientIp(req);
+  if (guesses.blocked(ip)) return send(res, 429, { error: 'Too many tries. Please wait a few minutes.' }), true;
+  const open = (id) => { const o = orderByGuestKey(cleanId(id)); const ok = o && o.paymentStatus !== 'refunded' && o.wishKey && o.wishUntil && Date.now() < Date.parse(o.wishUntil + 'T23:59:59Z'); if (!ok) guesses.miss(ip); return ok ? o : null; };
 
   if (u.pathname === '/api/wishes' && req.method === 'GET') {
     const o = open(u.searchParams.get('id'));
@@ -62,12 +64,13 @@ export function handleWishes(req, res, { root }) {
   }
   if (u.pathname === '/api/wishes' && req.method === 'POST') {
     let body = '';
+    req.setEncoding('utf8');
     req.on('data', (c) => { body += c; if (body.length > 6000) req.destroy(); });
     req.on('end', () => {
       try {
         const d = JSON.parse(body), o = open(d.id);
         if (!o) return send(res, 404, { error: 'This Wish Library is closed.' });
-        if (tooMany(clientIp(req))) return send(res, 429, { error: 'Too many wishes from here. Please try again later.' });
+        if (tooMany(ip)) return send(res, 429, { error: 'Too many wishes from here. Please try again later.' });
         const name = clean(d.name, 80), wish = clean(d.wish, 800), drawer = DRAWERS.includes(d.drawer) ? d.drawer : DRAWERS[0];
         if (!name) return send(res, 400, { error: 'Please sign your wish.' });
         if (wish.length < 2) return send(res, 400, { error: 'Please write your wish.' });
@@ -81,7 +84,7 @@ export function handleWishes(req, res, { root }) {
   }
   if (u.pathname === '/api/wishes/list' && req.method === 'GET') {
     const o = open(u.searchParams.get('id'));
-    if (!o || !same(u.searchParams.get('k'), o.wishKey)) return send(res, 404, { error: 'Not found' }), true;
+    if (!o || !same(u.searchParams.get('k'), o.wishKey)) return o && guesses.miss(ip), send(res, 404, { error: 'Not found' }), true;
     const rows = wishes(root).prepare('SELECT created_at, name, drawer, wish FROM wishes WHERE order_id = ? ORDER BY created_at').all(o.id);
     return send(res, 200, { names: o.wishNames || '', until: o.wishUntil, wishes: rows }), true;
   }
