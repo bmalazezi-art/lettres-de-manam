@@ -56,9 +56,9 @@ await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
 const port = server.address().port;
 test.after(async () => { await app.stop(); server.close(); closeDb(); rmSync(root, { recursive: true, force: true }); });
 
-function call(method, path, { body, headers = {}, from } = {}) {
+function call(method, path, { body, headers = {}, from, to = port } = {}) {
   return new Promise((ok, no) => {
-    const r = request({ host: '127.0.0.1', port, method, path, headers: { host: 'shop.example', 'x-forwarded-for': from || `10.0.0.${ip}`, ...(body ? { 'content-length': Buffer.byteLength(body) } : {}), ...headers } }, (res) => {
+    const r = request({ host: '127.0.0.1', port: to, method, path, headers: { host: 'shop.example', 'x-forwarded-for': from || `10.0.0.${ip}`, ...(body ? { 'content-length': Buffer.byteLength(body) } : {}), ...headers } }, (res) => {
       const parts = []; res.on('data', (c) => parts.push(c)); res.on('end', () => { const text = Buffer.concat(parts).toString(); ok({ status: res.statusCode, headers: res.headers, text, json: () => JSON.parse(text) }); });
     });
     r.on('error', no); r.end(body);
@@ -295,6 +295,27 @@ test('work that was running when the server stopped is found again', async () =>
   assert.equal(status(e), 'failed', 'an email that may have left waits for you');
   runNow(id);
   await until(() => getOrder(id).pdfStatus === 'completed', 'the files');
+});
+
+test('open without payment (PAYMENTS=off): orders come in, nobody is asked to pay on the website, nothing is made yet', async () => {
+  const quiet = createApp({ root, env: { ...env, PAYMENTS: 'off' }, port: 0, production: true, payseraKey: async () => paySeraKey, jobs: { render, renderCard, send } });
+  const door = createServer(quiet); await new Promise((ok) => door.listen(0, '127.0.0.1', ok));
+  try {
+    const mine = input(), before = rendered; ip++;
+    const r = await call('POST', '/api/order', { body: JSON.stringify(mine), to: door.address().port }), out = r.json();
+    assert.equal(r.status, 200, r.text);
+    assert.deepEqual([out.payUrl, out.bank], [undefined, undefined], 'no payment page and no bank details, even with Paysera filled in');
+    assert.match(out.note, /24 hours/);
+    const o = getOrder(out.id);
+    assert.deepEqual([o.status, o.paymentStatus, o.payLater], ['awaiting payment', 'pending', true]);
+    await until(() => sent.some((m) => m.to === mine.email) && sent.some((m) => m.to === env.SHOP_EMAIL && m.subject.includes(out.id)), 'the emails to the customer and to the shop');
+    const mail = sent.filter((m) => m.to === mine.email);
+    assert.equal(mail.length, 1); assert.ok(!mail[0].attachments); assert.doesNotMatch(mail[0].text, /paysera|IBAN|card/i);
+    assert.equal(rendered, before, 'no files before the payment is confirmed');
+    // You arranged the payment yourself: confirming it in /admin sends the order out.
+    await admin.post(`/admin/order/${out.id}/paid`, { provider: 'cash', amount: String(o.amountToPay), sure: '1' });
+    await until(() => getOrder(out.id).status === 'delivered', 'the files after the payment');
+  } finally { await quiet.stop(); door.close(); }
 });
 
 test('bank transfer: only a signed-in person who saw the money can confirm it, once', async () => {

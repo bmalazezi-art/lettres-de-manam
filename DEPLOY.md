@@ -33,7 +33,12 @@ Netlify, Vercel and similar hosts **won't work**: the shop needs a permanent dis
 
 ## 2. Point the domain at the server
 
-At your domain company, add two **A records** with the server's IP address: one for `@` and one for `www`.
+`lettresdemanam.com` is registered at Hostinger. In its DNS settings there:
+
+- **`@`**: change the existing **A record** (Hostinger's parking page) to your server's IP address. Keep only one A record for `@`.
+- **`www`**: leave it as it is; it follows `lettresdemanam.com`.
+
+It can take from a few minutes to a day. Check it with `dig +short lettresdemanam.com`: it should answer your server's IP address.
 
 ## 3. Set up the server (once)
 
@@ -126,15 +131,20 @@ journalctl -u lettres-de-manam -n 30
 
 The last lines should say `Lettres de Manam is running`. If they say `The shop did not start`, they list what to fix in `.env`.
 
-Then HTTPS (change the domain in the file first if it isn't lettresdemanam.com):
+Then HTTPS:
 
 ```bash
-nano /home/shop/lettres-de-manam/deploy/Caddyfile
 cp /home/shop/lettres-de-manam/deploy/Caddyfile /etc/caddy/Caddyfile
 systemctl reload caddy
 ```
 
 Open `https://lettresdemanam.com`. It should show the shop with the padlock.
+
+Last, the command for later updates:
+
+```bash
+install -m 0755 /home/shop/lettres-de-manam/deploy/deploy.sh /usr/local/bin/deploy-manam
+```
 
 ## Payment by bank transfer
 
@@ -159,7 +169,8 @@ You can open the shop before Paysera is ready. With `PAYMENTS=off` in `.env`:
 No files are made before you confirm the payment. Email **must** work in this mode
 (`SMTP_…` and `SHOP_EMAIL`), or the shop refuses to start, since that's how you hear about orders.
 
-**Adding Paysera later:** fill in `PAYSERA_PROJECT_ID` and `PAYSERA_PASSWORD`, delete the `PAYMENTS=off` line,
+**Adding Paysera later:** change the sentences about paying in `src/terms.html` (part 3) and `src/privacy.html` (Payments), which now say
+that nobody pays on the website. Then fill in `PAYSERA_PROJECT_ID` and `PAYSERA_PASSWORD`, delete the `PAYMENTS=off` line,
 then `systemctl restart lettres-de-manam`. From then on customers pay on the website. Do step 7 below first with `PAYSERA_TEST=1`.
 
 ## 7. Test one order from start to finish (still PAYSERA_TEST=1)
@@ -181,21 +192,35 @@ Then place one **real** small order yourself, pay it, and refund it in Paysera.
 
 ## Updating the shop later
 
-When new work is on GitHub's `main` branch:
+The same way as Gjej Portier:
 
-```bash
-su - shop -c "cd lettres-de-manam && git pull && npm ci"
-cp /home/shop/lettres-de-manam/deploy/lettres-de-manam.service /etc/systemd/system/ && systemctl daemon-reload
-systemctl restart lettres-de-manam
-```
+1. On your Mac: commit and push to `main`.
+2. On the server:
+
+   ```bash
+   ssh root@YOUR.SERVER.IP
+   deploy-manam
+   ```
+
+`deploy-manam` shows what is new, makes a backup of the orders, gets the new version from GitHub, installs packages only if they
+changed, restarts the shop and checks that it answers. If a step fails before the restart, it puts the old version back by itself.
+The shop is away for a few seconds; a restart waits up to a minute for files being made, and any that take longer are made again.
+
+**Going back:** `deploy-manam <commit>`. Every update prints the commit to go back to.
+
+Make changes on your Mac, never in the files on the server (only `.env` lives there): the command stops if it finds any.
 
 If the database's structure has changed, the shop updates it by itself at the start, after first saving a copy
-(`data/backups/before-update-….db`). A restart waits up to a minute for files being made; if it takes longer, they are made again afterwards.
+(`data/backups/before-update-….db`). Going back to a version from before such a change also needs that copy put back
+(see "Putting a backup back").
 
-After an update that changes Puppeteer (the PDF maker), also run this once, and make the files of one test order:
+If the command says that one of these files is different from the one in use, install the new one:
 
 ```bash
-su - shop -c "cd lettres-de-manam && npx puppeteer browsers install chrome"
+cd /home/shop/lettres-de-manam
+cp deploy/lettres-de-manam.service /etc/systemd/system/ && systemctl daemon-reload && systemctl restart lettres-de-manam
+cp deploy/Caddyfile /etc/caddy/Caddyfile && systemctl reload caddy
+install -m 0755 deploy/deploy.sh /usr/local/bin/deploy-manam
 ```
 
 ## Every day: what to look at in /admin

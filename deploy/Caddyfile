@@ -1,8 +1,14 @@
 # Caddy: the door to the internet. It gets the free HTTPS certificate by itself and passes
 # every visit to the shop, which listens only on the server itself (127.0.0.1:4321).
-# Put your own domain on the first line, then:  sudo cp deploy/Caddyfile /etc/caddy/Caddyfile && sudo systemctl reload caddy
+# The domain stands in three places below. To install this file:  sudo cp deploy/Caddyfile /etc/caddy/Caddyfile && sudo systemctl reload caddy
 
-lettresdemanam.com, www.lettresdemanam.com {
+# One address only: www. sends people on to the address without it. Otherwise a browser sees two different
+# websites, and an order started on one is not there when the customer returns to the other after paying.
+www.lettresdemanam.com {
+	redir https://lettresdemanam.com{uri} permanent
+}
+
+lettresdemanam.com {
 	encode zstd gzip
 
 	header {
