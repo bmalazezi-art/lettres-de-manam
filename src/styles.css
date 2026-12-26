@@ -69,7 +69,14 @@ h1, h2 { text-wrap: balance; }
 @media (max-width: 640px) {
   body { font-size: 17px; }
   .wrap { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
-  .logo b { font-size: 20px; letter-spacing: 0.18em; }
+  .logo b { font-size: clamp(14px, 4.6vw, 19px); letter-spacing: 0.13em; }
+  .logo small { font-size: 10px; margin-top: 5px; }
+  .announce { font-size: clamp(9px, 2.75vw, 12px); letter-spacing: 0.07em; padding: 7px 8px; white-space: nowrap; }
+  /* the button sits beside the logo, the links in one line below */
+  .site-header { position: relative; gap: 8px; padding-block: 16px 6px; }
+  .nav { width: 100%; justify-content: space-between; flex-wrap: nowrap; gap: 6px; font-size: clamp(10.5px, 3.2vw, 13px); letter-spacing: 0.07em; }
+  .nav a { padding-block: 10px; white-space: nowrap; }
+  .nav .btn { position: absolute; top: 14px; right: max(16px, env(safe-area-inset-right)); padding: 9px 11px; font-size: clamp(10px, 2.9vw, 12px); letter-spacing: 0.08em; }
 }
 
 /* Suite pages */

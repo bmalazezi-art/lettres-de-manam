@@ -156,7 +156,7 @@ function renderAllLive(counter) {
 // Web addresses are written as __SITE__; the server fills in the real address when it sends the page
 // (SITE_URL from .env, or the address the visitor used), so previews work on any domain.
 const PAGE_META = {
-  'index.html': ['Wedding invitations inspired by Paris & London. Twenty-seven suites to personalise: see your names live, then order them printed or as digital files.', 'pins/champagne.jpg'],
+  'index.html': ['Wedding invitations inspired by Paris & London. Thirty-one suites to personalise: see your names live, then order them printed or as digital files.', 'pins/champagne.jpg'],
   'digital-letters.html': ['Digital wedding invitations that open on the phone: a wax seal to break, a countdown, map, story and RSVP, or a wedding newspaper. One link for all your guests.', 'lettre-cover.jpg'],
   'save-the-dates.html': ['Save the date cards inspired by Paris & London. Personalise yours and see it live, printed or as digital files.', 'pins/savedate.jpg'],
   'quiz.html': ['Not sure which wedding invitation suits you? Answer a few questions and find your suite.', 'pins/champagne.jpg'],

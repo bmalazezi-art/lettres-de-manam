@@ -50,6 +50,15 @@
 .grid-suites .art .art-inner { transition: opacity .25s; }
 .grid-suites .art.redraw .art-inner { animation: inkIn .6s ease; }
 @keyframes inkIn { from { opacity: .55; filter: blur(1.5px); } to { opacity: 1; filter: none; } }
+@media (max-width: 640px) {
+  /* on phones the invitation comes straight after the headline */
+  .hero { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 16px; padding-block: 14px 56px; }
+  .hero-text { display: contents; }
+  .hero-text .eyebrow { font-size: 12px; }
+  .hero h1 { font-size: clamp(31px, 9.4vw, 44px); }
+  .hero-art { order: 1; flex: none; width: 100%; height: 600px; zoom: 0.72; }
+  .hero-text > p.muted, .hero-text > div { order: 2; }
+}
 @media (max-width: 640px) { .names { top: 6px; padding: 10px 12px 12px; } .names input { font-size: 26px; width: 5.6em; } .names input[type=date] { font-size: 14px; } }
 </style>
 </head>
@@ -88,7 +97,7 @@
 <div class="wrap">
 <div class="section-head">
 <p class="script" style="margin:0;font-size:56px;color:var(--bordeaux)">Les Collections</p>
-<h2>Twenty-seven suites, each in its own colourway</h2>
+<h2>Thirty-one suites, each in its own colourway</h2>
 <a class="quiz-link" href="quiz.html">Not sure which one? Find your suite in five questions &#8594;</a>
 <a class="quiz-link" href="palette.html" style="margin-left:18px">Choosing your colours? Try our Palette Studio &#8594;</a>
 </div>
