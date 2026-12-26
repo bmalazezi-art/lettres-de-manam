@@ -45,6 +45,12 @@ test('an email the provider takes is sent, with a fixed id', async () => {
   assert.match(got[0], /Message-ID: <order-1-delivery@example\.com>/i);
   assert.ok(!/bcc:/i.test(got[0]), 'the customer does not see your copy');
 });
+test('answers go to the shop\u2019s real inbox, unless the email names someone else', async () => {
+  const m = await mailServer('ok'); const env = { ...m.env, SHOP_EMAIL: 'inbox@example.com' };
+  try { await sendMail(env, message); await sendMail(env, { ...message, replyTo: 'customer@example.com' }); } finally { m.stop(); }
+  assert.match(m.got[0], /^Reply-To: inbox@example\.com\r$/im);
+  assert.match(m.got[1], /^Reply-To: customer@example\.com\r$/im);
+});
 test('without settings nothing is called sent', async () => { assert.equal((await sendMail({}, message)).sent, false); });
 test('a wrong password or address is final; a busy server is tried again; a cut line is uncertain', async () => {
   const kind = async (mode) => { const { e } = await attempt(mode); assert.ok(e, mode + ' must fail'); return [Boolean(e.permanent), Boolean(e.uncertain)]; };

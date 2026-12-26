@@ -27,7 +27,9 @@ export async function sendMail(env, message) {
   let started = false; // did the email's text start to leave?
   transport.use('stream', (mail, done) => { mail.message.transform(() => { started = true; return new PassThrough(); }); done(); });
   try {
-    const info = await transport.sendMail({ from: env.MAIL_FROM || env.SMTP_USER, ...message });
+    // The emails say "reply to this email": an answer must reach the shop's real inbox, also when MAIL_FROM is an
+    // address that only sends (such as orders@ at the shop's own domain).
+    const info = await transport.sendMail({ from: env.MAIL_FROM || env.SMTP_USER, replyTo: env.SHOP_EMAIL || undefined, ...message });
     const to = String(message.to || '').toLowerCase();
     if (!(info.accepted || []).some((a) => String(a.address || a).toLowerCase() === to)) throw permanent('The email provider refused the recipient\u2019s address.');
     return { sent: true, messageId: info.messageId };

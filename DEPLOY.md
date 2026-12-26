@@ -27,7 +27,7 @@ ALLOW_UNSAFE_START=1 SITE_URL=http://localhost:4321 HOST=127.0.0.1 npm start
 | A server (VPS) with **Ubuntu 24.04**, 2 GB RAM or more | Hetzner (CX22), DigitalOcean, Contabo | €4–6 a month |
 | A domain, e.g. `lettresdemanam.com` | Namecheap, Cloudflare, Porkbun | €10 a year |
 | Paysera Checkout project | paysera-ks.com → Checkout | free to open |
-| A Gmail **app password** for `lettresdemanam@gmail.com` | Google Account → Security → 2-Step Verification → App passwords | free |
+| A **Resend** account, with `lettresdemanam.com` verified in it, for sending email | resend.com (see "Email" below) | free up to 100 emails a day |
 
 Netlify, Vercel and similar hosts **won't work**: the shop needs a permanent disk (database, order files) and Chrome (to make the PDFs).
 
@@ -46,7 +46,7 @@ Connect from Terminal: `ssh root@YOUR.SERVER.IP`, then run each block:
 
 ```bash
 apt update && apt upgrade -y
-apt install -y git curl rsync ufw debian-keyring debian-archive-keyring apt-transport-https
+apt install -y git curl rsync unzip ufw debian-keyring debian-archive-keyring apt-transport-https
 ufw allow OpenSSH && ufw allow 80 && ufw allow 443 && ufw --force enable
 ```
 
@@ -105,7 +105,7 @@ Fill in every line:
 - `PAYSERA_PROJECT_ID`, `PAYSERA_PASSWORD`: from Paysera (once you have them)
 - `PAYSERA_TEST=1` for now
 - `SITE_URL=https://lettresdemanam.com` (your real domain, with https)
-- `SMTP_PASS`: the Gmail app password
+- the email lines, as in "Email" below; `SMTP_PASS` is the Resend API key
 - `ADMIN_USER`: the username (or an email address) you want to sign in to `/admin` with
 - `ADMIN_PASSWORD_HASH`: leave it empty; the next command fills it in
 
@@ -120,6 +120,26 @@ exit
 
 Only a scrambled form of the password is saved. If you forget it, run the same command again and restart the shop.
 If you forget the username, look at the `ADMIN_USER` line in `.env`.
+
+### Email
+
+DigitalOcean blocks the ports Gmail uses for sending (25, 465 and 587) on every Droplet, so the shop sends through
+Resend, on port 2587, which is open. Customers' answers still go to `SHOP_EMAIL`, the Gmail inbox.
+
+1. At resend.com: **Domains → Add domain**, `lettresdemanam.com`, region Ireland.
+2. Add the records it shows in Hostinger's DNS settings: one MX and one TXT named `send`, one TXT named `resend._domainkey`.
+   Leave the existing records alone. They say that nobody may send as `lettresdemanam.com` unless the email is signed,
+   and the `resend._domainkey` record is what signs the shop's emails.
+3. When the domain shows **Verified**: **API Keys → Create**, permission "Sending access". It is shown only once.
+4. In `.env`:
+
+```
+SMTP_HOST=smtp.resend.com
+SMTP_PORT=2587
+SMTP_USER=resend
+SMTP_PASS=the API key
+MAIL_FROM="Lettres de Manam <orders@lettresdemanam.com>"
+```
 
 ## 6. Start it
 

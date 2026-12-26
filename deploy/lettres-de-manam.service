@@ -14,6 +14,8 @@ Group=shop
 WorkingDirectory=/home/shop/lettres-de-manam
 ExecStart=/usr/bin/node server.mjs
 Environment=NODE_ENV=production
+# Chrome (for the PDFs) does not start without a settings folder it can write to. This one is emptied at every restart.
+Environment=XDG_CONFIG_HOME=/tmp/chrome-settings
 Restart=always
 RestartSec=3
 # On stop, only the shop is told (not the Chrome that makes PDFs), and it gets time to finish its job.
