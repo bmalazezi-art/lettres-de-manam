@@ -37,9 +37,12 @@ if (!payOnline && bank) {
   if (!env.SHOP_EMAIL) problems.push('With bank transfer, SHOP_EMAIL must be set: it is how you hear about each new order.');
 } else if (paymentsOff) {
   // Open without online payment: orders come in by email and you arrange the payment yourself.
-  warnings.push('PAYMENTS=off: customers order without paying online. You get each order by email and arrange the payment yourself.');
-  if (!mailConfigured(env)) problems.push('With PAYMENTS=off, email must work (SMTP_HOST, SMTP_USER, SMTP_PASS): it is how customers get their confirmation.');
-  if (!env.SHOP_EMAIL) problems.push('With PAYMENTS=off, SHOP_EMAIL must be set: it is how you hear about each new order.');
+  warnings.push('PAYMENTS=off: customers order without paying online. You arrange the payment with them yourself.');
+  if (env.EMAIL === 'off') warnings.push('EMAIL=off: nobody is emailed, not even you about a new order. Look in /admin every day and write to the customers yourself.');
+  else {
+    if (!mailConfigured(env)) problems.push('With PAYMENTS=off, email must work (SMTP_HOST, SMTP_USER, SMTP_PASS): it is how customers get their confirmation. (To open without email for now, set EMAIL=off.)');
+    if (!env.SHOP_EMAIL) problems.push('With PAYMENTS=off, SHOP_EMAIL must be set: it is how you hear about each new order.');
+  }
 } else {
   if (!payseraConfigured(env)) problems.push('PAYSERA_PROJECT_ID and PAYSERA_PASSWORD are empty: customers could not pay. (To open without online payment, fill in bankTransfer in src/shop-config.js, or set PAYMENTS=off.)');
   if (env.PAYSERA_TEST !== '0') warnings.push('PAYSERA_TEST is not 0: only TEST payments work, no real money. Set PAYSERA_TEST=0 when you are ready to sell.');

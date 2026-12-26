@@ -149,6 +149,7 @@ export function createApp({ root, env, port, production = false, htmlExtra = '',
       });
     } else if (bank) out.bank = { ...bank, amount: o.amountToPay, currency: o.currency, reference: o.id };
     else out.note = 'We will write to you within 24 hours about payment. We start preparing your order as soon as it is paid.';
+    if (env.EMAIL === 'off') out.noEmail = true; // then the page must not promise a confirmation email
     return out;
   }
 

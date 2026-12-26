@@ -318,6 +318,21 @@ test('open without payment (PAYMENTS=off): orders come in, nobody is asked to pa
   } finally { await quiet.stop(); door.close(); }
 });
 
+test('open without email (EMAIL=off): the page promises no email, and none is sent even with a mailbox filled in', async () => {
+  const off = { ...env, PAYMENTS: 'off', EMAIL: 'off' };
+  const mute = createApp({ root, env: off, port: 0, production: true, payseraKey: async () => paySeraKey, jobs: { render, renderCard, send } });
+  const door = createServer(mute); await new Promise((ok) => door.listen(0, '127.0.0.1', ok));
+  let out;
+  try { ip++; out = (await call('POST', '/api/order', { body: JSON.stringify(input()), to: door.address().port })).json(); } finally { await mute.stop(); door.close(); }
+  assert.deepEqual([out.ok, out.noEmail, Boolean(getOrder(out.id))], [true, true, true]);
+  // (The other shop in this file has email and shares the list of work, so the sending is asked for directly.)
+  const { emailHandler } = await import('./emails.mjs');
+  let left = 0;
+  const work = emailHandler({ root, env: off, send: async () => { left++; return { sent: true }; } });
+  await assert.rejects(work({ id: 1, order_id: out.id, name: 'shop-new-order' }), (e) => e.permanent && /not set up/.test(e.message));
+  assert.equal(left, 0);
+});
+
 test('bank transfer: only a signed-in person who saw the money can confirm it, once', async () => {
   const cfg = join(root, 'src', 'shop-config.js'), old = readFileSync(cfg, 'utf8');
   writeFileSync(cfg, old.replace("accountHolder: ''", "accountHolder: 'Test Holder'").replace("iban: ''", "iban: 'XK051212012345678906'"));

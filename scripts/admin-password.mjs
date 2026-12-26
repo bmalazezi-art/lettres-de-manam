@@ -1,4 +1,4 @@
-// Sets the password for /admin. Only a scrambled form is written to .env (ADMIN_PASSWORD_HASH);
+// Sets the username and password for /admin. Only a scrambled form is written to .env (ADMIN_PASSWORD_HASH);
 // the password itself is not saved anywhere, so keep it in your password manager.
 //   npm run admin-password
 import { createInterface } from 'node:readline';
@@ -16,13 +16,19 @@ const rl = createInterface({ input: process.stdin, output: quiet, terminal: Bool
 const lines = rl[Symbol.asyncIterator]();
 const ask = async (q) => { process.stdout.write(q); const { value } = await lines.next(); process.stdout.write('\n'); return String(value || ''); };
 
+// The username first. Enter keeps the one that is there.
+const text = readFileSync(file, 'utf8');
+const old = ((text.match(/^\s*ADMIN_USER\s*=(.*)$/m) || [])[1] || '').trim().replace(/^(["'])(.*)\1$/, '$2');
+const user = (await ask(`Username for /admin, one word or an email address${old ? ` (press Enter to keep "${old}")` : ''}: `)).trim() || old;
+if (!/^[\w.@+-]{3,100}$/.test(user)) { console.error('Use at least 3 letters or numbers, without spaces. Nothing was changed.'); process.exit(1); }
+console.log('Username: ' + user);
+
 const one = await ask('New admin password (at least 16 characters; nothing appears while you type): ');
 if (one.length < 16) { console.error('Too short: use at least 16 characters. Nothing was changed.'); process.exit(1); }
 if (one !== await ask('The same password again: ')) { console.error('The two are not the same. Nothing was changed.'); process.exit(1); }
 rl.close();
 
-const kept = readFileSync(file, 'utf8').split('\n').filter((l) => !/^\s*ADMIN_PASSWORD(_HASH)?\s*=/.test(l)).join('\n').replace(/\n*$/, '\n');
-writeFileSync(file + '.new', `${kept}ADMIN_PASSWORD_HASH=${await hashPassword(one)}\n`, { mode: 0o600 });
+const kept = text.split('\n').filter((l) => !/^\s*ADMIN_(USER|PASSWORD|PASSWORD_HASH)\s*=/.test(l)).join('\n').replace(/\n*$/, '\n');
+writeFileSync(file + '.new', `${kept}ADMIN_USER=${user}\nADMIN_PASSWORD_HASH=${await hashPassword(one)}\n`, { mode: 0o600 });
 renameSync(file + '.new', file);
 console.log('Saved in .env. Restart the shop; everyone who was signed in must sign in again.');
-if (!/^\s*ADMIN_USER\s*=\s*[^\s"']/m.test(kept)) console.log('Also choose a username: fill in the line ADMIN_USER= in .env (a word or an email address).');

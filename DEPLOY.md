@@ -106,10 +106,9 @@ Fill in every line:
 - `PAYSERA_TEST=1` for now
 - `SITE_URL=https://lettresdemanam.com` (your real domain, with https)
 - the email lines, as in "Email" below; `SMTP_PASS` is the Resend API key
-- `ADMIN_USER`: the username (or an email address) you want to sign in to `/admin` with
-- `ADMIN_PASSWORD_HASH`: leave it empty; the next command fills it in
+- `ADMIN_USER` and `ADMIN_PASSWORD_HASH`: leave them empty; the next command fills them in
 
-Save with `Ctrl+O`, `Enter`, `Ctrl+X`. Then set the password for `/admin` (a **new** one, at least 16 characters;
+Save with `Ctrl+O`, `Enter`, `Ctrl+X`. Then choose the username and the password for `/admin` (a **new** password, at least 16 characters;
 nothing appears while you type), lock the file so only the shop can read it, and leave:
 
 ```bash
@@ -140,6 +139,11 @@ SMTP_USER=resend
 SMTP_PASS=the API key
 MAIL_FROM="Lettres de Manam <orders@lettresdemanam.com>"
 ```
+
+**Opening before email is ready:** put a line `EMAIL=off` in `.env` instead (only together with `PAYMENTS=off`). Then nobody is
+emailed, not even you about a new order, so look in `/admin` every day and write to the customers yourself. The customer keeps
+the order number and a private link to their order. Every order waits under "Needs your attention". Once the email lines are filled in,
+delete `EMAIL=off`, restart the shop, and press "Send all failed emails again" (first look at which orders that would write to).
 
 ## 6. Start it
 
@@ -187,7 +191,8 @@ You can open the shop before Paysera is ready. With `PAYMENTS=off` in `.env`:
    Digital customers get them by email. For printed orders, you get the print files.
 
 No files are made before you confirm the payment. Email **must** work in this mode
-(`SMTP_…` and `SHOP_EMAIL`), or the shop refuses to start, since that's how you hear about orders.
+(`SMTP_…` and `SHOP_EMAIL`), or the shop refuses to start, since that's how you hear about orders
+(unless you choose `EMAIL=off`, see "Email" above).
 
 **Adding Paysera later:** change the sentences about paying in `src/terms.html` (part 3) and `src/privacy.html` (Payments), which now say
 that nobody pays on the website. Then fill in `PAYSERA_PROJECT_ID` and `PAYSERA_PASSWORD`, delete the `PAYMENTS=off` line,

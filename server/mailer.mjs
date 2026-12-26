@@ -3,8 +3,9 @@ import { PassThrough } from 'node:stream';
 import nodemailer from 'nodemailer';
 import { permanent } from './jobs.mjs';
 
+// EMAIL=off in .env: the shop is open without email for now, and sends nothing even if the SMTP lines are filled in.
 export function mailConfigured(env) {
-  return Boolean(env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS);
+  return env.EMAIL !== 'off' && Boolean(env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS);
 }
 
 // Sends one email. { sent: true } means your provider accepted it for the recipient. That is the most a
