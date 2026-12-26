@@ -37,9 +37,6 @@
 .follow { background: var(--linen); padding-block: 80px; text-align: center; }
 .crops { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; margin-top: 34px; }
 .crop { width: 240px; height: 240px; overflow: hidden; }
-.site-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 36px; padding-block: 70px 50px; font-size: 16px; }
-.site-footer .col { display: flex; flex-direction: column; gap: 6px; }
-.site-footer .label { font-size: 13px; letter-spacing: 0.2em; color: var(--taupe); }
 .names { position: sticky; top: 12px; z-index: 20; margin: 34px auto 0; max-width: 640px; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 22px 18px; background: rgba(247,242,234,0.92); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(70,50,35,0.12); }
 .names-label { font-size: 12px; letter-spacing: 0.28em; text-transform: uppercase; color: var(--taupe); }
 .names-row { display: flex; align-items: baseline; justify-content: center; gap: 12px; flex-wrap: wrap; }
@@ -415,11 +412,7 @@
 </section>
 </main>
 
-<footer class="wrap site-footer" id="contact">
-<div class="col"><span style="font-family:var(--display);font-size:24px;letter-spacing:0.3em">LETTRES DE MANAM</span><span class="muted">Wedding stationery inspired by Paris &amp; London</span></div>
-<div class="col"><span class="label">CONTACT</span><span data-email><a href="mailto:lettresdemanam@gmail.com">lettresdemanam@gmail.com</a></span><span data-social></span></div>
-<div class="col"><span class="label">SHOP</span><a href="#collections" style="color:var(--ink)">Collections</a><a href="order.html" style="color:var(--ink)">Design yours</a><a href="#bespoke" style="color:var(--ink)">Bespoke</a><a href="shipping.html" style="color:var(--ink)">Shipping</a><a href="privacy.html" style="color:var(--ink)">Privacy</a><a href="terms.html" style="color:var(--ink)">Terms</a><a href="wedding-invitation-wording.html" style="color:var(--ink)">Wording guide</a><a href="wedding-planning-timeline.html" style="color:var(--ink)">Planning timeline</a></div>
-</footer>
+<site-footer></site-footer>
 <script src="shop-config.js"></script>
 <script src="social.js"></script>
 <script src="prices.js"></script>
