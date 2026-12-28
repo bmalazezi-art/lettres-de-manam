@@ -123,10 +123,14 @@ function timeWords(t) {
 const JOURNAL = (window.Journal && window.Journal.DESIGNS) || {};
 const known = (k) => Boolean(THEMES[k] || JOURNAL[k]);
 let key = known(q.get('d')) ? q.get('d') : 'bordeaux';
+// a private example in another language (lettre-sq.js): its own couple, and the page's words translated
+const EX = !q.has('id') && !q.has('preview') && Object.hasOwn(window.LETTRE_EXAMPLES || {}, q.get('ex') || '') ? window.LETTRE_EXAMPLES[q.get('ex')] : null;
+const t = (s) => (EX && EX.words[s]) || s;
 const orderId = (q.get('id') || '').replace(/[^\w-]/g, '').slice(0, 40);
 // the example letters show what a guest's personal note looks like when a name is in the link
 if (!orderId && !q.has('preview') && (q.get('to') || '').trim()) W.guestNote = 'We could not imagine the day without you. Save us a dance, and bring your best shoes.';
 const isPreview = q.has('preview');
+if (EX) { key = 'bordeaux'; Object.assign(W, EX.w); document.documentElement.lang = EX.lang; document.title = EX.title; }
 let live = null;
 if (orderId) {
   try { const r = await fetch('/api/lettre?id=' + encodeURIComponent(orderId) + (q.get('to') ? '&to=' + encodeURIComponent(q.get('to')) : '')); if (!r.ok) throw new Error(); live = await r.json(); } catch {
@@ -396,9 +400,9 @@ coverEl.innerHTML = `<div class="stage">
     <div class="front z-front"></div>
     <div class="flap"><div class="ff" style="position:absolute;inset:0;backface-visibility:hidden"></div><div class="fb" style="position:absolute;inset:0;transform:rotateX(180deg);backface-visibility:hidden"></div></div>
   </div>
-  <div class="cover-text"><div class="to">${thanksMode ? (guest ? `A thank-you for ${esc(guest)}` : 'A thank-you from') : guest ? `A letter for ${esc(guest)}` : 'A love letter from'}</div><div class="names">${n1} <span class="amp">&amp;</span> ${n2}</div></div>
-  <button class="seal" aria-label="Open the invitation">${sealSVG(T.seal, W.initials)}</button>
-  <div class="hint"><span>${isSealed ? '' : 'Tap the seal to open'}</span></div>
+  <div class="cover-text"><div class="to">${thanksMode ? (guest ? `A thank-you for ${esc(guest)}` : 'A thank-you from') : guest ? `${t('A letter for')} ${esc(guest)}` : t('A love letter from')}</div><div class="names">${n1} <span class="amp">&amp;</span> ${n2}</div></div>
+  <button class="seal" aria-label="${t('Open the invitation')}">${sealSVG(T.seal, W.initials)}</button>
+  <div class="hint"><span>${isSealed ? '' : t('Tap the seal to open')}</span></div>
   <div class="grain"></div><div class="fibres"></div>
 </div>`;
 const stage = coverEl.querySelector('.stage');
@@ -462,35 +466,35 @@ L.innerHTML = `
     <div class="req">${esc(W.request)}</div>
     <div class="date">${esc(W.dateBig)}</div>
     <div class="dl">${esc(W.dateLine)}${W.timeLine ? '<br>' + esc(W.timeLine) : ''}<br><br>${esc(W.venue)}<br>${esc(W.town)}</div>
-    ${key === 'riviera' ? '' : '<div class="scroll">Scroll<i></i></div>'}
+    ${key === 'riviera' ? '' : `<div class="scroll">${t('Scroll')}<i></i></div>`}
   </div>
 </section>
-${W.guestNote ? `<section class="rv gnote"><div class="kicker">A note for ${esc(guest || W.noteName || 'you')}</div><p class="hand">${esc(W.guestNote)}</p><div class="sig">${n1} &amp; ${n2}</div></section>` : ''}
+${W.guestNote ? `<section class="rv gnote"><div class="kicker">${t('A note for')} ${esc(guest || W.noteName || t('you'))}</div><p class="hand">${esc(W.guestNote)}</p><div class="sig">${n1} &amp; ${n2}</div></section>` : ''}
 ${videoHTML}
-<section class="alt rv"><div class="kicker">Counting down</div><h2>Until we say oui</h2><div class="count" id="count"></div></section>
-${W.programme.length ? `<section class="rv"><div class="kicker">The day</div><h2>Programme</h2>${flourish}
-  <ol class="timeline">${W.programme.map(([ic, t, w, p]) => `<li><div class="ic">${icon(ic)}</div>${t ? `<div class="t">${esc(t)}</div>` : ''}<div class="w">${esc(w)}</div>${p ? `<div class="p">${esc(p)}</div>` : ''}</li>`).join('')}</ol></section>` : ''}
-<section class="alt rv"><div class="kicker">Where</div><h2>${esc(W.venue)}</h2>${key === 'riviera' ? villaSVG() : manorSVG()}
+<section class="alt rv"><div class="kicker">${t('Counting down')}</div><h2>${t('Until we say oui')}</h2><div class="count" id="count"></div></section>
+${W.programme.length ? `<section class="rv"><div class="kicker">${t('The day')}</div><h2>${t('Programme')}</h2>${flourish}
+  <ol class="timeline">${W.programme.map(([ic, at, w, p]) => `<li><div class="ic">${icon(ic)}</div>${at ? `<div class="t">${esc(at)}</div>` : ''}<div class="w">${esc(w)}</div>${p ? `<div class="p">${esc(p)}</div>` : ''}</li>`).join('')}</ol></section>` : ''}
+<section class="alt rv"><div class="kicker">${t('Where')}</div><h2>${esc(W.venue)}</h2>${key === 'riviera' ? villaSVG() : manorSVG()}
   <div class="addr">${esc(W.town)}</div>
-  <div class="btns"><a class="btn" href="${mapUrl}" target="_blank" rel="noopener">Open the map</a><a class="btn" href="#" id="ics">Add to calendar</a></div></section>
-${W.story.length ? `<section class="rv"><div class="kicker">Our story</div><h2>How it began</h2>${flourish}
+  <div class="btns"><a class="btn" href="${mapUrl}" target="_blank" rel="noopener">${t('Open the map')}</a><a class="btn" href="#" id="ics">${t('Add to calendar')}</a></div></section>
+${W.story.length ? `<section class="rv"><div class="kicker">${t('Our story')}</div><h2>${t('How it began')}</h2>${flourish}
   <div class="chapters">${W.story.map(([y, h, p], i) => `<div class="chapter rv">${y ? `<div class="y">${esc(y)}</div>` : ''}${h ? `<div class="h">${esc(h)}</div>` : ''}<p>${esc(p)}</p>${i < W.story.length - 1 ? `<svg viewBox="-30 -30 60 50" aria-hidden="true"><g transform="scale(.9)">${MOTIF[T.seal.motif === 'laurel' ? 'sprig' : T.seal.motif]('currentColor')}</g></svg>` : ''}</div>`).join('')}</div></section>` : ''}
-${W.faq.length ? `<section class="alt rv"><div class="kicker">Good to know</div><h2>Details</h2>
+${W.faq.length ? `<section class="alt rv"><div class="kicker">${t('Good to know')}</div><h2>${t('Details')}</h2>
   <div class="faq">${W.faq.map(([h, p]) => `<details><summary>${esc(h)}</summary><p>${esc(p)}</p></details>`).join('')}</div></section>` : ''}
 ${attireHTML()}
-${W.wishes || !orderId ? `<section class="alt rv wishlib"><div class="kicker">The Wish Library</div><h2>Leave us a wish</h2><p class="body">A wish, a piece of advice, or a note for our first anniversary. Only we will read it.</p><div class="btns"><a class="btn" href="wishes.html?id=${esc(orderId || '')}${orderId ? '' : '&demo'}" target="_blank" rel="noopener">Write a wish</a></div></section>` : ''}
-<section class="rv" id="rsvp"><div class="kicker">${W.replyBy ? 'Kindly reply by ' + esc(W.replyBy) : 'Kindly reply'}</div><h2>Répondez s'il vous plaît</h2>
+${W.wishes || (!orderId && !EX) ? `<section class="alt rv wishlib"><div class="kicker">The Wish Library</div><h2>Leave us a wish</h2><p class="body">A wish, a piece of advice, or a note for our first anniversary. Only we will read it.</p><div class="btns"><a class="btn" href="wishes.html?id=${esc(orderId || '')}${orderId ? '' : '&demo'}" target="_blank" rel="noopener">Write a wish</a></div></section>` : ''}
+<section class="rv" id="rsvp"><div class="kicker">${W.replyBy ? t('Kindly reply by') + ' ' + esc(W.replyBy) : t('Kindly reply')}</div><h2>${t("Répondez s'il vous plaît")}</h2>
   <div class="rsvp-card"><div class="frame"></div><form id="rf" novalidate>
-    <label for="rn">Your name</label><input id="rn" name="name" autocomplete="name" value="${esc(guest)}">
-    <label>Will you join us?</label><div class="choice"><label><input type="radio" name="come" value="yes"><span>Joyfully accepts</span></label><label><input type="radio" name="come" value="no"><span>Regretfully declines</span></label></div>
-    <label for="rg">Number of guests</label><select id="rg" name="guests">${[1, 2, 3, 4, 5].map((x) => `<option>${x}</option>`).join('')}</select>
-    <label for="rd">Dietary wishes</label><input id="rd" name="diet" placeholder="Vegetarian, allergies…">
-    <label for="rs">A song that will get you dancing</label><input id="rs" name="song">
-    <label for="rm">A note for us</label><textarea id="rm" name="note"></textarea>
-    <button class="btn solid" type="submit">Send my reply</button><div class="err" id="re" role="alert"></div>
-    <p class="rsvp-note">Only ${esc(W.name1)} &amp; ${esc(W.name2)} and their stationer can see your reply. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p>
+    <label for="rn">${t('Your name')}</label><input id="rn" name="name" autocomplete="name" value="${esc(guest)}">
+    <label>${t('Will you join us?')}</label><div class="choice"><label><input type="radio" name="come" value="yes"><span>${t('Joyfully accepts')}</span></label><label><input type="radio" name="come" value="no"><span>${t('Regretfully declines')}</span></label></div>
+    <label for="rg">${t('Number of guests')}</label><select id="rg" name="guests">${[1, 2, 3, 4, 5].map((x) => `<option>${x}</option>`).join('')}</select>
+    <label for="rd">${t('Dietary wishes')}</label><input id="rd" name="diet" placeholder="${t('Vegetarian, allergies…')}">
+    <label for="rs">${t('A song that will get you dancing')}</label><input id="rs" name="song">
+    <label for="rm">${t('A note for us')}</label><textarea id="rm" name="note"></textarea>
+    <button class="btn solid" type="submit">${t('Send my reply')}</button><div class="err" id="re" role="alert"></div>
+    <p class="rsvp-note">${EX ? `Përgjigjen tuaj e shohin vetëm ${esc(W.name1)} &amp; ${esc(W.name2)} dhe ne që përgatitëm ftesën.` : `Only ${esc(W.name1)} &amp; ${esc(W.name2)} and their stationer can see your reply.`} <a href="privacy.html" target="_blank" rel="noopener">${t('Privacy')}</a></p>
   </form></div></section>
-<footer>${monoSVG()}<div class="wl">With love, ${n1} &amp; ${n2}</div><div class="by">Made by <a href="index.html">Lettres de Manam</a></div></footer>`;
+<footer>${monoSVG()}<div class="wl">${t('With love')}, ${n1} &amp; ${n2}</div><div class="by">${t('Made by')} <a href="index.html">Lettres de Manam</a></div></footer>`;
 }
 if (live && live.sealed) L.innerHTML = ''; // nothing inside until the day it opens
 
@@ -514,7 +518,7 @@ function tick() {
   if (!cEl) return;
   let s = Math.max(0, Math.floor((target - Date.now()) / 1000));
   const d = Math.floor(s / 86400); s -= d * 86400; const h = Math.floor(s / 3600); s -= h * 3600; const m = Math.floor(s / 60); s -= m * 60;
-  cEl.innerHTML = [[d, 'Days'], [h, 'Hours'], [m, 'Minutes'], [s, 'Seconds']].map(([v, l]) => `<div><b>${String(v).padStart(2, '0')}</b><small>${l}</small></div>`).join('');
+  cEl.innerHTML = [[d, 'Days'], [h, 'Hours'], [m, 'Minutes'], [s, 'Seconds']].map(([v, l]) => `<div><b>${String(v).padStart(2, '0')}</b><small>${t(l)}</small></div>`).join('');
 }
 tick(); setInterval(tick, 1000);
 
@@ -523,7 +527,7 @@ document.getElementById('ics')?.addEventListener('click', (e) => {
   e.preventDefault();
   const st = new Date(W.when), en = new Date(st.getTime() + 10 * 3600e3), f = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
   const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Lettres de Manam//Invitation//EN', 'BEGIN:VEVENT', `UID:${f(st)}-${W.initials.join('')}@lettresdemanam`, `DTSTAMP:${f(new Date())}`,
-    `DTSTART:${f(st)}`, `DTEND:${f(en)}`, `SUMMARY:Wedding of ${W.name1} & ${W.name2}`, `LOCATION:${W.address}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    `DTSTART:${f(st)}`, `DTEND:${f(en)}`, `SUMMARY:${t('Wedding of')} ${W.name1} & ${W.name2}`, `LOCATION:${W.address}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = `${W.name1}-and-${W.name2}-wedding.ics`; a.click();
 });
 
@@ -533,8 +537,8 @@ form?.addEventListener('submit', async (e) => {
   e.preventDefault();
   const data = Object.fromEntries(new FormData(form));
   const err = document.getElementById('re');
-  if (!data.name.trim()) { err.textContent = 'Please write your name.'; return; }
-  if (!data.come) { err.textContent = 'Please let us know if you can come.'; return; }
+  if (!data.name.trim()) { err.textContent = t('Please write your name.'); return; }
+  if (!data.come) { err.textContent = t('Please let us know if you can come.'); return; }
   if (orderId) {
     const btn = form.querySelector('button'); btn.disabled = true; btn.textContent = 'Sending…'; err.textContent = '';
     try {
@@ -543,7 +547,7 @@ form?.addEventListener('submit', async (e) => {
     } catch (x) { err.textContent = x.message + ' Please try again.'; btn.disabled = false; btn.textContent = 'Send my reply'; return; }
   } else if (!isPreview) { try { localStorage.setItem('lettre-rsvp-' + key, JSON.stringify({ ...data, at: new Date().toISOString() })); } catch {} }
   const yes = data.come === 'yes';
-  form.parentElement.innerHTML = `<div class="frame"></div><div class="thanks"><div class="h">Merci</div><p>${yes ? `We can't wait to celebrate with you, ${esc(data.name.trim().split(' ')[0])}.` : `You will be missed, ${esc(data.name.trim().split(' ')[0])}. Thank you for letting us know.`}</p>
+  form.parentElement.innerHTML = `<div class="frame"></div><div class="thanks"><div class="h">${t('Merci')}</div><p>${EX ? (yes ? `Mezi presim të festojmë me ju, ${esc(data.name.trim().split(' ')[0])}!` : `Do të na mungoni, ${esc(data.name.trim().split(' ')[0])}. Faleminderit që na njoftuat.`) : yes ? `We can't wait to celebrate with you, ${esc(data.name.trim().split(' ')[0])}.` : `You will be missed, ${esc(data.name.trim().split(' ')[0])}. Thank you for letting us know.`}</p>
     <div class="seal still" aria-hidden="true">${sealSVG(T.seal, W.initials)}</div></div>`;
 });
 
