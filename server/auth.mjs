@@ -38,6 +38,7 @@ export function createAuth({ env, secure }) {
   const setCookie = (value, age) => `${cookieName}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${age}${secure ? '; Secure' : ''}`;
 
   return {
+    secure,
     configured: Boolean(stored && user),
     blocked: (ip) => wrong.blocked(ip),
 

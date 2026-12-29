@@ -41,3 +41,26 @@
     gallery.appendChild(row);
   }
 })();
+
+// Tells the shop that a real person is here, once per page: only after somebody touches, scrolls, clicks or types.
+// Nothing is stored on the visitor's device. See server/stats.mjs.
+(function () {
+  if (window !== window.top || navigator.webdriver || !navigator.sendBeacon) return;
+  const start = Date.now(), signs = ['pointerdown', 'pointermove', 'touchstart', 'wheel', 'keydown'];
+  const page = location.pathname.replace(/^\//, ''), utm = new URLSearchParams(location.search).get('utm_source') || '';
+  let person = false, sent = false, filling = false;
+  const tell = (more) => { try { navigator.sendBeacon('/api/seen', JSON.stringify({ page, utm, from: document.referrer, ...more })); } catch (e) { /* never in the way */ } };
+  const send = () => { if (person && !sent && document.visibilityState === 'visible') { sent = true; tell(); } };
+  const sign = (e) => {
+    if (!e.isTrusted || person) return;
+    person = true;
+    signs.forEach((n) => removeEventListener(n, sign, true));
+    setTimeout(send, Math.max(0, 2000 - (Date.now() - start)));
+  };
+  signs.forEach((n) => addEventListener(n, sign, { capture: true, passive: true }));
+  document.addEventListener('visibilitychange', send);
+  addEventListener('pagehide', () => { if (person && !sent) { sent = true; tell(); } }); // clicked on to the next page quickly
+  // The digital letters have their order form on the same page: count it from the first thing filled in.
+  const form = /^digital-letters/.test(page) && document.getElementById('letterForm');
+  if (form) form.addEventListener('input', (e) => { if (e.isTrusted && !filling) { filling = true; tell({ form: true }); } });
+})();

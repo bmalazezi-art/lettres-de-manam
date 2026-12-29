@@ -522,6 +522,37 @@ test('reading amounts as people type them', () => {
   for (const [text, cents] of [['219,48', 21948], ['219.48', 21948], ['€ 1.219,48', 121948], ['1,219.48', 121948], ['1.219', 121900], ['50', 5000], ['0,5', 50], ['', null], ['abc', null], ['-5', null]]) assert.equal(parseCents(text), cents, text);
 });
 
+test('visitors: only real people count, once a day, and never your own devices', async () => {
+  const phone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile/15E148', origin = 'https://shop.example';
+  writeFileSync(join(root, 'dist', 'suite-champagne.html'), '<html></html>'); writeFileSync(join(root, 'dist', 'order.html'), '<html></html>'); writeFileSync(join(root, 'dist', 'digital-letters.html'), '<html></html>');
+  const seen = (from, body, headers = {}) => call('POST', '/api/seen', { from, body: typeof body === 'string' ? body : JSON.stringify(body), headers: { origin, 'user-agent': phone, ...headers } });
+  const { statsSummary } = await import('./stats.mjs'), now = () => { const s = statsSummary(root); return [s.visitors, s.design, s.form, s.views]; };
+  // Fetching pages, as robots do, counts nothing.
+  for (const path of ['/', '/suite-champagne.html', '/order.html']) assert.equal((await call('GET', path, { from: '10.5.0.1', headers: { 'user-agent': phone } })).status, 200);
+  assert.deepEqual(now(), [0, 0, 0, 0]);
+  // One person: home, a design, the form. Then a second one who starts a digital letter.
+  for (const page of ['', 'suite-champagne.html', 'order.html', 'order.html']) assert.equal((await seen('10.5.0.2', { page, utm: page ? '' : 'TikTok' })).status, 204);
+  assert.deepEqual(now(), [1, 1, 1, 4]);
+  await seen('10.5.0.3', { page: 'digital-letters.html', from: 'https://shop.example/' }, { 'user-agent': phone + ' Instagram 350.0' });
+  assert.deepEqual(now(), [2, 2, 1, 5]);
+  await seen('10.5.0.3', { page: 'digital-letters.html', form: true }, { 'user-agent': phone + ' Instagram 350.0' });
+  assert.deepEqual(now(), [2, 2, 2, 5]);
+  assert.deepEqual(statsSummary(root).sources.map((r) => [r.source, r.visits]).sort(), [['instagram', 1], ['tiktok', 1]]);
+  // Not counted: robots, other websites, unknown pages, broken messages, too much, and your own device.
+  await seen('10.5.0.4', { page: '' }, { 'user-agent': 'Googlebot/2.1' });
+  await seen('10.5.0.5', { page: '' }, { origin: 'https://evil.example' });
+  for (const page of ['nothing.html', '../data/shop.db', 'lettre.html', '<b>']) await seen('10.5.0.6', { page });
+  for (const body of ['{broken', 'null', '[]', '"x"', 'x'.repeat(5000)]) assert.equal((await seen('10.5.0.7', body)).status, 204);
+  const own = (await admin.get('/admin')).headers['set-cookie'].find((c) => c.startsWith('lm_own=1'));
+  for (const need of ['HttpOnly', 'Secure', 'SameSite=Lax', 'Path=/']) assert.ok(own.includes(need), need);
+  await seen('10.5.0.8', { page: '' }, { cookie: 'a=b; ' + own.split(';')[0] });
+  assert.ok(!(await call('GET', '/admin/login')).headers['set-cookie'], 'a stranger at the door is not marked as yours');
+  assert.deepEqual(now(), [2, 2, 2, 5]);
+  const page = (await admin.get('/admin/stats')).text;
+  for (const need of ['The way to an order', 'Placed an order', 'real people', 'tiktok']) assert.ok(page.includes(need), need);
+  assert.ok(!page.includes('NaN') && !page.includes('undefined'));
+});
+
 test('the log holds no passwords, addresses, links or customers', () => {
   const all = logged.join('\n');
   assert.ok(all.includes('payment_confirmed') && all.includes('files_failed') && all.includes('email_failed') && all.includes('admin_wrong_sign_in') && all.includes('payment_message_refused'));

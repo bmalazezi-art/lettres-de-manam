@@ -17,7 +17,7 @@ import { publicPages } from '../build.mjs';
 import { scheduleCleanup } from './cleanup.mjs';
 import { handleWishes } from './wishes.mjs';
 import { handlePromo, checkCode } from './promo.mjs';
-import { countVisit } from './stats.mjs';
+import { handleSeen } from './stats.mjs';
 import { bankDetails } from './bank.mjs';
 import { siteUrl, orderUrl, isEmail } from './emails.mjs';
 import { missingWords } from './wording.mjs';
@@ -245,6 +245,8 @@ export function createApp({ root, env, port, production = false, htmlExtra = '',
     res.end(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${xml}\n</urlset>\n`);
   }
 
+  const isShopPage = (name) => /^[\w-]+\.html$/.test(name) && (publicPages([name]).length > 0 || name === 'thank-you.html') && existsSync(join(distDir, name));
+
   function serveFile(req, res, url) {
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405, { Allow: 'GET, HEAD' }); res.end(); return; }
     let file = normalize(join(distDir, url === '/' ? 'index.html' : url));
@@ -259,8 +261,6 @@ export function createApp({ root, env, port, production = false, htmlExtra = '',
     const type = TYPES[extname(file).toLowerCase()] || 'application/octet-stream';
     let body = readFileSync(file);
     if (type.startsWith('text/html')) {
-      const name = file.slice(distDir.length + 1);
-      if (req.method === 'GET' && (publicPages([name]).length || name === 'thank-you.html')) countVisit(root, req, name === 'index.html' ? '/' : '/' + name);
       body = Buffer.from(body.toString().replaceAll('__SITE__', siteOf(req)).replace('</body>', () => htmlExtra + '</body>'));
     }
     // On the real server: pages are checked again each visit, pictures and styles are kept for a day.
@@ -289,6 +289,7 @@ export function createApp({ root, env, port, production = false, htmlExtra = '',
       if (handleLettre(req, res, { root })) return;
       if (handleWishes(req, res, { root })) return;
       if (handlePromo(req, res, { root, env, site: siteOf(req) })) return;
+      if (url === '/api/seen' && req.method === 'POST') return void handleSeen(root, req, res, isShopPage);
       if (url === '/api/order' && req.method === 'POST') return void handleOrder(req, res).catch((e) => failed(req, res, e));
       if (url === '/api/paysera-callback' && (req.method === 'POST' || req.method === 'GET')) return void handlePayseraCallback(req, res).catch((e) => failed(req, res, e));
       if (url === '/healthz') { transaction((db) => db.prepare('SELECT 1').get()); res.writeHead(200, { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' }); res.end('ok'); return; }

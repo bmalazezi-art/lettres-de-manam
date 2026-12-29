@@ -16,7 +16,7 @@ import { cleanupPlan, cleanOrder, cleanBackups, dueAt } from './cleanup.mjs';
 import { wishCount } from './wishes.mjs';
 import { mailConfigured } from './mailer.mjs';
 import { isLettre, replyCount } from './lettre.mjs';
-import { statsSummary } from './stats.mjs';
+import { statsSummary, ownDevice } from './stats.mjs';
 import { listSubscribers } from './promo.mjs';
 
 const LETTER_FIELDS = [['name1', 'Partner 1 (first name)', 40], ['name2', 'Partner 2 (first name)', 40], ['hosts', 'Line above the names', 90], ['weddingDate', 'Date (YYYY-MM-DD)', 10], ['weddingTime', 'Time (HH:MM)', 5],
@@ -284,6 +284,7 @@ async function answer(req, res, url, { env, root, auth }) {
     return go(safeNext(form.get('next')), { 'Set-Cookie': cookie });
   }
   if (!session) return post ? send(401, signInPage('/admin', 'You were signed out. Nothing was changed. Please sign in and try again.')) : go('/admin/login?next=' + encodeURIComponent(safeNext(url.pathname + url.search)));
+  res.setHeader('Set-Cookie', ownDevice(auth.secure)); // your own visits to the shop are not counted
   // Every form carries this session's own key, so no other website can press a button here for you.
   if (post && !auth.csrfOk(session, form.get('_key'))) { log.warn('admin_refused_form_key', { ip }); return send(403, layout('Refused', '<h1>Refused</h1><p>This page was too old. Nothing was changed. <a href="/admin">Back to all orders</a></p>')); }
   const show = (code, html) => send(code, html.replace(/(<form\b[^>]*method="post"[^>]*>)/g, `$1<input type="hidden" name="_key" value="${session.csrf}">`));
@@ -297,18 +298,29 @@ async function answer(req, res, url, { env, root, auth }) {
   if (parts[1] === 'stats') {
     const days = [7, 30, 90, 365].includes(Number(url.searchParams.get('days'))) ? Number(url.searchParams.get('days')) : 30;
     const st = statsSummary(root, days);
-    const paid = listOrders().filter((o) => isPaid(o) && String(o.paidAt || o.submittedAt || '') >= st.from);
+    // Orders are compared from the first counted day on, so both numbers cover the same time.
+    const start = st.since && st.since > st.from ? st.since : st.from;
+    const orders = st.since ? listOrders().filter((o) => String(o.submittedAt || '') >= start) : [], paid = orders.filter((o) => isPaid(o));
+    const steps = [['Visited the shop', st.visitors], ['Looked at a design', st.design], ['Opened the order form', st.form], ['Placed an order', orders.length], ['Paid', paid.length]];
+    const top = Math.max(1, ...steps.map(([, n]) => n));
+    const way = steps.map(([label, n]) => `<div style="display:grid;grid-template-columns:minmax(150px,210px) 1fr 48px;gap:12px;align-items:center;padding:5px 0"><span>${label}</span><span style="height:16px;background:var(--linen)"><span style="display:block;height:16px;width:${(n / top * 100).toFixed(1)}%;background:var(--bordeaux)"></span></span><b style="text-align:right">${n}</b></div>`).join('');
     const max = Math.max(1, ...st.perDay.map((r) => r.visitors));
-    const bars = st.perDay.map((r) => `<div title="${esc(r.day)}: ${r.visitors}" style="flex:1;min-width:3px;background:var(--bordeaux);opacity:.8;height:${Math.max(2, Math.round((r.visitors / max) * 120))}px"></div>`).join('');
+    // One bar for every day since the first count, quiet days too.
+    const byDay = new Map(st.perDay.map((r) => [r.day, r.visitors])), dates = [];
+    for (let t = Date.parse(start); st.since && t <= Date.now(); t += 86400e3) dates.push(new Date(t).toISOString().slice(0, 10));
+    const bars = dates.map((d) => { const n = byDay.get(d) || 0; return `<div title="${d}: ${n}" style="flex:1;min-width:0;max-width:28px;background:var(--bordeaux);opacity:.8;height:${n ? Math.max(2, Math.round((n / max) * 120)) : 0}px"></div>`; }).join('');
     const table = (rows, a, b, label) => `<table style="min-width:0"><tr><th>${label}</th><th style="text-align:right">${b === 'views' ? 'Page views' : 'Visits'}</th></tr>${rows.map((r) => `<tr><td>${esc(r[a])}</td><td style="text-align:right">${r[b]}</td></tr>`).join('') || '<tr><td colspan="2" class="note">Nothing yet.</td></tr>'}</table>`;
     show(200, layout('Visitors', `<p><a href="/admin">← Orders</a></p><h1>Visitors</h1>
       <p>${[7, 30, 90, 365].map((d) => d === days ? `<b>${d} days</b>` : `<a href="/admin/stats?days=${d}">${d} days</a>`).join(' · ')}</p>
-      <p style="font-size:22px"><b>${st.visitors}</b> visitors · <b>${st.views}</b> page views · <b>${paid.length}</b> paid orders${st.visitors ? ` · ${(paid.length / st.visitors * 100).toFixed(1)}% of visitors ordered` : ''} · ${st.visitors ? Math.round(st.mobile / st.visitors * 100) : 0}% on a phone</p>
-      <div style="display:flex;align-items:flex-end;gap:2px;height:124px;border-bottom:1px solid var(--line);margin:10px 0 28px">${bars}</div>
+<p style="font-size:22px"><b>${st.visitors}</b> real ${st.visitors === 1 ? 'person' : 'people'} · <b>${st.views}</b> page views · ${st.visitors ? Math.round(st.mobile / st.visitors * 100) : 0}% on a phone</p>
+      <p class="note">${st.since ? `Counted this way since ${esc(day(st.since))}.` : 'Nobody counted yet.'} The older numbers also counted robots, so they are no longer shown.</p>
+      <h2>The way to an order</h2><div style="max-width:640px;margin-bottom:24px">${way}</div>
+      <h2>People per day</h2>
+      <div style="display:flex;align-items:flex-end;gap:${dates.length > 90 ? 0 : 2}px;height:124px;border-bottom:1px solid var(--line);margin:10px 0 28px">${bars}</div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:28px">
-      <div><h2>Where they came from</h2>${table(st.sources, 'source', 'visits', 'Source')}<p class="note">Add <code>?utm_source=tiktok</code> (or instagram, pinterest) to the link in your bio to see each one exactly.</p></div>
+      <div><h2>Where they came from</h2>${table(st.sources, 'source', 'visits', 'Source')}<p class="note">Add <code>?utm_source=tiktok</code> (or instagram, pinterest) to the link in your bio to see each one exactly. &ldquo;direct&rdquo; means the address was typed, or the app did not say where the person came from.</p></div>
       <div><h2>Pages they opened</h2>${table(st.pages, 'path', 'views', 'Page')}</div></div>
-      <p class="note">Counted on your own server, without cookies and without saving anyone's IP address.</p>`));
+      <p class="note">A person is counted once a day, after they touch, scroll, click or type. Your own visits are left out in every browser where you have signed in here once, so do that on your phone too. Test orders do count. Nobody's IP address is saved.</p>`));
     return;
   }
   if (parts[1] === 'subscribers' || parts[1] === 'subscribers.csv') {
